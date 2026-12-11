@@ -1,6 +1,6 @@
 @AGENTS.md
 
-Two Claude Codes build this. At the start of a session, if you don't know it yet, ask: "Are you Person A (Darius, Windows: lume.js + risc.js) or Person B (MacBook: drona.js + dispecerat.js + stil.css)?"
+Two Claude Codes build this, a third (MASTERMIND, docs/mastermind-prompt.md) plans and reviews. At the start of a session, if you don't know it yet, ask: "Are you Person A (Darius, Windows: lume.js + risc.js), Person B (MacBook: drona.js + dispecerat.js + stil.css) or MASTERMIND?"
 Then write only in that person's files (AGENTS.md section 4) and follow sections 5 and 5b on every task.
 
 **Use skills on your own, without being asked** (AGENTS.md section 9b). The humans are beginners and won't type commands:
