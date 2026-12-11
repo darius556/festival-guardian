@@ -34,7 +34,11 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
   Opening `index.html` by double-click must work in **Chrome on Windows and Safari on Mac**.
 - One `<canvas>` 1000x600. Map 200 x 120 m at 5 px/m. Zones 10 x 10 m → grid 20 x 12.
 - All files share one global object `window.Festival` (shape in section 6). Load order: `lume.js → risc.js → drona.js → dispecerat.js`.
-- Loop: 10 sim steps per second. Sim day 12:00 → 18:00 squeezed into ~3 real minutes at x120. Speed buttons x1 / x30 / x60 / x120 + pause.
+- **Two clocks** (or dots teleport): **movement** (people, drones, medics) runs at `VITEZA_MISCARE = 3` x real time;
+  the **day clock** (heat, battery, dwell, timers) runs at `VITEZA_ZI = 120` x (2 sim-minutes per real second, 12:00 → 15:00 in 90 s).
+  Speed buttons x1 / x30 / x60 / x120 + pause change only `VITEZA_ZI`.
+- **One loop, owned by lume.js:** 10 steps/s; each step calls every function in `Festival.pasi` (lume, risc, drona register in load order), then `Festival.deseneaza()` (dispecerat).
+- **Start button** (A, index.html): the sim waits paused until it is clicked. The click also unlocks sound (Safari plays no beep without a click first).
 - **Fixed random seed** (`Festival.rand()`, never `Math.random()`), so the demo is identical every time.
 - Comments in Romanian are fine. No diacritics in variable/function names.
 
@@ -93,7 +97,9 @@ House style, every file:
 
 ```js
 Festival = {
-  cfg:     { W:200, H:120, PX:5, ZONA:10, SEED:42 },
+  cfg:     { W:200, H:120, PX:5, ZONA:10, SEED:42, OAMENI_PE_PUNCT:10 },   // each dot = 10 people (600 dots = 6,000 people)
+  pasi:    [],                 // update functions, called each step in load order (lume.js runs the loop)
+  deseneaza(),                 // set by dispecerat.js
   rand(),                      // seeded 0..1 (lume.js)
   timp:    { min: 720, viteza: 120, pauza: false },   // sim minutes since 00:00 (12:00 = 720)
   meteo:   { temp: 28, umiditate: 45 },               // 28 °C at 12:00 → 36 °C at 15:00
@@ -103,7 +109,10 @@ Festival = {
   docuri:  [{ id, x, y, dronaId }],
   drone:   [{ id:'D1', x, y, baterie:100, sector, mod }],  // mod: 'doc'|'decolare'|'patrula'|'spre-tinta'|'asteapta'|'far'|'intoarcere'
   medici:  [{ x, y, tinta:null }],
-  alerte:  [{ id, tip:'cazut'|'densitate'|'caldura', x, y, incredere, stare:'nou'|'confirmat'|'fals'|'rezolvat', t }],
+  alerte:  [{ id, tip:'cazut'|'densitate'|'caldura', x, y, incredere, dronaId:null,
+             stare:'nou'|'verificare'|'confirmat'|'fals'|'rezolvat', tNou, tGasit, tAjuns }],
+  // nou: risc.js created it → drona.js assigns nearest drone (dronaId) → drone above it: 'verificare' (card + zoom shown)
+  // → operator: 'confirmat' (drone = beacon, lume.js sends medics) or 'fals' → medics arrive: 'rezolvat'
   log(msg)                     // pushes a line to the dispatcher log
 }
 ```
@@ -113,13 +122,16 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
 
 - **Risk score** = 50% heat + 30% density + 20% dwell.
   heat: WBGT ≤20 → 0, ≥32 → 100. density: 0/m² → 0, ≥4/m² → 100. dwell: 0 → 0, ≥120 sim-min → 100.
+  **WBGT** (Australian BoM shade approximation): `e = RH/100 × 6.105 × exp(17.27·T / (237.7+T))`, `WBGT = 0.567·T + 0.393·e + 3.94`
+  (28 °C/45% → 26.5, 36 °C → 34.8). Per zone: sun +2, shade −3, mist −3. **Density** = dots in zone × 10 / 100 m².
   Colours: <40 green, 40-70 yellow, >70 red.
 - **Tower:** red zone within 30 m of a tower AND density ≤3/m² → tower on, zone cools ~3 °C. Denser → **no mist**, density alert.
-- **Person down:** lying AND motionless ≥45 s AND zone score ≥40 → suspect → nearest patrolling drone flies there, waits, alert card.
+- **Person down:** lying AND motionless ≥3 sim-min AND zone score ≥40 → suspect → nearest patrolling drone flies there, waits, alert card.
 - Three kinds of lying people: really down (CONFIRM), **planted false alarm** (FALSE ALARM: someone napping on a blanket in sun),
   normal rest in the shade (must NOT alert).
-- **Fleet:** D1 + D2 patrol left/right halves in lawnmower lanes, D3 waits charged in its dock. Battery drains ~1%/sim-min.
-  Below 25% → return; D3 takes the sector. Recharge in dock ~8 s real time.
+- **Fleet:** D1 + D2 patrol left/right halves in lawnmower lanes, D3 waits charged in its dock. Drain 0.4%/sim-min (tuned for the demo;
+  the real number for the pitch is 54 min flight). **Staggered start: D1 100%, D2 67%**, so only D2 needs a swap during the demo (13:45).
+  Below 25% → return; D3 takes the sector. Recharge back to 95% in 27 sim-min (DJI Dock 3).
 - **Beacon:** on CONFIRM the drone holds over the person, flashes red/blue, beeps; medics walk from the tent; on arrival → RESOLVED, timers shown.
 
 ## 8. Demo script (seed 42, x120, ~90 s; this is the live pitch)
@@ -132,7 +144,21 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
 | 40-50 s | Front pit goes red but density >3/m² → **no mist**, density alert "open corridor". |
 | 50-60 s | D2 hits 25%, goes home; **D3 takes off and takes its sector**. Coverage stays 100%. |
 | 60-75 s | Person collapses near the right bar. D3 flags **PERSON DOWN**, card with zoom. Operator **CONFIRM**. |
-| 75-90 s | Drone becomes a **beacon** (red/blue flash + beep), medics walk there, **RESOLVED**: "located in 9 s, reached in 31 s". |
+| 75-90 s | Drone becomes a **beacon** (red/blue flash + beep), medics walk there, **RESOLVED**: "found in 4 min, medics there in 7 min" (sim time). |
+
+## 8b. Scenario: the demo is scripted, not luck (A, in lume.js)
+
+The crowd is random-but-seeded; the **story beats are forced at fixed sim times** so they always happen, whatever the crowd does:
+
+| Sim time (real s) | Forced event |
+|---|---|
+| 12:00 (0 s) | D2 battery 67%. 30 dots (= 300 people) packed in the front pit zone; they never leave. |
+| 12:30 (15 s) | Dot `fals` lies down in the sun near the left lawn (napping on a blanket). One `umbra` dot lies in the shade (must not alert). |
+| 13:00 (30 s) | 25 dots gather at the left bar (≤3/m²) and stay → zone red → T2 mists. |
+| 13:30 (45 s) | Front pit red; density >3/m² → no mist, density alert. |
+| 14:05 (63 s) | Dot `cazut` near the right bar falls and stays still. |
+
+Clicks stay human (live demo). `?auto=1` clicks FALSE ALARM / CONFIRM by itself 3 s after each card appears: use it for recording the video.
 
 ## 9. Gates
 
@@ -143,6 +169,8 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
   agy reviews readability against section 5b (header, constants block, names, no dead code). Demo must still run 3x after it.
 - 19:30 draft locked + screen-record the demo (backup video). **20:00-22:00 present draft to organisers.**
 - Home ~23:30. Back 07:00 Sun. Video edited by 09:00. Submit 09:30.
+- **Sun 09:15 submission check:** repo is **private** → Darius makes it public (GitHub → Settings → Change visibility) or the jury can't open it;
+  `/security-review` passed; README opens with the demo GIF/video link. Backup: repo .zip + video on a phone and a USB stick (no laptop? any browser runs index.html).
 
 Extras after 15:00, in order (each behind a flag, keep only if it works 3x): phone operator via QR, phone beacon page,
 Gemini triage sentence on the alert card (key typed in the page, never committed; offline text fallback), Romanian voice alert, after-show report.
