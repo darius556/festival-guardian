@@ -61,6 +61,16 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 5. If a pull conflicts in a file you don't own: stop and tell your human.
 6. Stuck 15 min? Write the error in your status file, tell your human, try the smaller version.
 7. If it isn't visible in the 90-second demo, don't build it.
+8. **Explain it (always):** tell the human in 2-3 plain sentences (EN or RO) what you changed, why, and how to test it.
+   Append the same as an entry to `docs/EXPLAINED.md` (format at its top) and commit it with your change. Everyone may append there; never edit others' entries.
+   It's JavaScript, not Python: if the human asks "what does this line do", answer in everyday words, no jargon.
+
+## 5a. The master Claude (MASTERMIND)
+
+- A 2nd Claude Code window on Darius's laptop, folder `drone-mastermind`, prompt in `docs/mastermind-prompt.md`. It plans and reviews, never writes .js/.css/.html.
+- **Both humans steer it**: write a goal in `coord/GOALS.md` (or Mission Control "Send goal"), or type to it. It turns goals into the `- A:` / `- B:` NOW lines in BOARD.md.
+- **Darius is captain**: on disagreement Mastermind writes both options + a recommendation in DECISIONS.md, Darius decides.
+- It runs only when a human says "review" and at each gate (it shares Darius's Claude Pro with builder A, so no timers).
 
 ## 5b. Code quality (judges and humans read this code)
 
@@ -127,6 +137,8 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
 ## 9. Gates
 
 - 12:30 dots move + drone zig-zags. 15:00 **whole demo script works 3 times in a row** (tag `lkg-1500`). After 15:00 extras only behind a URL flag.
+- **Teach-back, 10 min at 15:00 and at 19:30:** each person explains the OTHER person's file out loud (what it does, one key rule, one number),
+  using docs/EXPLAINED.md. Mastermind asks 3 jury-style questions each. Any answer you can't give → ask your Claude to explain it until you can.
 - 17:30 freeze. **17:30-19:00 quality pass** (no new features): each Claude runs `/code-review` then `/simplify` on its own files, fixes only what they flag;
   agy reviews readability against section 5b (header, constants block, names, no dead code). Demo must still run 3x after it.
 - 19:30 draft locked + screen-record the demo (backup video). **20:00-22:00 present draft to organisers.**
