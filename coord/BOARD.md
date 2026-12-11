@@ -1,5 +1,10 @@
 # BOARD: build order (humans edit; tick when it works in Chrome AND Safari)
 
+## NOW (one task each; Mission Control and the runner read these two lines)
+- A: -
+- B: -
+
+## Build order
 | # | Done by | A (lume.js, risc.js) | B (drona.js, dispecerat.js, stil.css) |
 |---|---|---|---|
 | 1 | 10:45 | index.html + canvas, map: stage, bars, shade, tent, 3 docks, 3 towers; seeded rand; clock | stil.css layout: map left, side panel right; draw loop skeleton |
