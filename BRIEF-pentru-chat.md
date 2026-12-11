@@ -9,4 +9,5 @@ La confirmare drona sta deasupra ca far (lumina rosu/albastru + beep) si medicii
 Cifre reale: DJI Dock 3 + Matrice 4TD 54 min zbor, 27 min incarcare. Beach, Please! 2024: 1.500+ interventii medicale, 99 lesinuri.
 Reguli: date fictive, etichetam "AI-generated" orice imagine/video facut cu AI, fara muzica straina. Demo live 4 min + 3 min intrebari.
 Juriu: CEO Beach, Please!, Google, Genezio, Global Records, The Motans, Vidra, Bible Chat.
+Textul de pe ecran: romana fara diacritice. Stil sobru, ca un dispecerat real, nu SF. Video: vezi docs/video-plan.md (clipuri Veo etichetate "Generat cu AI (Veo)").
 Raspunde scurt si simplu, in romana.

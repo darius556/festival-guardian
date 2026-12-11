@@ -25,6 +25,7 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 - All product code is written from **Sat 12 Dec 10:00**. Nothing before.
 - List every library and AI tool in README "Disclosure". Label AI-generated images/video "AI-generated".
 - Fictional data only. No real faces, voices, names. No third-party music.
+- Demo video plan (Veo b-roll + screen recording): `docs/video-plan.md`.
 - Submit (repo + video link) by **Sun 13 Dec 10:00**. We submit at 09:30.
 - **No API keys in code or commits, ever.**
 
@@ -51,7 +52,7 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 | `risc.js` | **A** | risk score per zone, person-down suspects, tower on/off + "never mist a crush" rule |
 | `drona.js` | **B** (friend, MacBook, Claude #2) | 3 drones, docks, lawnmower sectors, battery + swap, fly-to-target, beacon hover |
 | `dispecerat.js` | **B** | drawing everything, alert cards, zoom viewer ("livestream"), CONFIRM / FALSE ALARM, battery bars, speed, log, end summary |
-| `stil.css` | **B** | look: night-blue map, neon stage, big buttons readable from 3 m |
+| `stil.css` | **B** | look: calm dispatch-console style (section 11), big buttons readable from 3 m |
 | `README.md`, `docs/`, `media/` | anyone, via Codex on the PC | disclosure, pitch, video |
 
 **Never edit a file you don't own.** Need something from the other file? Write it in `coord/status/<A|B>.md` under "asks" and tell your human.
@@ -208,6 +209,14 @@ the rest of everything-claude-code (300+ skills, React/TS/Python-specific agents
 - Human in the loop: AI only flags, the operator decides. No face recognition. No recording unless there's an incident.
 - Phase 1 for real venues: fixed thermal cameras + ground misters; drones once AACR specific-category approval (EU 2019/947) and a GDPR DPIA are done.
 
-## 11. UI words
+## 11. UI language and look (Darius, Fri night)
 
-English with Romanian where natural: "Persoană căzută", "Echipaj SMURD 2", "Alarmă falsă". Green / amber / red. Big buttons.
+- **All on-screen text in Romanian, without diacritics** (plain a-z): "Persoana cazuta", "Alarma falsa", "Confirma", "Echipaj SMURD 2",
+  "Deschideti culoar", "Acoperire 100%", "Baterie", "Turn de racire T2 pornit", "Rezolvat: gasit in 4 min, medici in 7 min".
+  Code names already have no diacritics. README and pitch slides may be English.
+- **Not corny.** Look like real control-room software (think air-traffic / dispatch console), not a game or a sci-fi poster:
+  - dark neutral background (#0f1419-ish), one accent colour; status colours only for status: green / amber / red.
+  - one clean sans-serif font (system-ui), max 3 text sizes, aligned grid, thin 1 px borders, small radius (4 px).
+  - no emojis, no gradients, no glow/neon, no drop shadows, no "AI" buzzwords, no exclamation marks.
+  - the map is calm and muted; only alerts and the beacon are bright. Motion only where it means something (drone, beacon flash).
+  - big buttons readable from 3 m on a projector.
