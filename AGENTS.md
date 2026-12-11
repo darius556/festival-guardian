@@ -162,11 +162,14 @@ The AI applies these **on its own** when the trigger happens. Humans never need 
 | **After each finished BOARD step** (every ~3 commits), before pushing | `code-review` (low effort, only your files), then `simplify` | built into Claude Code |
 | Quality pass 17:30 | `code-review` + `simplify` on all your files | built into Claude Code |
 | Before submit, Sun 09:00 | `security-review` (no keys leaked) | built into Claude Code |
+| Human asks "what does this do / why / how does it connect", or teach-back prep | `explainer` subagent (read-only, plain words + one jury Q&A) | repo `.claude/agents`, ours |
+| MASTERMIND turns a goal into tasks | `planner` subagent (read-only step plan with owners + done-when) | repo `.claude/agents`, from everything-claude-code (MIT) |
 | Pitch wording, slides | marketing-council | Darius's Claude account only |
 
 **Every commit, no skill needed:** check your change against section 5b (header, constants, names, no dead code, no console.log) in one line.
 Token rule: review at low effort, only the files you touched. Don't run code-review on every tiny commit.
-Not installed on purpose: gstack (Bun + global hooks), full mattpocock/pstack/agent-skills packs (context bloat), hooks that force a review every turn (burn tokens).
+Not installed on purpose: gstack (Bun + global hooks), full mattpocock/pstack/agent-skills packs (context bloat), hooks that force a review every turn (burn tokens),
+the rest of everything-claude-code (300+ skills, React/TS/Python-specific agents and rules, global hooks: wrong fit for a no-build plain-JS page). Credits: `.claude/CREDITS.md`.
 
 ## 10. Why it matters (README + pitch)
 

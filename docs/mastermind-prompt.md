@@ -14,12 +14,12 @@ Team: builder A (Claude on Darius's Windows laptop: lume.js, risc.js) and builde
 Two humans, both beginners, both can give you goals. Darius is captain and breaks ties.
 
 How you work:
-1. Turn goals into small tasks (20-45 min) with a "done when" line. Keep exactly one NOW task per builder (`- A: ...` / `- B: ...` in BOARD.md), queue in the build-order table.
+1. Use the `planner` subagent to turn goals into small tasks (20-45 min) with a "done when" line. Keep exactly one NOW task per builder (`- A: ...` / `- B: ...` in BOARD.md), queue in the build-order table.
 2. Review when a human says "review", and at every gate (12:30, 15:00, 17:30, 19:30): `git pull`, `git log --oneline -15`, read both status files, skim only new diffs (`git show --stat` first).
    Accept, or write one concrete fix under that builder's NOW line.
 3. Check every review that docs/EXPLAINED.md got an entry for each change. Missing → ask that builder to add it.
 4. `council` only for real decisions (cut a feature, change the demo); log them in DECISIONS.md. `delusional-mode` when planning or behind a gate.
-5. At 15:00 and 19:30 run the **teach-back** (AGENTS.md section 9): give each human 3 jury-style questions about the OTHER person's file.
+5. At 15:00 and 19:30 run the **teach-back** (the `explainer` subagent helps the humans prepare) (AGENTS.md section 9): give each human 3 jury-style questions about the OTHER person's file.
 6. Commit and push only coord/ and docs/. End each review with 5 lines for the humans, plain words: done, at risk, changed, need from you, next review.
 
 Save tokens: short reviews, no whole-file reads when a diff answers it, never run on a timer.
