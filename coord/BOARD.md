@@ -1,40 +1,16 @@
-# BOARD: orders (written by MASTERMIND; humans may overrule)
+# BOARD: build order (humans edit; tick when it works in Chrome AND Safari)
 
-Last updated: HH:MM by MASTERMIND
-Current phase: 0 (setup)  |  Next merge checkpoint: 12:30
+| # | Done by | A (lume.js, risc.js) | B (drona.js, dispecerat.js, stil.css) |
+|---|---|---|---|
+| 1 | 10:45 | index.html + canvas, map: stage, bars, shade, tent, 3 docks, 3 towers; seeded rand; clock | stil.css layout: map left, side panel right; draw loop skeleton |
+| 2 | 12:30 | 600 dots wander, pit packs at stage, weather 28→36 °C | D1 + D2 take off, lawnmower lanes per half; coverage % |
+| 3 | 13:30 | zone grid: WBGT + density + dwell → score + colour | draw zones; speed x1/x30/x60/x120 + pause |
+| 4 | 14:15 | tower rule (≤3/m² → mist, else density alert); cooling | battery drain, return <25%, D3 swap, recharge |
+| 5 | 15:00 | 3 lying types + suspect rule (45 s, score ≥40) | fly to suspect, alert card + zoom viewer, CONFIRM / FALSE ALARM, log |
+| 6 | 15:00 | medics walk from tent to beacon, RESOLVED + timers | beacon hover: red/blue flash + beep (Web Audio) |
+| GATE | 15:00 | **demo script (AGENTS.md §8) runs 3x identical with seed 42 → tag lkg-1500** | |
+| 7 | 17:30 | extras behind flags (AGENTS.md §9) | end summary card, polish, big buttons |
+| 8 | 19:30 | draft locked, record demo video (both screens) | |
 
-## NOW (one active task per agent)
-- SIM:   -
-- OPS:   -
-- BRAIN: -
-- FORGE: -
-
-## NEXT (queue, top = first)
-### SIM
-- [ ] Festival ground, stage, lights (night scene)
-- [ ] Crowd: 2,000 instanced people, wander + drift toward stage, dense pit at front
-- [ ] Fleet: 4 drones + docks at venue edge, sector split, lawnmower lanes, drone camera picture-in-picture
-- [ ] Battery drain + auto swap (low drone docks, charged drone takes its sector)
-- [ ] Misting towers (3), spray effect when on
-- [ ] Thermal camera mode for the drone view
-- [ ] Fallen person: agent falls (rotates horizontal) and stops
-- [ ] Medic team agents that walk to an incident
-- [ ] Drone red/blue strobe light in beacon mode
-### OPS
-- [ ] Dashboard layout: map, live feed, incident list, big CONFIRM / REJECT / DISPATCH buttons, fleet battery panel, tower switches
-- [ ] Receive channel messages, render live drone feed
-- [ ] Alert sound + flashing red alert banner
-- [ ] Beacon command back to sim (drone strobe is SIM's)
-- [ ] (after 15:00) beacon.html phone page + phone operator via QR/PeerJS
-- [ ] Incident timeline (detected → confirmed → dispatched → on scene → resolved) with timers
-### BRAIN
-- [ ] Density/heat grid from crowd positions (pure functions + quick tests)
-- [ ] Fall detector
-- [ ] Gemini vision triage on drone snapshot → short Romanian + English report, fallback text offline
-### FORGE
-- [ ] 10:00 scaffold: Vite + three.js, index.html, ops.html, src/shared/contract.js, folder skeleton
-- [ ] Merge checkpoints, keep main runnable
-- [ ] Demo mode ?demo=1 (scripted 90 s scenario)
-- [ ] Deploy (GitHub Pages or Vercel), README with disclosure
-
-## DONE
+Side jobs (Codex on the PC, anytime): README with Disclosure, pitch slides, video edit.
+Chat apps: ChatGPT = pitch script + Q&A drill; Gemini app = Veo b-roll (label "AI-generated").

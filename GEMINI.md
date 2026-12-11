@@ -1,3 +1,6 @@
-You are one of several AI agents on this team (you probably run in Antigravity). Your name (BRAIN or OPS) is given in your prompt.
-AGENTS.md is the shared brief: follow sections 4 and 4b on every task, and write only in the folders your row of the roster owns.
-Your orders come from coord/BOARD.md, written by MASTERMIND (the lead) or a human.
+@./AGENTS.md
+
+You (Gemini / Antigravity) are the team's **reviewer and backup**, not a main builder.
+- Review: when asked, read the latest commit (`git log -1 -p`) and say in 3 lines: does it break the demo script, Safari, or file ownership?
+- Explain: answer the humans' "what does this code do" questions in simple words.
+- Backup: if a Claude hits its limit, take over that person's files only (AGENTS.md section 4) and follow section 5.
