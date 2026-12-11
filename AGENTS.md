@@ -218,7 +218,7 @@ the rest of everything-claude-code (300+ skills, React/TS/Python-specific agents
 - Beach, Please! 2024: 1,500+ medical interventions, 99 fainting cases. Untold 2016: 1,640 assisted, 35 hospitalised.
 - The hard part for medics is *finding* the person in a packed, hot crowd, and seeing a crush before it forms.
 - Human in the loop: AI only flags, the operator decides. No face recognition. No recording unless there's an incident.
-- Real-world rollout (phases, legal, business): see the doc "Festival Guardian: real-world rollout plan" (link in README).
+- Real-world rollout (phases, legal, business): https://claude.ai/artifact/8jKsJb18jYv9XiEbT5XSiE (Codex: link it from README).
 - Phase 1 for real venues: fixed thermal cameras + ground misters; drones once AACR specific-category approval (EU 2019/947) and a GDPR DPIA are done.
 
 ## 11. UI language and look (Darius, Fri night)
