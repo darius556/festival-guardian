@@ -163,6 +163,8 @@ Clicks stay human (live demo). `?auto=1` clicks FALSE ALARM / CONFIRM by itself 
 ## 9. Gates
 
 - 12:30 dots move + drone zig-zags. 15:00 **whole demo script works 3 times in a row** (tag `lkg-1500`). After 15:00 extras only behind a URL flag.
+- **Behind at 15:00? Cut in this order:** density alert (8b 13:30 beat) → medics walking (show RESOLVED after 5 s) → false alarm beat.
+  Never cut: drones flying lanes, risk colours, PERSON DOWN → CONFIRM → beacon.
 - **Teach-back, 10 min at 15:00 and at 19:30:** each person explains the OTHER person's file out loud (what it does, one key rule, one number),
   using docs/EXPLAINED.md. Mastermind asks 3 jury-style questions each. Any answer you can't give → ask your Claude to explain it until you can.
 - 17:30 freeze. **17:30-19:00 quality pass** (no new features): each Claude runs `/code-review` then `/simplify` on its own files, fixes only what they flag;
