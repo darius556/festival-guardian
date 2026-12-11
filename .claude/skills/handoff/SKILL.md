@@ -1,8 +1,7 @@
 ---
 name: handoff
-description: Compact the current conversation into a handoff document for another agent to pick up.
+description: "Write a handoff so another AI (agy, Codex or a fresh Claude) can continue. Use automatically when a usage-limit or rate-limit warning appears, when the human says the limit is close, or says 'handoff' / 'pass it to agy'."
 argument-hint: "What will the next session be used for?"
-disable-model-invocation: true
 ---
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.

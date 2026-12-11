@@ -1,1 +1,1 @@
-Third-party skills: `diagnosing-bugs` and `handoff` are copied from github.com/mattpocock/skills (MIT License, (c) 2026 Matt Pocock). `council` and `delusional-mode` are ours.
+Third-party skills (MIT): `diagnosing-bugs`, `handoff` from github.com/mattpocock/skills ((c) 2026 Matt Pocock); `incremental-implementation`, `frontend-ui-engineering` from github.com/addyosmani/agent-skills ((c) 2025 Addy Osmani). Descriptions edited so Claude applies them automatically in this project. `council` and `delusional-mode` are ours.

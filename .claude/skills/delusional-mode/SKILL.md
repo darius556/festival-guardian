@@ -1,6 +1,6 @@
 ---
 name: delusional-mode
-description: Hackathon mode: relentlessly ask if code or scope can be cut 50%, delete before optimizing, and push ambition to 1000%. Use on build-day coding, planning and review.
+description: "Cut scope 50%, keep the demo jaw-dropping. Use automatically when planning, when a task looks bigger than 45 minutes, when the team is behind a gate time (12:30, 15:00, 17:30), or when reviewing scope."
 ---
 
 # Delusional mode

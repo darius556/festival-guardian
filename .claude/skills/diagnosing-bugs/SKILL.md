@@ -1,6 +1,6 @@
 ---
 name: diagnosing-bugs
-description: Diagnosis loop for hard bugs and performance regressions. Use when the user says "diagnose"/"debug this", or reports something broken/throwing/failing/slow.
+description: "Debug loop for anything broken. Use automatically, without being asked, whenever the human pastes a console error (red text), says the page is blank, frozen, not moving or 'doesn't work', or a browser check fails."
 ---
 
 # Diagnosing Bugs

@@ -135,18 +135,26 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
 Extras after 15:00, in order (each behind a flag, keep only if it works 3x): phone operator via QR, phone beacon page,
 Gemini triage sentence on the alert card (key typed in the page, never committed; offline text fallback), Romanian voice alert, after-show report.
 
-## 9b. Skills (use these, nothing else)
+## 9b. Skills: applied automatically (nobody has to type commands)
 
-| When | Skill | Where it comes from |
+The AI applies these **on its own** when the trigger happens. Humans never need to type a slash command (they still can).
+
+| Trigger (the AI watches for this) | Skill it uses | Source |
 |---|---|---|
-| Something is broken / console red | `/diagnosing-bugs` | repo `.claude/skills` (Matt Pocock, MIT) |
-| Claude near its limit, hand to agy or a fresh session | `/handoff` | repo `.claude/skills` (Matt Pocock, MIT) |
-| Quality pass, before a big commit | `/code-review`, then `/simplify` | built into Claude Code |
-| Before submit (no keys leaked) | `/security-review` | built into Claude Code |
-| Scope too big / behind schedule | `/delusional-mode` | repo `.claude/skills` |
-| Real decision (cut a feature, change the demo) | `/council` | repo `.claude/skills` |
+| Starting any task from BOARD.md, or a change bigger than ~40 lines | `incremental-implementation` (thin slices, test each) | repo, Addy Osmani (MIT) |
+| Editing `stil.css`, `index.html` layout or the panel/drawing in `dispecerat.js` | `frontend-ui-engineering` (spacing, colour, big buttons, no "AI look") | repo, Addy Osmani (MIT) |
+| Human pastes a red console error, or says blank / frozen / "doesn't work" | `diagnosing-bugs` | repo, Matt Pocock (MIT) |
+| Usage/rate-limit warning, or human says limit is close | `handoff` (then write `state: rate-limited` in status) | repo, Matt Pocock (MIT) |
+| Task looks >45 min, or the team is behind a gate | `delusional-mode` (cut 50%) | repo |
+| Real decision (cut a feature, change the demo) | `council` | repo |
+| **After each finished BOARD step** (every ~3 commits), before pushing | `code-review` (low effort, only your files), then `simplify` | built into Claude Code |
+| Quality pass 17:30 | `code-review` + `simplify` on all your files | built into Claude Code |
+| Before submit, Sun 09:00 | `security-review` (no keys leaked) | built into Claude Code |
 | Pitch wording, slides | marketing-council | Darius's Claude account only |
-Not installed on purpose: gstack (needs Bun + global hooks, 10 skills; its `/review` overlaps `/code-review`), full mattpocock or pstack packs (too much context).
+
+**Every commit, no skill needed:** check your change against section 5b (header, constants, names, no dead code, no console.log) in one line.
+Token rule: review at low effort, only the files you touched. Don't run code-review on every tiny commit.
+Not installed on purpose: gstack (Bun + global hooks), full mattpocock/pstack/agent-skills packs (context bloat), hooks that force a review every turn (burn tokens).
 
 ## 10. Why it matters (README + pitch)
 

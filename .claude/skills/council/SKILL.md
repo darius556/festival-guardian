@@ -1,6 +1,6 @@
 ---
 name: council
-description: Judge a hackathon decision objectively with five advisors and a verdict. Use for any choice about scope, features, cuts, the demo or the pitch, and before accepting a big task as done.
+description: "Judge a hackathon decision objectively with five advisors and a verdict. Use for any choice about scope, features, cuts, the demo or the pitch, and before accepting a big task as done."
 ---
 
 # The Council (HACKSTAGE edition)
