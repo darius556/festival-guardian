@@ -2,4 +2,4 @@
 state: idle
 doing: -
 done: -
-asks (for B): -
+asks (for B): A: te văd, B
