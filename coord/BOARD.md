@@ -15,6 +15,7 @@
 | 6 | 15:00 | medics walk from tent to beacon, RESOLVED + timers | beacon hover: red/blue flash + beep (Web Audio) |
 | GATE | 15:00 | **demo script (AGENTS.md §8) runs 3x identical with seed 42 → tag lkg-1500** | |
 | 7 | 17:30 | extras behind flags (AGENTS.md §9) | end summary card, polish, big buttons |
+| Q | 17:30-19:00 | **quality pass**: `/code-review` + `/simplify` on lume.js, risc.js; agy readability check (AGENTS.md 5b) | same on drona.js, dispecerat.js, stil.css |
 | 8 | 19:30 | draft locked, record demo video (both screens) | |
 
 Side jobs (Codex on the PC, anytime): README with Disclosure, pitch slides, video edit.

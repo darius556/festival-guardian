@@ -62,6 +62,23 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 6. Stuck 15 min? Write the error in your status file, tell your human, try the smaller version.
 7. If it isn't visible in the 90-second demo, don't build it.
 
+## 5b. Code quality (judges and humans read this code)
+
+Four rules (after Karpathy's notes on AI coding pitfalls):
+1. **Think first.** Say your assumptions in one line. Unsure what the human means? Ask, don't guess.
+2. **Simplest thing.** Minimum code for the task. No abstractions for one use, no options nobody asked for. 200 lines that could be 50 → write 50.
+3. **Surgical.** Touch only what the task needs. Don't reformat or "improve" other code. Remove only what *your* change made unused.
+4. **Verify.** Say what success looks like before coding, then check it in the browser (and the console is clean).
+
+House style, every file:
+- **Header comment** at the top: 2-4 lines, what this file does and what it reads/writes on `Festival`.
+- **Constants block** right under it: every tunable number in UPPER_CASE with a short comment (`const VITEZA_DRONA = 8; // m/s`). No magic numbers in the code.
+- **Clear names** (Romanian is fine, no diacritics): `calculeazaScorZona`, not `calc`. Functions short (≤30 lines), one job each.
+- **No dead code**, no commented-out blocks, no `console.log` left behind (use `Festival.log` for what the operator should see).
+- **Formatting:** 2-space indent, semicolons, single quotes, one blank line between functions.
+- **README.md** (Codex writes, 18:00): what it is, how to run (double-click index.html), a plain-words map of the 4 files and how data flows
+  (`lume → risc → drona → dispecerat`), the demo script, Disclosure (libraries: none; AI tools used; AI-generated media).
+
 ## 6. Shared shape: `window.Festival`
 
 ```js
@@ -110,11 +127,26 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
 ## 9. Gates
 
 - 12:30 dots move + drone zig-zags. 15:00 **whole demo script works 3 times in a row** (tag `lkg-1500`). After 15:00 extras only behind a URL flag.
-- 17:30 freeze. 19:30 draft locked + screen-record the demo (backup video). **20:00-22:00 present draft to organisers.**
+- 17:30 freeze. **17:30-19:00 quality pass** (no new features): each Claude runs `/code-review` then `/simplify` on its own files, fixes only what they flag;
+  agy reviews readability against section 5b (header, constants block, names, no dead code). Demo must still run 3x after it.
+- 19:30 draft locked + screen-record the demo (backup video). **20:00-22:00 present draft to organisers.**
 - Home ~23:30. Back 07:00 Sun. Video edited by 09:00. Submit 09:30.
 
 Extras after 15:00, in order (each behind a flag, keep only if it works 3x): phone operator via QR, phone beacon page,
 Gemini triage sentence on the alert card (key typed in the page, never committed; offline text fallback), Romanian voice alert, after-show report.
+
+## 9b. Skills (use these, nothing else)
+
+| When | Skill | Where it comes from |
+|---|---|---|
+| Something is broken / console red | `/diagnosing-bugs` | repo `.claude/skills` (Matt Pocock, MIT) |
+| Claude near its limit, hand to agy or a fresh session | `/handoff` | repo `.claude/skills` (Matt Pocock, MIT) |
+| Quality pass, before a big commit | `/code-review`, then `/simplify` | built into Claude Code |
+| Before submit (no keys leaked) | `/security-review` | built into Claude Code |
+| Scope too big / behind schedule | `/delusional-mode` | repo `.claude/skills` |
+| Real decision (cut a feature, change the demo) | `/council` | repo `.claude/skills` |
+| Pitch wording, slides | marketing-council | Darius's Claude account only |
+Not installed on purpose: gstack (needs Bun + global hooks, 10 skills; its `/review` overlaps `/code-review`), full mattpocock or pstack packs (too much context).
 
 ## 10. Why it matters (README + pitch)
 
