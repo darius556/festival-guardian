@@ -13,10 +13,11 @@
 | 4 | 14:15 | tower rule (≤3/m² → mist, else density alert); cooling | battery drain, return <25%, D3 swap, recharge |
 | 5 | 15:00 | 3 lying types + suspect rule (45 s, score ≥40) | fly to suspect, alert card + zoom viewer, CONFIRM / FALSE ALARM, log |
 | 6 | 15:00 | medics walk from tent to beacon, RESOLVED + timers; scenario beats (AGENTS.md 8b) + `?auto=1` | beacon hover: red/blue flash + beep (Web Audio) |
+| 6b | 15:00 | `camera.js`: Overview / Follow / Drone view / Thermal, smooth zoom, auto-director for `?auto=1` | dashed lane-direction lines, docks opening, HUD in drone view |
 | GATE | 15:00 | **demo script (AGENTS.md §8) runs 3x identical with seed 42 → tag lkg-1500** | |
 | 7 | 17:30 | extras behind flags (AGENTS.md §9) | end summary card, polish, big buttons |
 | Q | 17:30-19:00 | **quality pass**: `/code-review` + `/simplify` on lume.js, risc.js; agy readability check (AGENTS.md 5b) | same on drona.js, dispecerat.js, stil.css |
 | 8 | 19:30 | draft locked, record demo video (both screens) | |
 
-Side jobs (Codex on the PC, anytime): README with Disclosure, pitch slides, video edit.
+Side jobs (Codex on the friend's MacBook, anytime): README with Disclosure, pitch slides, video edit.
 Chat apps: ChatGPT = pitch script + Q&A drill; Gemini app = Veo b-roll (label "AI-generated").

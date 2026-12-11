@@ -7,7 +7,8 @@ Full step-by-step guides live in the hackstage-tools repo: `LAPTOP-SETUP-WINDOWS
 |---|---|---|---|
 | Windows laptop A | Darius = Person A | Claude Code #1 → `lume.js`, `risc.js` | Antigravity `agy` (Darius's Gemini Pro) = reviewer/backup |
 | MacBook B | friend = Person B | Claude Code #2 → `drona.js`, `dispecerat.js`, `stil.css` | Antigravity `agy` (friend's Gemini Pro) = reviewer/backup |
-| PC at home (AnyDesk) | - | Codex (friend's ChatGPT Plus) | README, slides, video edit |
+| MacBook B, 3rd terminal | friend | Codex (friend's ChatGPT Plus), own folder `drone-codex` | README, slides, video edit |
+| PC at home (AnyDesk) | - | spare: video render, backup browser | |
 | phones/browser | both | ChatGPT app = pitch; Gemini app = Veo b-roll | |
 
 ## Installs

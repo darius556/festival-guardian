@@ -34,7 +34,7 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 - Plain HTML + CSS + JavaScript, **classic `<script>` tags** (no ES modules, no npm, no bundler, no libraries).
   Opening `index.html` by double-click must work in **Chrome on Windows and Safari on Mac**.
 - One `<canvas>` 1000x600. Map 200 x 120 m at 5 px/m. Zones 10 x 10 m → grid 20 x 12.
-- All files share one global object `window.Festival` (shape in section 6). Load order: `lume.js → risc.js → drona.js → dispecerat.js`.
+- All files share one global object `window.Festival` (shape in section 6). Load order: `lume.js → risc.js → drona.js → camera.js → dispecerat.js`.
 - **Two clocks** (or dots teleport): **movement** (people, drones, medics) runs at `VITEZA_MISCARE = 3` x real time;
   the **day clock** (heat, battery, dwell, timers) runs at `VITEZA_ZI = 120` x (2 sim-minutes per real second, 12:00 → 15:00 in 90 s).
   Speed buttons x1 / x30 / x60 / x120 + pause change only `VITEZA_ZI`.
@@ -51,9 +51,10 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 | `lume.js` | **A** (Darius, Windows laptop, Claude #1) | map, stage, bars, shade, medical tent, docks, towers (positions + cooling), 600 people, weather, clock, seed, medics walking |
 | `risc.js` | **A** | risk score per zone, person-down suspects, tower on/off + "never mist a crush" rule |
 | `drona.js` | **B** (friend, MacBook, Claude #2) | 3 drones, docks, lawnmower sectors, battery + swap, fly-to-target, beacon hover |
+| `camera.js` | **A** | the 4 camera views + smooth transitions + auto-director (section 8); dispecerat calls `Festival.camera.aplica(ctx)` before drawing the map |
 | `dispecerat.js` | **B** | drawing everything, alert cards, zoom viewer ("livestream"), CONFIRM / FALSE ALARM, battery bars, speed, log, end summary |
 | `stil.css` | **B** | look: calm dispatch-console style (section 11), big buttons readable from 3 m |
-| `README.md`, `docs/`, `media/` | anyone, via Codex on the PC | disclosure, pitch, video |
+| `README.md`, `docs/`, `media/` | anyone, via Codex (friend's MacBook, own folder `drone-codex`) | disclosure, pitch, video |
 
 **Never edit a file you don't own.** Need something from the other file? Write it in `coord/status/<A|B>.md` under "asks" and tell your human.
 
@@ -135,17 +136,27 @@ Each file adds only its own keys/functions; it can read everything. `lume.js` cr
   Below 25% → return; D3 takes the sector. Recharge back to 95% in 27 sim-min (DJI Dock 3).
 - **Beacon:** on CONFIRM the drone holds over the person, flashes red/blue, beeps; medics walk from the tent; on arrival → RESOLVED, timers shown.
 
-## 8. Demo script (seed 42, x120, ~90 s; this is the live pitch)
+## 8. Demo script (seed 42, ~90 s; this is the live pitch) — Darius's camera storyboard
 
-| Real time | On screen |
-|---|---|
-| 0-10 s | Afternoon festival, 600 dots, D1 + D2 take off from docks and fly lanes. "Coverage 100%". |
-| 10-25 s | Zones turn yellow as heat rises. D1 flags someone lying in the sun: operator zooms, **FALSE ALARM** (logged). |
-| 25-40 s | Zone by the left bar goes red, density OK → **tower T2 mists**, zone turns back to yellow. |
-| 40-50 s | Front pit goes red but density >3/m² → **no mist**, density alert "open corridor". |
-| 50-60 s | D2 hits 25%, goes home; **D3 takes off and takes its sector**. Coverage stays 100%. |
-| 60-75 s | Person collapses near the right bar. D3 flags **PERSON DOWN**, card with zoom. Operator **CONFIRM**. |
-| 75-90 s | Drone becomes a **beacon** (red/blue flash + beep), medics walk there, **RESOLVED**: "found in 4 min, medics there in 7 min" (sim time). |
+The camera tells the story. Four views, smooth transitions (~0.8 s ease, never a hard jump):
+**Overview** (whole map) · **Follow** (zoomed on one drone) · **Drone view** (camera rides the drone: top-down, rotates with its heading, HUD: altitude, battery, speed, crosshair) · **Thermal** (calm white-hot/amber palette on top of any view).
+
+| Real time | Camera | On screen |
+|---|---|---|
+| 0-8 s | Overview | Docks open, D1 + D2 take off and spread out. **Dashed lines ahead of each drone show its lane direction.** "Acoperire 100%". |
+| 8-15 s | Fly in to D1 (Follow) → Thermal on | D1's heat view: the crowd as heat, warm zones glow. |
+| 15-20 s | Back out to Overview, thermal off | Normal flying, zones turning yellow. |
+| 20-35 s | Zoom into D1 → **Drone view** | D1 slows down and stops above a person lying in the sun. Alert card + **livestream** (the drone view) on the operator panel. Operator: **Alarma falsa** → drone view zooms back out to Overview. |
+| 35-45 s | Overview | Left bar zone red, density OK → tower T2 mists, zone cools. |
+| 45-52 s | Overview | Front pit red, too dense → no mist, "Deschideti culoar". |
+| 52-60 s | Follow D2 → back | D2 at 25% flies home, D3 takes off and takes its sector. |
+| 60-75 s | Zoom into D3 → **Drone view** | Someone near the right bar lying still. D3 slows, hovers, alert to the operator, livestream. Operator: **Confirma**. |
+| 75-90 s | Pull back to Follow, then Overview | D3 drops lower: **beacon** (red/blue + beep), medics walk to it, **Rezolvat**: "gasit in 4 min, medici in 7 min". |
+
+- Camera director (`camera.js`, owner **A**): in `?auto=1` it moves by itself on events (alert in `verificare` → Drone view on that drone; `fals`/`rezolvat` → back to Overview).
+  Live, keys work too: `1` Overview, `2` Follow, `3` Drone view, `T` Thermal.
+- **Livestream = the operator panel** on the same screen (right side), showing the drone view. Stretch after 15:00: the same panel on the **iPad** as the SMURD console
+  (open the page with `?operator=1` over PeerJS); on stage the iPad sits next to the laptop and the operator taps there.
 
 ## 8b. Scenario: the demo is scripted, not luck (A, in lume.js)
 
@@ -154,10 +165,10 @@ The crowd is random-but-seeded; the **story beats are forced at fixed sim times*
 | Sim time (real s) | Forced event |
 |---|---|
 | 12:00 (0 s) | D2 battery 67%. 30 dots (= 300 people) packed in the front pit zone; they never leave. |
-| 12:30 (15 s) | Dot `fals` lies down in the sun near the left lawn (napping on a blanket). One `umbra` dot lies in the shade (must not alert). |
+| 12:30 (15 s) | Dot `fals` lies down in the sun near the left lawn, in D1's lane (napping on a blanket). One `umbra` dot lies in the shade (must not alert). |
 | 13:00 (30 s) | 25 dots gather at the left bar (≤3/m²) and stay → zone red → T2 mists. |
 | 13:30 (45 s) | Front pit red; density >3/m² → no mist, density alert. |
-| 14:05 (63 s) | Dot `cazut` near the right bar falls and stays still. |
+| 14:00 (60 s) | Dot `cazut` near the right bar falls and stays still, in D3's new lane. |
 
 Clicks stay human (live demo). `?auto=1` clicks FALSE ALARM / CONFIRM by itself 3 s after each card appears: use it for recording the video.
 
@@ -207,6 +218,7 @@ the rest of everything-claude-code (300+ skills, React/TS/Python-specific agents
 - Beach, Please! 2024: 1,500+ medical interventions, 99 fainting cases. Untold 2016: 1,640 assisted, 35 hospitalised.
 - The hard part for medics is *finding* the person in a packed, hot crowd, and seeing a crush before it forms.
 - Human in the loop: AI only flags, the operator decides. No face recognition. No recording unless there's an incident.
+- Real-world rollout (phases, legal, business): see the doc "Festival Guardian: real-world rollout plan" (link in README).
 - Phase 1 for real venues: fixed thermal cameras + ground misters; drones once AACR specific-category approval (EU 2019/947) and a GDPR DPIA are done.
 
 ## 11. UI language and look (Darius, Fri night)
