@@ -2,4 +2,4 @@
 state: idle
 doing: -
 done: -
-asks (for A): -
+asks (for A): test: A, confirmă că mă vezi
