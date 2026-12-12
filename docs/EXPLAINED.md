@@ -400,3 +400,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:45: campul vizual al dronelor
 - Ce: fiecare drona in zbor are pe sol urma camerei termice (dreptunghi albastru punctat, ~50 x 40 m reali, din altitudine 40 m si unghi 64 grade, senzor 640x512), rotita dupa directia de zbor. Harta termica apare doar unde a privit o drona si ramane 30 min sim, deci se vede cum flota "picteaza" festivalul. Caldura e mai neteda (raza mai mare, contrast mai mare).
 - Test: harta.html, Start, x120: urmele albastre maturand sectoarele, caldura aparand in urma lor.
+## 17:00  B  scena3d.js  festivalul in 3D low-poly
+- **What changed:** Un fisier nou care construieste festivalul din cutii 3D gri-grafit pe harta MapLibre: scena mare (podea 3 m, truss pana la 18 m, perete LED 24x10 m care trece lent prin mov, magenta si albastru, ecrane pe aripi, boxe line array), scenele B si C, turnul FOH, bariera, barurile cu acoperis, crucea rosie pe cortul medical, copertinele, roata panoramica, poarta, gardul de 2 m si copacii low-poly. Lumina e de seara. Volumele simple din harta.js (cutia scenei, barurile, copacii) sunt ascunse, nu sterse.
+- **Why:** harta 3D trebuie sa arate ca un festival real vazut de sus, calm, cu un singur punct luminos (scena).
+- **Test it:** dublu-click pe harta.html. Scena mare e jos in centru, cu peretele LED colorat. Dai zoom out: truss-ul, boxele si copertinele dispar treptat sub zoom 16, volumele mari raman.
+- **Key words:** `cutie` (un dreptunghi rotit, ridicat intre doua inaltimi), `toateVolumele` (lista cu tot ce se deseneaza), `animaLed` (culoarea peretelui LED). Toate pozitiile vin din Festival.harta, AMENAJARE (harta.js), copaci si ROATA (decor.js).
