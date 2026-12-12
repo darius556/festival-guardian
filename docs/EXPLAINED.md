@@ -468,3 +468,14 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~19:15: costuri Beach, Please! 2027
 - docs/calcule.md are o sectiune noua: cat ar costa sistemul pe festivalul real (21 ha, 155.000 la varf, 5 zile x 16 h): 11 seturi drona + doc, oameni pe ture, autorizare AACR, asigurare, 22 tunuri de ceata, retea privata, montaj. Total ~302.000 EUR primul an (0,60 EUR pe intrare), ~118.000 EUR pe festival daca echipamentul e folosit pe 9 evenimente. Raportul are un card cu aceleasi cifre. Fiecare cifra e marcata verificat / ipoteza.
+
+## 19:30  B  harta-ui.js + harta.css  cardul Echipaj SMURD
+- **What changed:** Pe harta 3D, pastila mica de sus-dreapta (Telefon / Echipaj / Raport) a devenit un card de sticla "Echipaj SMURD", ca Flota: cate un rand pe echipaj cu starea lui (Disponibil, In misiune + distanta pana la pacient, raspunsul de pe telefonul echipajului, Pacient preluat) si un buton albastru mare "Deschide aplicatia echipajului". Telefon si Raport raman ca linkuri mici jos in card. Cat e deschis cardul de alerta, el ia locul cardului Echipaj.
+- **Why:** Darius: linkul Echipaj din colt era greu de folosit; dispeceratul SMURD trebuie sa fie la fel de usor de gasit ca restul meniurilor.
+- **Test it:** deschide harta.html, apasa Start: sus-dreapta vezi cardul Echipaj SMURD. Dupa Confirma la persoana cazuta (14:02) randul SMURD 1 arata "In misiune, N m" si distanta scade.
+- **Key words:** `construiesteEchipaj` (face cardul), `actualizeazaEchipaj` (scrie starea la fiecare pas).
+
+## 19:30  B  docs/securitate.md  securitate si failsafe-uri
+- **What changed:** Document nou: atacuri informatice (criptarea legaturii, AES-256 DJI, studiul NDSS 2023 pe DJI, GPS jamming/spoofing, Remote ID), atacuri fizice (sticla aruncata, laser, sabotaj la doc), failsafe-uri (RTH, parasuta, geofence, fara zbor peste miezul multimii) si o matrice de risc. Fiecare afirmatie e marcata verificat / neverificat.
+- **Why:** intrebare sigura de la juriu: "ce se intampla daca cineva arunca cu o sticla sau bruiaza drona?".
+- **Test it:** citeste docs/securitate.md; atentie la randul despre far: in simulare drona coboara la 8-15 m, adica in raza unei sticle aruncate.

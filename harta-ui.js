@@ -1,6 +1,6 @@
-// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri,
+// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, Echipaj SMURD, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri,
 // camera optica sub imaginea termica in cardul de alerta).
-// Citeste: Festival (timp, meteo, drone, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
+// Citeste: Festival (timp, meteo, drone, medici, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
 
@@ -134,12 +134,27 @@
     if (!strans) deseneazaTrend();
   }
 
-  // linkurile spre telefon / echipaj / ecran / raport (antetul dispecerat.js e ascuns) + cardul QR din panou
-  function construiesteAplicatii() {
-    const el = card('ui-aplicatii', 'pastila-aplicatii', '');
-    el.appendChild(document.querySelector('#antet nav'));
+  // Sus dreapta: cardul Echipaj SMURD (stare + buton spre aplicatia echipajului), cu linkurile Telefon / Raport dedesubt; cardul QR merge in Flota
+  function construiesteEchipaj() {
+    const el = card('ui-echipaj', '', '<h2 class="eticheta-ui">Echipaj SMURD</h2>' +
+      '<div class="lista-echipaj">' + Festival.medici.map(function (m, i) {
+        return '<div class="rand-echipaj">' + icon('users', 16) + '<span>' + m.id.replace('Echipaj ', '') + '</span><span id="ui-echipaj-' + i + '" class="mod"></span></div>';
+      }).join('') + '</div>' +
+      '<a href="echipaj.html" target="_blank" class="buton-echipaj">Deschide aplicatia echipajului</a>');
+    const nav = document.querySelector('#antet nav');
+    nav.querySelector('a[href="echipaj.html"]').remove(); // e butonul mare de mai sus
+    el.appendChild(nav);
     const qr = document.querySelector('#panou .card-qr');
     if (qr) document.getElementById('ui-flota').appendChild(qr);
+  }
+
+  // Disponibil in cort, sau in misiune: distanta pana la pacient (ori ultimul raspuns de pe telefonul echipajului, raspunsEchipaj din dispecerat.js)
+  function actualizeazaEchipaj() {
+    Festival.medici.forEach(function (m, i) {
+      const a = m.tinta, distanta = a && Math.round(Math.hypot(m.x - a.x, m.y - a.y) * Festival.cfg.SCARA);
+      scrieText('ui-echipaj-' + i, !a ? 'Disponibil' : a.stare === 'rezolvat' ? 'Pacient preluat' :
+        raspunsEchipaj ? raspunsEchipaj.replace(/^SMURD \d+ /, '') : 'In misiune, ' + distanta + ' m');
+    });
   }
 
   function construiesteComenzi() {
@@ -340,6 +355,7 @@
   function actualizeazaUi() {
     actualizeazaStatus();
     actualizeazaFlota();
+    actualizeazaEchipaj();
     actualizeazaJurnal();
     actualizeazaAnaliza();
     actualizeazaVederi();
@@ -350,7 +366,7 @@
   construiesteFlota();
   construiesteJosStanga();
   construiesteComenzi();
-  construiesteAplicatii();
+  construiesteEchipaj();
   urmaresteApeluri();
   actualizeazaUi();
   Harta.onStep(actualizeazaUi);
