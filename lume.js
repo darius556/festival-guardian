@@ -31,6 +31,9 @@ const ZONA_BAR_STANGA = { x: 21, y: 61, w: 8, h: 8 };      // patratul de langa 
 const ZONA_GROAPA_STRANSA = { x: 91, y: 11, w: 8, h: 8 };  // un singur patrat in fata scenei
 const NR_LA_BAR = 25;            // puncte: 2,5 oameni/m2, inca se poate pulveriza
 const NR_GROAPA_STRANSA = 35;    // puncte: 3,5 oameni/m2, prea dens pentru ceata
+const NR_ECHIPAJE = 2;           // echipaje SMURD in cortul medical
+const VITEZA_MEDIC = 2;          // m/s, mers grabit prin multime (real)
+const DISTANTA_AJUNS = 2;        // m: de aici medicul e "la pacient"
 const CULORI_RISC = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
 const CULOARE_OM = '#c8d0d8';
 const CULOARE_HARTA = '#1a2027';
@@ -43,7 +46,8 @@ window.Festival = {
   timp: { min: MINUT_START, viteza: VITEZA_ZI_START, pauza: true },
   meteo: { temp: 28, umiditate: 45 },
   harta: { scena: SCENA, groapa: GROAPA, barStanga: BAR_STANGA, barDreapta: BAR_DREAPTA, umbra: UMBRA, cort: CORT_MEDICAL },
-  oameni: [], zone: [], drone: [], medici: [], alerte: [],
+  oameni: [], zone: [], drone: [], alerte: [],
+  medici: [],
   turnuri: TURNURI.map(function (t) { return { id: t.id, x: t.x, y: t.y, pornit: false }; }),
   docuri: DOCURI.map(function (d) { return { id: d.id, x: d.x, y: d.y, dronaId: null }; }),
   jurnal: [],
@@ -95,6 +99,8 @@ function pasLume(dt) {
   Festival.meteo.temp = TEMP_START + (TEMP_FINAL - TEMP_START) * progres;
   ruleazaScenariu();
   Festival.oameni.forEach(function (om) { mutaOm(om, dt); });
+  trimiteMedici();
+  Festival.medici.forEach(function (m) { mutaMedic(m, dt); });
 }
 
 function culcaOm(id, tip, loc) {
@@ -124,7 +130,46 @@ function ruleazaScenariu() {
   });
 }
 
+function creeazaMedici() {
+  const c = Festival.harta.cort;
+  for (let i = 0; i < NR_ECHIPAJE; i++) {
+    Festival.medici.push({ id: 'Echipaj SMURD ' + (i + 1), x: c.x + c.w / 2, y: c.y + c.h / 2, tinta: null });
+  }
+}
+
+function minuteDeLa(t) {
+  return Math.round(Festival.timp.min - t);
+}
+
+// Alerta confirmata de operator -> cel mai apropiat echipaj liber pleaca spre ea
+function trimiteMedici() {
+  Festival.alerte.forEach(function (a) {
+    if (a.stare !== 'confirmat' || Festival.medici.some(function (m) { return m.tinta === a; })) return;
+    const liberi = Festival.medici.filter(function (m) { return !m.tinta; });
+    if (!liberi.length) return;
+    liberi.sort(function (m1, m2) { return Math.hypot(m1.x - a.x, m1.y - a.y) - Math.hypot(m2.x - a.x, m2.y - a.y); });
+    liberi[0].tinta = a;
+    Festival.log(liberi[0].id + ' pleaca spre pacient');
+  });
+}
+
+function mutaMedic(m, dt) {
+  if (!m.tinta) return;
+  const dx = m.tinta.x - m.x;
+  const dy = m.tinta.y - m.y;
+  const d = Math.hypot(dx, dy);
+  const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE);
+  if (d > 0) { m.x += dx / d * pas; m.y += dy / d * pas; }
+  if (d - pas > DISTANTA_AJUNS) return;
+  const a = m.tinta;
+  a.stare = 'rezolvat';
+  a.tAjuns = Festival.timp.min;
+  Festival.log('Rezolvat: gasit in ' + minuteDeLa(a.tNou) + ' min, medici in ' + Math.round(a.tAjuns - (a.tGasit || a.tNou)) + ' min');
+  m.tinta = null;
+}
+
 creeazaOameni();
+creeazaMedici();
 Festival.pasi.push(pasLume);
 
 // Desen provizoriu al hartii, pana cand dispecerat.js inlocuieste Festival.deseneaza

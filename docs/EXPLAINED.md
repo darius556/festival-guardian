@@ -57,3 +57,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the demo must be identical every time, not luck.
 - **Test it:** Start, watch the log in Console: `Festival.jurnal` at the end shows 12:32 person, 13:11 T2, 13:30 corridor, 14:02 person.
 - **Key words:** `SCENARIU`: list of timed beats; `cautaPersoaneCazute`: the person-down rule.
+
+## 11:50  A  lume.js  medics walk to the patient
+- **What changed:** two SMURD crews wait in the medical tent. When the operator confirms an alert (stare 'confirmat'), the nearest free crew walks to it; on arrival the alert becomes 'rezolvat' and the log says "Rezolvat: gasit in X min, medici in Y min".
+- **Why:** closes the loop: detect, human confirms, medics arrive.
+- **Test it:** after B's CONFIRM button works: confirm the 14:00 alert, watch `Festival.jurnal` in Console for the Rezolvat line.
+- **Key words:** `trimiteMedici`, `mutaMedic`, `Festival.medici`.
