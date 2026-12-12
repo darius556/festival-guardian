@@ -16,7 +16,7 @@ const METRI_PE_GRAD_LAT = 110540;
 const METRI_PE_GRAD_LNG = 111320;     // la ecuator; se inmulteste cu cos(LAT0)
 const CULORI = {
   sol: '#121614', nisip: '#1A221D', alei: '#3A3A33', cladire: '#2E333A', scena: '#3A4049', copac: '#1F2E24', ecran: '#5B5F8C',
-  accent: '#0A84FF', verde: '#30D158', galben: '#FFD60A', portocaliu: '#FF9F0A', rosu: '#FF453A', ceata: '#64D2FF', om: '#8E8E93'
+  accent: '#0A84FF', verde: '#30D158', galben: '#FFD60A', portocaliu: '#FF9F0A', rosu: '#FF453A', ceata: '#5EF2E0', om: '#8E8E93'
 };
 const INALTIMI = { scena: 14, bar: 4, cort: 5, doc: 1.2, turn: 8 }; // m reali (spec 6)
 const RAZA_TURN_DESEN = 1.5;          // m reali, octogonul turnului
@@ -45,6 +45,7 @@ const ASTEPTARE_IDLE = 8000;          // ms fara alerta sau tasta pana incepe ro
 const PERIOADA_FAR = 250;             // ms, far rosu/albastru
 const LUNGIME_DIRECTIE_3D = 20 / 3;      // m harta (20 m reali) in fata dronei
 const SEGMENTE_CERC = 32;
+const OPACITATE_CEATA = 0.3;          // norul de ceata al unui turn pornit (turcoaz, diferit de albastrul dronelor)
 const PERIOADA_DATE = 400;           // ms intre actualizari GeoJSON (workerul MapLibre nu tine pasul la 10/s)
 const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
@@ -270,10 +271,14 @@ function oameni() {
   return colectie(Festival.oameni.map(function (om) { return element('Point', {}, metriInLngLat(om.x, om.y)); }));
 }
 
+// Turn pornit: nor de ceata pe raza lui + turnul insusi colorat (se vede si de departe), separat de albastrul dronelor
 function turnuriPornite() {
-  return colectie(Festival.turnuri.filter(function (t) { return t.pornit; }).map(function (t) {
-    return element('Polygon', {}, cercPoligon(t.x, t.y, RAZA_TURN, SEGMENTE_CERC));
-  }));
+  const lista = [];
+  Festival.turnuri.filter(function (t) { return t.pornit; }).forEach(function (t) {
+    lista.push(element('Polygon', { tip: 'ceata' }, cercPoligon(t.x, t.y, RAZA_TURN, SEGMENTE_CERC)));
+    lista.push(element('Polygon', { tip: 'turn' }, cercPoligon(t.x, t.y, RAZA_TURN_DESEN / Festival.cfg.SCARA * 1.3, 8)));
+  });
+  return colectie(lista);
 }
 
 function trasee() {
@@ -311,11 +316,16 @@ function adaugaStraturiDinamice() {
   ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone', 'zone-dense', 'camp-vizual'].forEach(function (id) { adaugaSursa(id); });
   m.addLayer({ id: 'camp-vizual', type: 'fill', source: 'camp-vizual', paint: { 'fill-color': CULORI.accent,
     'fill-opacity': ['case', ['==', ['get', 'selectata'], 1], 0.2, 0.08] } }, 'cladiri');
-  m.addLayer({ id: 'camp-vizual-contur', type: 'line', source: 'camp-vizual', paint: { 'line-color': '#64D2FF', 'line-width': 1.2,
+  m.addLayer({ id: 'camp-vizual-contur', type: 'line', source: 'camp-vizual', paint: { 'line-color': CULORI.accent, 'line-width': 1.2,
     'line-opacity': 0.85, 'line-dasharray': [3, 2] } }, 'cladiri');
   m.addLayer({ id: 'zone-dense', type: 'fill', source: 'zone-dense', paint: { 'fill-color': CULORI.rosu, 'fill-opacity': OPACITATE_ZONA_DENSA } }, 'cladiri');
   m.addLayer({ id: 'zone-dense-contur', type: 'line', source: 'zone-dense', paint: { 'line-color': CULORI.rosu, 'line-width': 1.5 } }, 'cladiri');
-  m.addLayer({ id: 'turnuri-pornite', type: 'fill', source: 'turnuri-pornite', paint: { 'fill-color': CULORI.ceata, 'fill-opacity': 0.12 } }, 'cladiri');
+  m.addLayer({ id: 'turnuri-pornite', type: 'fill', source: 'turnuri-pornite', filter: ['==', ['get', 'tip'], 'ceata'],
+    paint: { 'fill-color': CULORI.ceata, 'fill-opacity': OPACITATE_CEATA } }, 'cladiri');
+  m.addLayer({ id: 'turnuri-pornite-contur', type: 'line', source: 'turnuri-pornite', filter: ['==', ['get', 'tip'], 'ceata'],
+    paint: { 'line-color': CULORI.ceata, 'line-width': 2, 'line-blur': 2 } }, 'cladiri');
+  m.addLayer({ id: 'turnuri-pornite-3d', type: 'fill-extrusion', source: 'turnuri-pornite', filter: ['==', ['get', 'tip'], 'turn'],
+    paint: { 'fill-extrusion-color': CULORI.ceata, 'fill-extrusion-height': INALTIMI.turn + 0.5, 'fill-extrusion-opacity': 0.95 } });
   m.addLayer({ id: 'oameni', type: 'circle', source: 'oameni', paint: {
     'circle-color': CULORI.om, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 19, 3] } });
   m.addLayer({ id: 'termic', type: 'heatmap', source: 'oameni', layout: { visibility: 'none' }, paint: {

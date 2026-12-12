@@ -415,3 +415,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:55: multime realista + perspective pe harta 3D
 - Ce (lume.js): oamenii nu mai sunt imprastiati uniform. 40% stau in fata scenei principale, cate 12% la scenele B si C, restul la baruri, food court si pe iarba, iar 12% se plimba. Fiecare celula de 30 m are cel mult 32 de puncte (~2,4 oameni/m2): multimea e plina, dar sub pragul de strivire pana la scenariul de la 13:30. Teste 13/13.
 - Ce (harta.js): chip-uri de sticla jos-stanga (Tot, Scena A, Scena B, Scena C, Baruri, De sus) care zboara camera acolo, plus busola MapLibre. Rotire libera: click dreapta + tras.
+
+## A, ~17:05: turnurile de ceata se vad pe harta 3D
+- Ce: un turn pornit are acum nor de ceata turcoaz (#5EF2E0) pe raza lui, cu margine difuza, iar turnul insusi se aprinde turcoaz. Campul vizual al dronelor ramane albastru (#0A84FF), deci nu se mai confunda.
