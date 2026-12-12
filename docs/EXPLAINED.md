@@ -382,3 +382,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~16:20: harta 3D vizibila
 - Ce: pe harta.html cadrul hartii 2D (fundal verde pal) acoperea harta 3D. Acum e ascuns, panoul din dreapta ramane.
+
+## A, ~16:30: harta termica reala pe harta 3D
+- Ce: in loc de buline galbene, riscul e acum un camp termic continuu (albastru rece -> cyan -> verde -> galben -> rosu fierbinte), ca o camera termica adevarata. Fiecare sub-celula de 3 m are greutatea scorului ei, iar MapLibre le topeste intr-o singura pata.
+- Test: harta.html, Start, la x120 vezi cum groapa din fata scenei si barurile se inrosesc.

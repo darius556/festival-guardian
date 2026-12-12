@@ -25,6 +25,11 @@ const INALTIME_COPAC = 7;             // m reali, coroana medie
 const PUNCTE_CURBA = 24;              // puncte pe o alee Bezier
 const SUBCELULE = 3;                  // fiecare zona risc.js -> 3 x 3 cercuri (spec 6b)
 const SCOR_MIN_VIZIBIL = 20;          // celule goale sub acest scor nu se deseneaza
+const GREUTATE_FARA_OAMENI = 0.3;     // o celula fara oameni conteaza mai putin in harta termica
+const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare, ca o camera termica reala (albastru rece -> rosu fierbinte)
+  0, 'rgba(0,0,255,0)', 0.08, 'rgba(30,60,255,0.55)', 0.25, '#1E6BFF', 0.4, '#00D2FF', 0.55, '#00E676',
+  0.7, '#FFEB3B', 0.85, '#FF9100', 1, '#FF1744'];
+const OPACITATE_TERMICA = 0.78;
 const MINUTE_SCANARE = 10;            // min sim: cat ramane "plina" o celula dupa ce a vazut-o o drona
 const RAZA_SCANARE = 25 / 3;          // m harta (25 m reali): ce vede camera unei drone
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
@@ -187,7 +192,8 @@ function celulaRisc(i, puncte, coloane, latura) {
     PONDERI.sedere * procent3d(zona.sedere, 0, SEDERE_MAX);
   if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
   const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
-  return element('Point', { scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
+  const greutate = scor / 100 * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI);
+  return element('Point', { greutate: greutate, scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
     metriInLngLat((c + 0.5) * latura, (r + 0.5) * latura));
 }
 
@@ -200,12 +206,13 @@ function celule() {
 function adaugaStraturiRisc() {
   const m = Harta.harta;
   adaugaSursa('celule');
-  m.addLayer({ id: 'celule', type: 'circle', source: 'celule', paint: {
-    'circle-color': ['interpolate', ['linear'], ['get', 'scor'], 0, CULORI.verde, 40, CULORI.galben, 70, CULORI.portocaliu, 100, CULORI.rosu],
-    'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, ['interpolate', ['linear'], ['get', 'densitate'], 0, 2, 4, 9], 19, ['interpolate', ['linear'], ['get', 'densitate'], 0, 8, 4, 36]],
-    'circle-opacity': ['*', ['interpolate', ['linear'], ['get', 'scor'], 0, 0.15, 100, 0.85], ['case', ['==', ['get', 'scanata'], 1], 1, 0]],
-    'circle-blur': 0.35,
-    'circle-color-transition': { duration: 600 }, 'circle-radius-transition': { duration: 600 } } });
+  // camp continuu de risc (nu buline): fiecare sub-celula e un punct cu greutatea scorului, MapLibre le topeste intr-o harta termica
+  m.addLayer({ id: 'celule', type: 'heatmap', source: 'celule', paint: {
+    'heatmap-weight': ['get', 'greutate'],
+    'heatmap-intensity': ['interpolate', ['exponential', 2], ['zoom'], 15, 0.6, 19, 0.35],
+    'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 6, 16, 12, 17, 24, 18, 48, 19, 96],
+    'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_TERMICA),
+    'heatmap-opacity': OPACITATE_TERMICA } }, 'cladiri');
 }
 
 // ---------- oameni, turnuri pornite, trasee, umbre
