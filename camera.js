@@ -13,6 +13,7 @@ const RAZA_TERMIC = 3;           // m, pata calda a unui om in vederea termica
 const CULOARE_TERMIC_FUNDAL = 'rgba(10,10,14,0.75)';
 const CULOARE_TERMIC_OM = 'rgba(255,190,90,0.55)';
 const AUTO = new URLSearchParams(location.search).get('auto') === '1';
+const ASTEPTARE_AUTO = 3000;     // ms: in ?auto=1 operatorul "apasa" singur la 3 s dupa card (pentru video)
 
 Festival.camera = {
   vedere: 'ansamblu',            // 'ansamblu' | 'urmarire' | 'drona' | 'liber' (rotita + tras cu mouse-ul)
@@ -51,8 +52,21 @@ function apropieUnghi(acum, tinta) {
   return acum + dif * NETEZIRE;
 }
 
+// ?auto=1: alarma falsa pentru omul care doar doarme, Confirma pentru restul
+function operatorAuto() {
+  Festival.alerte.forEach(function (a) {
+    if (a.stare !== 'verificare') return;
+    a.tCardAuto = a.tCardAuto || performance.now();
+    if (performance.now() - a.tCardAuto < ASTEPTARE_AUTO) return;
+    const om = Festival.oameni[a.omId];
+    a.stare = om && om.tip === 'fals' ? 'fals' : 'confirmat';
+    Festival.log(a.stare === 'fals' ? 'Operator (auto): Alarma falsa' : 'Operator (auto): Confirma, echipaj SMURD trimis');
+  });
+}
+
 function regizorAuto() {
   const cam = Festival.camera;
+  operatorAuto();
   const deVerificat = Festival.alerte.find(function (a) { return a.stare === 'verificare' && a.dronaId; });
   if (deVerificat) { cam.vedere = 'drona'; cam.dronaId = deVerificat.dronaId; return; }
   const terminata = Festival.alerte.some(function (a) { return (a.stare === 'fals' || a.stare === 'rezolvat') && !a.vazutDeCamera && (a.vazutDeCamera = true); });

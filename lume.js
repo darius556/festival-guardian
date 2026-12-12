@@ -18,8 +18,8 @@ const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };
 const DOCURI = [{ id: 'K1', x: 92, y: 100 }, { id: 'K2', x: 100, y: 100 }, { id: 'K3', x: 108, y: 100 }]; // deasupra bannerului de jos
 // Turnuri de ceata unde le-a desenat Darius (T2 acopera barul din stanga)
 const TURNURI = [{ id: 'T1', x: 50, y: 31 }, { id: 'T2', x: 48, y: 77 }, { id: 'T3', x: 96, y: 56 }, { id: 'T4', x: 147, y: 48 }, { id: 'T5', x: 119, y: 85 }];
-const NR_PUNCTE = 600;           // fiecare punct = 10 oameni
-const NR_PUNCTE_GROAPA = 30;     // impachetati in fata scenei, nu pleaca
+const NR_PUNCTE = 1500;          // fiecare punct = 4 oameni (6.000 in total)
+const NR_PUNCTE_GROAPA = 75;     // impachetati in fata scenei, nu pleaca
 const VITEZA_OM = 0.6;           // m/s mers lejer (real)
 const SANSA_SCHIMBA_DIRECTIA = 0.02; // pe pas
 const TEMP_START = 28;           // grade C la 12:00
@@ -30,8 +30,8 @@ const LOC_UMBRA = { x: 45, y: 102 };                       // odihna la umbra: n
 const LOC_CAZUT = { x: 172, y: 62 };                       // langa barul din dreapta, pe culoarul lui D3
 const ZONA_BAR_STANGA = { x: 21, y: 61, w: 8, h: 8 };      // patratul de langa bar, in raza T2
 const ZONA_GROAPA_STRANSA = { x: 91, y: 11, w: 8, h: 8 };  // un singur patrat in fata scenei
-const NR_LA_BAR = 25;            // puncte: 2,5 oameni/m2, inca se poate pulveriza
-const NR_GROAPA_STRANSA = 35;    // puncte: 3,5 oameni/m2, prea dens pentru ceata
+const NR_LA_BAR = 62;            // puncte: 2,5 oameni/m2, inca se poate pulveriza
+const NR_GROAPA_STRANSA = 88;    // puncte: 3,5 oameni/m2, prea dens pentru ceata
 const NR_ECHIPAJE = 2;           // echipaje SMURD in cortul medical
 const VITEZA_MEDIC = 2;          // m/s, mers grabit prin multime (real)
 const DISTANTA_AJUNS = 2;        // m: de aici medicul e "la pacient"
@@ -42,7 +42,7 @@ const CULOARE_ZONA_FIXA = '#2a333d';
 const CULOARE_ETICHETA = '#8a96a3';
 
 window.Festival = {
-  cfg: { W: 200, H: 120, PX: 5, ZONA: 10, SEED: 42, OAMENI_PE_PUNCT: 10, VITEZA_MISCARE: VITEZA_MISCARE },
+  cfg: { W: 200, H: 120, PX: 5, ZONA: 10, SEED: 42, OAMENI_PE_PUNCT: 4, VITEZA_MISCARE: VITEZA_MISCARE },
   pasi: [],
   timp: { min: MINUT_START, viteza: VITEZA_ZI_START, pauza: true },
   meteo: { temp: 28, umiditate: 45 },

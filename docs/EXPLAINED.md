@@ -167,3 +167,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the client is a festival organiser; the map must look like their own maps.
 - **Test it:** reload, Start; press N for night, N again for day; scroll to zoom.
 - **Key words:** `deseneazaFundalZi`, `ZI` (the colour set), `deseneazaInsigneDrone`.
+
+## 13:35  A  camera.js + lume.js  ?auto=1 operator + denser crowd
+- **What changed:** with `?auto=1` in the address the operator "presses" by itself 3 s after a card appears: Alarma falsa for the person napping on the blanket, Confirma for the real one. The crowd is now 1,500 dots of 4 people each (still 6,000 people, same densities), so the field looks full.
+- **Why:** auto mode is for recording the video; the denser crowd makes the map readable as a festival.
+- **Test it:** open index.html?auto=1, Start, do not click anything: the false alarm and the confirm happen alone.
+- **Key words:** `operatorAuto`, `NR_PUNCTE`, `OAMENI_PE_PUNCT`.
