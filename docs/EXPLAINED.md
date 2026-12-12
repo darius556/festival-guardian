@@ -185,3 +185,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius: people were invisible, heat map unreadable, the red square at the stage did nothing, one sprinkler was not enough; and the Veo footage should appear in the live demo.
 - **Test it:** Start: dots clearly visible; at ~45 s the pulsing ring at the stage, gone at ~52 s; at ~65 s T3 and T5 mist too. Drop a clip in video/ and open index.html?video=1.
 - **Key words:** `culoareRisc`, `PRAG_CEATA`, `deschideCulare`, `deseneazaPulsDensitate`, `arataVideoDacaExista`.
+
+## 14:20  A  camera.js  thermal view fixed
+- **What changed:** in thermal view (key T) each person is a small warm spot (1.2 m) and the spots add up, so crowded places glow brighter instead of the whole map turning into orange discs.
+- **Why:** with 1,500 dots the old 3 m spots covered everything (Darius: "map completely bugged").
+- **Test it:** Start, press T: dark map, small orange dots, the stage pit glows; T again to switch off.
+- **Key words:** `RAZA_TERMIC`, `globalCompositeOperation = 'lighter'`.

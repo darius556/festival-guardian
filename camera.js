@@ -9,9 +9,9 @@ const DRONA_IMPLICITA = 'D1';
 const ZOOM_MIN = 1;
 const ZOOM_MAX = 8;
 const PAS_ROTITA = 1.15;         // cat mareste o rotire de rotita
-const RAZA_TERMIC = 3;           // m, pata calda a unui om in vederea termica
-const CULOARE_TERMIC_FUNDAL = 'rgba(10,10,14,0.75)';
-const CULOARE_TERMIC_OM = 'rgba(255,190,90,0.55)';
+const RAZA_TERMIC = 1.2;         // m, pata calda a unui om in vederea termica (mica: 1.500 de puncte)
+const CULOARE_TERMIC_FUNDAL = 'rgba(10,10,14,0.8)';
+const CULOARE_TERMIC_OM = 'rgba(255,150,60,0.35)'; // petele se aduna: unde e aglomerat, straluceste mai tare
 const AUTO = new URLSearchParams(location.search).get('auto') === '1';
 const ASTEPTARE_AUTO = 3000;     // ms: in ?auto=1 operatorul "apasa" singur la 3 s dupa card (pentru video)
 
@@ -95,11 +95,13 @@ Festival.camera.gata = function (ctx) {
     ctx.fillStyle = CULOARE_TERMIC_FUNDAL;
     ctx.fillRect(0, 0, Festival.cfg.W * px, Festival.cfg.H * px);
     ctx.fillStyle = CULOARE_TERMIC_OM;
+    ctx.globalCompositeOperation = 'lighter';
     Festival.oameni.forEach(function (om) {
       ctx.beginPath();
       ctx.arc(om.x * px, om.y * px, RAZA_TERMIC * px, 0, 2 * Math.PI);
       ctx.fill();
     });
+    ctx.globalCompositeOperation = 'source-over';
   }
   ctx.restore();
 };
