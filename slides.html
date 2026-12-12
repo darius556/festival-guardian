@@ -438,10 +438,10 @@ body { display: flex; flex-direction: column; }
 </head>
 <body>
   <main class="pachet" id="pachet" aria-live="polite">
-    <!-- Slide 1: Titlu -->
+    <!-- Slide 1: Titlu (0:00 - 0:10 | Darius) -->
     <section class="slide activ" data-index="0" aria-label="Slide 1: Titlu">
       <div class="interior">
-        <p class="supratitlu">HACKSTAGE Bucuresti · 12-13 Decembrie 2026 · Track Live &amp; Festivals</p>
+        <p class="supratitlu">0:00 · Darius · HACKSTAGE Bucuresti · Track Live &amp; Festivals</p>
         <h1>Festival Guardian</h1>
         <p class="subtitlu-mare">
           Flota autonoma de drone termice si turnuri de ceata care gasesc persoanele cazute si previn strivirea in multimi de 100.000 de oameni.
@@ -449,14 +449,14 @@ body { display: flex; flex-direction: column; }
         <div class="linie-cheie">
           <span>AI-ul semnaleaza. Operatorul SMURD decide.</span>
         </div>
-        <p class="eticheta">Echipa DMT · Prototip web offline (Chrome si Safari)</p>
+        <p class="eticheta">Echipa DMT (Darius &amp; Martin) · Prototip web offline (Chrome si Safari)</p>
       </div>
     </section>
 
-    <!-- Slide 2: Problema -->
+    <!-- Slide 2: Problema (0:10 - 0:25 | Darius) -->
     <section class="slide" data-index="1" aria-label="Slide 2: Problema">
       <div class="interior">
-        <p class="supratitlu">01 · Problema</p>
+        <p class="supratitlu">0:00 - 0:25 · Darius · Problema</p>
         <h2>Partea grea pentru SMURD nu e tratamentul. E sa gasesti omul in multime.</h2>
         <div class="grila-2">
           <div class="card">
@@ -480,10 +480,10 @@ body { display: flex; flex-direction: column; }
       </div>
     </section>
 
-    <!-- Slide 3: Solutia -->
+    <!-- Slide 3: Solutia (0:25 - 0:55 | Martin) -->
     <section class="slide" data-index="2" aria-label="Slide 3: Solutia">
       <div class="interior">
-        <p class="supratitlu">02 · Solutia</p>
+        <p class="supratitlu">0:25 - 0:55 · Martin · Solutia</p>
         <h2>Detectie din aer, racire la sol, decizie umana</h2>
         <div class="grila-3">
           <article class="card pilon">
@@ -492,10 +492,10 @@ body { display: flex; flex-direction: column; }
               <h3>Detectie</h3>
             </div>
             <p>
-              Dronele patruleaza pe benzi si construiesc harta de risc: <strong>50% caldura WBGT + 30% densitate + 20% timp de sedere</strong>.
-              Sub 25% baterie drona revine in doc, iar o rezerva preia sectorul imediat.
+              6 drone termice pe sectoare + 2 rezerve in docuri calculeaza harta de risc: <strong>50% WBGT + 30% densitate + 20% stationare</strong>.
+              Schimb din zbor sub 30% baterie, rezerva +15%, geofence 5 m.
             </p>
-            <p class="cifra numar">6 drone active + 2 rezerve · Acoperire 100% fara pauza</p>
+            <p class="cifra numar">Acoperire medie 99,6% (min 97%) · Vant &gt; 12 m/s -> la sol</p>
           </article>
 
           <article class="card pilon">
@@ -505,9 +505,9 @@ body { display: flex; flex-direction: column; }
             </div>
             <p>
               Zonele rosii pornesc turnuri de ceata la sol amplasate matematic (<strong>greedy acoperire maxima</strong>). Dronele nu cara niciodata apa.
-              Peste <strong>3 oameni/m2</strong> ceata se opreste si apare alerta Deschideti culoar.
+              Peste <strong>3 oameni/m2</strong> ceata se blocheaza si apare alerta Deschideti culoar.
             </p>
-            <p class="cifra numar">Tun la sol: ~30 m raza, ~2.900 m2/unitate · Fara ceata in strivire</p>
+            <p class="cifra numar">~4.600 m2 (tun 30 m) · Ecran LED scena + alerta culoar</p>
           </article>
 
           <article class="card pilon">
@@ -516,70 +516,71 @@ body { display: flex; flex-direction: column; }
               <h3>Om in bucla</h3>
             </div>
             <p>
-              AI-ul doar semnaleaza persoanele culcate si nemiscate (peste 3 min, risc &gt;= 40).
+              AI-ul doar semnaleaza persoanele culcate si nemiscate (&gt;= 3 min, risc &gt;= 40).
               Operatorul SMURD vede livestream-ul si apasa <strong>Confirma</strong> sau <strong>Alarma falsa</strong>.
-              La confirmare, drona coboara ca far (rosu/albastru + beep).
+              La confirmare, drona coboara la 8 m ca far (rosu/albastru + beep).
             </p>
-            <p class="cifra">Fara recunoastere faciala · Inregistrare doar la incident</p>
+            <p class="cifra">Fara recunoastere faciala · Misiune live spre echipaj SMURD</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Slide 4: Demo Live -->
+    <!-- Slide 4: Demo Live (0:55 - 2:55 | Darius & Martin) -->
     <section class="slide" data-index="3" aria-label="Slide 4: Demo live">
       <div class="interior">
-        <p class="supratitlu">03 · Demonstratie live (seed 42)</p>
-        <h2>3 ore de festival (12:00 - 15:00) in 90 de secunde</h2>
+        <p class="supratitlu">0:55 - 2:55 · Darius &amp; Martin · Demo live (100.000 oameni, seed 42)</p>
+        <h2>3 ore de festival (12:00 - 15:00) si 4 ecrane conectate</h2>
         <div class="grila-5">
           <div class="pas-demo">
-            <span class="timp-pas numar">0 - 15 s</span>
-            <h3>Decolare flota</h3>
-            <p>6 drone decoleaza din docuri pe sectoare; 10 turnuri sunt plasate matematic.</p>
+            <span class="timp-pas numar">12:00 · Darius</span>
+            <h3>Decolare &amp; termic</h3>
+            <p>6 drone decoleaza pe sectoare, 10 turnuri greedy; tasta T arata harta termica.</p>
           </div>
           <div class="pas-demo">
-            <span class="timp-pas numar">15 - 35 s</span>
+            <span class="timp-pas numar">12:32 · Darius</span>
             <h3>Alarma falsa</h3>
-            <p>Om pe patura in soare: operatorul verifica livestream-ul si apasa Alarma falsa.</p>
+            <p>D2 verifica omul pe patura in soare: operatorul apasa Alarma falsa. Umbra nu da alerta.</p>
           </div>
           <div class="pas-demo">
-            <span class="timp-pas numar">35 - 52 s</span>
-            <h3>Ceata vs. strivire</h3>
-            <p>Bar 1 rosu porneste ceata; Fata scenei depaseste 3/m2 si cere Deschideti culoar.</p>
+            <span class="timp-pas numar">13:00 / 13:31</span>
+            <h3>Ceata vs. culoar</h3>
+            <p>Bar 1 porneste ceata (-3 C) + ecran LED; Fata scenei (&gt;3/m2) cere Deschideti culoar.</p>
           </div>
           <div class="pas-demo">
-            <span class="timp-pas numar">52 - 60 s</span>
-            <h3>Rotatie baterii</h3>
-            <p>D2 la 25% revine in doc, rezerva D7 preia sectorul. Acoperirea ramane 100%.</p>
+            <span class="timp-pas numar">13:41 · Martin</span>
+            <h3>Schimb din zbor</h3>
+            <p>D2 sub 30% -> D7 o schimba din zbor pe Sector 2. Rezerva +15%, acoperire 99,6%.</p>
           </div>
           <div class="pas-demo">
-            <span class="timp-pas numar">60 - 90 s</span>
-            <h3>Far si SMURD</h3>
-            <p>Persoana cazuta la Bar 2: Confirma, far rosu/albastru, echipajul ajunge la pacient.</p>
+            <span class="timp-pas numar">14:02 · Darius</span>
+            <h3>Far &amp; SMURD 7 min</h3>
+            <p>D6 la Bar 2, apel pe telefon -> Confirma -> far 8 m + echipaj SMURD 1 ajunge in 7 min.</p>
           </div>
         </div>
         <div class="actiuni-slide">
-          <a class="link-buton primar" href="index.html?auto=1">Deschide demo automat</a>
+          <a class="link-buton primar" href="index.html">Deschide consola</a>
           <a class="link-buton" href="telefon.html">Telefon juriu</a>
+          <a class="link-buton" href="ecran.html">Ecran scena</a>
+          <a class="link-buton" href="echipaj.html">Echipaj SMURD</a>
           <a class="link-buton" href="raport.html">Raport organizator</a>
         </div>
       </div>
     </section>
 
-    <!-- Slide 5: Hardware, Legal & Rollout -->
+    <!-- Slide 5: Hardware, Legal & Rollout (2:55 - 3:35 | Martin) -->
     <section class="slide" data-index="4" aria-label="Slide 5: Hardware si legal">
       <div class="interior">
-        <p class="supratitlu">04 · Fezabilitate si cadru legal</p>
-        <h2>Hardware existent, implementare realista in doua faze</h2>
+        <p class="supratitlu">2:55 - 3:35 · Martin · Raport, hardware si cadru legal</p>
+        <h2>Hardware existent, siguranta zborului si adoptie in doua faze</h2>
         <div class="grila-2">
           <article class="card">
-            <h3>Cifre reale (hardware verificat)</h3>
+            <h3>Cifre reale (hardware &amp; telemetrie)</h3>
             <ul class="lista-mica numar">
-              <li><strong>DJI Dock 3 + Matrice 4TD:</strong> pana la 54 min zbor maxim (conditii de laborator).</li>
-              <li><strong>Incarcare rapida:</strong> 27 min de la 15% la 95% in doc autonom.</li>
-              <li><strong>Senzori si vreme:</strong> camera termica 640x512, protectie IP55 (praf si ploaie usoara).</li>
-              <li><strong>Tun de ceata (Electric Zoo):</strong> raza ~30 m, ~2.900 m2 acoperiti per unitate.</li>
-              <li><strong>Estimare festival real:</strong> ~7 drone + 7 docuri per 10 ha pentru acoperire continua.</li>
+              <li><strong>DJI Dock 3 + Matrice 4TD:</strong> 54 min zbor maxim (lab), 27 min incarcare 15-95%, termic 640x512, IP55.</li>
+              <li><strong>Tun de ceata la sol:</strong> raza ~30 m, acoperire ~4.600 m2 (tun 30 m).</li>
+              <li><strong>Dimensionare reala:</strong> ~7 drone + 7 docuri per 10 ha pentru acoperire continua.</li>
+              <li><strong>Telemetrie simulare:</strong> 11 zboruri, 40,1 km reali, 2 schimburi baterie, acoperire medie 99,6% (min 97%).</li>
             </ul>
           </article>
 
@@ -588,25 +589,25 @@ body { display: flex; flex-direction: column; }
             <ul class="lista-mica">
               <li><strong>Faza 1 (imediat):</strong> camere termice fixe + turnuri de ceata la sol + consola SMURD, fara aviz aviatic.</li>
               <li><strong>Faza 2 (cu drone):</strong> flota autonoma dupa autorizare <strong>AACR</strong> in categoria Specifica (<strong>EU 2019/947</strong>).</li>
-              <li><strong>GDPR by design:</strong> evaluare <strong>DPIA</strong> obligatorie, fara recunoastere faciala, fara inregistrare continua.</li>
-              <li><strong>Raport post-eveniment:</strong> export automat cu zone fierbinti si recomandari pentru ziua urmatoare.</li>
+              <li><strong>GDPR by design:</strong> evaluare <strong>DPIA</strong> obligatorie, fara recunoastere faciala, inregistrare doar la incident.</li>
+              <li><strong>Raport PDF:</strong> zone fierbinti, timpi echipaj SMURD si recomandari automate pentru ziua urmatoare.</li>
             </ul>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- Slide 6: Concluzie & Disclosure -->
+    <!-- Slide 6: Concluzie & Disclosure (3:35 - 4:00 | Darius) -->
     <section class="slide" data-index="5" aria-label="Slide 6: Concluzie si disclosure">
       <div class="interior">
-        <p class="supratitlu">05 · Concluzie</p>
+        <p class="supratitlu">3:35 - 4:00 · Darius · Concluzie</p>
         <h2>Mai putine lesinuri, zero busculade, medici direct la pacient.</h2>
         <div class="grila-2">
           <article class="card accent-stanga">
-            <h3>Echipa DMT</h3>
+            <h3>Echipa DMT (Darius &amp; Martin)</h3>
             <ul class="lista-mica">
               <li>Construit integral la <strong>HACKSTAGE Bucuresti</strong> (12-13 Decembrie 2026), track Live &amp; Festivals.</li>
-              <li>Simulare determinista (seed 42, 100.000 de oameni), fara server, fara build step.</li>
+              <li><strong>13 / 13 teste automate PASS</strong> (seed 42, 3 rulari identice, vant 13 m/s, geofence, rezerva baterie).</li>
               <li>Functioneaza offline prin dublu-click pe <strong>prezentare.html</strong> in Chrome si Safari.</li>
             </ul>
           </article>
@@ -614,16 +615,17 @@ body { display: flex; flex-direction: column; }
           <article class="card">
             <h3>Disclosure (transparenta)</h3>
             <ul class="lista-mica">
-              <li><strong>Librarii:</strong> niciuna (HTML, CSS si JavaScript pur; zero chei API in cod).</li>
-              <li><strong>Unelte AI:</strong> Claude Code, Gemini / Antigravity si Codex pentru cod si documentatie.</li>
+              <li><strong>Librarii:</strong> niciuna (HTML, CSS si JavaScript pur; zero chei API in cod; releu public ntfy.sh fara cheie).</li>
+              <li><strong>Unelte AI:</strong> Claude Code, Gemini / Antigravity si Codex pentru cod, review si documentatie.</li>
               <li><strong>Media AI:</strong> clipurile b-roll generate cu Veo sunt etichetate "Generat cu AI (Veo)".</li>
               <li><strong>Date:</strong> exclusiv fictive in simulare, fara fete, voci, nume reale sau muzica terti.</li>
             </ul>
           </article>
         </div>
         <div class="actiuni-slide">
-          <a class="link-buton primar" href="prezentare.html">Inapoi la pagina de start</a>
-          <a class="link-buton" href="index.html?auto=1">Porneste demo</a>
+          <a class="link-buton primar" href="prezentare.html">Pagina de start</a>
+          <a class="link-buton" href="tests/run.html">Teste 13/13</a>
+          <a class="link-buton" href="raport.html">Raport PDF</a>
         </div>
       </div>
     </section>
