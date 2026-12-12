@@ -236,6 +236,10 @@ body.harta-3d .telefon {
   pointer-events: auto;
 }
 body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu); font-size: var(--t-mic); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+body.harta-3d .camera-optica { position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; }
+body.harta-3d .camera-optica canvas { display: block; width: 100%; height: auto; }
+body.harta-3d .camera-optica button { display: none; } /* comutatorul Termic/Optic al livestream-ului: casuta ramane mereu optica */
+body.harta-3d .eticheta-optica { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; font-size: var(--t-mic); font-weight: 600; letter-spacing: 0.04em; }
 body.harta-3d .apelant { margin: 4px 0; font-size: var(--t-mare); font-weight: 600; letter-spacing: 0; }
 body.harta-3d .motiv { color: var(--text-2); font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
 body.harta-3d .live { margin: 12px 0; }

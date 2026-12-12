@@ -455,3 +455,9 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~18:20: buton Investigheaza si fereastra mare de investigatie
 - Ce: pe harta.html, cardul de alerta nu mai are Confirma / Alarma falsa direct, ci un singur buton rosu "Investigheaza". El deschide o fereastra pe 70% din ecran cu imaginea termica live a dronei (aceeasi din camera.js), cu zoom pe rotita sau pe +/-. Operatorul decide de acolo: Confirma sau Alarma falsa apasa butoanele originale, deci restul simularii merge exact ca inainte. Video optic live e anuntat pentru faza urmatoare.
 - Test: deschide harta.html, Start, asteapta alerta, apasa Investigheaza, da zoom cu rotita, apoi Alarma falsa.
+
+## 17:51  B  harta-ui.js + harta.css  camera optica in cardul de alerta
+- **What changed:** In cardul "Persoana cazuta", sub imaginea termica, apare a doua casuta: "CAMERA OPTICA D2". Arata imaginea color a dronei. In simulare e desenul optic care exista deja in camera.js, pornit direct pe Optic.
+- **Why:** Dronele reale au si camera termica, si camera video normala. Operatorul vrea sa vada persoana cu ochii lui inainte sa trimita echipajul.
+- **Test it:** Porneste demo pe harta.html si asteapta alerta de la 12:32: sub termic se vede casuta optica, iar butonul Investigheaza ramane vizibil si pe ecran de 1280x800.
+- **Key words:** `adaugaCameraOptica` (pune casuta in card), `urmaresteApeluri` (observa cand apare cardul), `Festival.pornesteLivestream` (din camera.js).

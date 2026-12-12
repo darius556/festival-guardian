@@ -1,4 +1,5 @@
-// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri).
+// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri,
+// camera optica sub imaginea termica in cardul de alerta).
 // Citeste: Festival (timp, meteo, drone, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
@@ -48,6 +49,8 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
+  const OPTIC_LATIME = 640;             // px panza camerei optice din cardul de alerta (CSS o micsoreaza, ca la termic)
+  const OPTIC_INALTIME = 300;           // mai joasa decat termica (640x400), ca sa incapa cardul pe 800 px inaltime
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
 
   function icon(nume, marime) {
@@ -311,6 +314,29 @@
     });
   }
 
+  // Sub imaginea termica: a doua casuta cu camera optica (in realitate video color din drona; aici desenul optic din camera.js)
+  function adaugaCameraOptica(card) {
+    const live = card.querySelector('.live');
+    const alerta = typeof alertaCardului === 'function' && alertaCardului(card);
+    if (!live || !alerta || card.querySelector('.camera-optica')) return;
+    const caseta = document.createElement('div');
+    caseta.className = 'camera-optica';
+    caseta.innerHTML = '<span class="eticheta-optica">CAMERA OPTICA ' + alerta.dronaId + '</span>';
+    const panza = document.createElement('canvas');
+    panza.width = OPTIC_LATIME;
+    panza.height = OPTIC_INALTIME;
+    caseta.prepend(panza);
+    live.after(caseta);
+    Festival.pornesteLivestream(panza, { alerta: alerta });
+    caseta.querySelector('button').click(); // livestream-ul porneste pe Termic; butonul lui il trece pe Optic
+  }
+
+  function urmaresteApeluri() {
+    new MutationObserver(function () {
+      document.querySelectorAll('body > .apel').forEach(adaugaCameraOptica);
+    }).observe(document.body, { childList: true });
+  }
+
   function actualizeazaUi() {
     actualizeazaStatus();
     actualizeazaFlota();
@@ -325,6 +351,7 @@
   construiesteJosStanga();
   construiesteComenzi();
   construiesteAplicatii();
+  urmaresteApeluri();
   actualizeazaUi();
   Harta.onStep(actualizeazaUi);
   // pana la Start bucla nu ruleaza: butoanele de viteza/pauza tot trebuie sa se vada apasate
