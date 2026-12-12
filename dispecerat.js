@@ -65,6 +65,16 @@ const SUBIECT_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9'; // acelasi s
 const SUBIECT_ECHIPAJ = 'https://ntfy.sh/fg-smurd-7x4k9m'; // aplicatia echipajului (echipaj.html): misiune catre ei, raspunsuri de la ei
 const RASPUNSURI_ECHIPAJ = { 'echipaj:accept': 'a acceptat misiunea', 'echipaj:ajuns': 'a ajuns la pacient', 'echipaj:preluat': 'a preluat pacientul' };
 const CANAL_LOCAL = 'festival-guardian'; // BroadcastChannel: telefonul/ecranul deschise pe acelasi calculator
+const PARAMETRI = new URLSearchParams(location.search);
+const PREZENTARE = PARAMETRI.get('prezentare') === '1'; // modul de scena: fara linkuri de dezvoltare, salturi la momente
+const MOMENTE_DEMO = [                 // Shift + cifra: pagina reporneste chiar inainte de moment (minute sim)
+  { tasta: 1, nume: 'Harta de caldura', min: 720 },
+  { tasta: 2, nume: 'Alarma falsa', min: 745 },
+  { tasta: 3, nume: 'Turnuri de ceata', min: 775 },
+  { tasta: 4, nume: 'Culoar de evacuare', min: 805 },
+  { tasta: 5, nume: 'Schimb baterie', min: 812 },
+  { tasta: 6, nume: 'Persoana cazuta', min: 835 }
+];
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 
@@ -569,6 +579,39 @@ function actualizeazaVreme() {
   el.className = 'numar' + (laSol ? ' risc-rosu' : '');
 }
 
+// Ruleaza simularea fara desen pana la minutul cerut; alertele de pe drum se decid ca in povestea demo-ului
+function deruleazaPana(minut) {
+  const t = Festival.timp, dt = 1 / PASI_PE_SECUNDA;
+  while (t.min < minut) {
+    t.min += dt * t.viteza / 60;
+    Festival.pasi.forEach(function (f) { f(dt); });
+    Festival.alerte.forEach(function (a) {
+      if (a.stare !== 'verificare') return;
+      a.stare = Festival.oameni[a.omId].tip === 'fals' ? 'fals' : 'confirmat';
+      a.tConfirmat = t.min;
+    });
+  }
+}
+
+function sariLaMoment(e) {
+  const m = MOMENTE_DEMO.find(function (x) { return e.shiftKey && e.code === 'Digit' + x.tasta; });
+  if (m) location.search = '?prezentare=1&sari=' + m.tasta;
+  if (e.key === '?') document.getElementById('ajutor-prezentare').hidden = !document.getElementById('ajutor-prezentare').hidden;
+}
+
+function pregatestePrezentarea() {
+  if (!PREZENTARE) return;
+  document.body.classList.add('prezentare');
+  const ajutor = document.createElement('div');
+  ajutor.id = 'ajutor-prezentare';
+  ajutor.hidden = true;
+  ajutor.innerHTML = MOMENTE_DEMO.map(function (m) { return '<div>Shift+' + m.tasta + '  ' + m.nume + '</div>'; }).join('') + '<div>?  ascunde</div>';
+  document.body.appendChild(ajutor);
+  document.addEventListener('keydown', sariLaMoment);
+  const m = MOMENTE_DEMO.find(function (x) { return String(x.tasta) === PARAMETRI.get('sari'); });
+  if (m) deruleazaPana(m.min);
+}
+
 function actualizeazaViteze() {
   document.querySelectorAll('#viteze [data-viteza]').forEach(function (b) {
     b.classList.toggle('activ', Number(b.dataset.viteza) === Festival.timp.viteza);
@@ -688,6 +731,7 @@ function deseneazaTot() {
 construiesteAntet();
 construiesteButoaneHarta();
 construiestePanou();
+pregatestePrezentarea();
 potrivesteHarta();
 Festival.deseneaza = deseneazaTot;
 deseneazaTot();

@@ -368,3 +368,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~15:05: logo in antet
 - Ce: logo-ul echipei (assets/logo.webp) apare langa "Festival Guardian" si ca iconita tab-ului (index.html: doar un link rel=icon adaugat).
 - Test: reincarca pagina: logo sus stanga si in tab.
+
+## A, ~15:20: mod prezentare
+- Ce: index.html?prezentare=1 ascunde linkurile de dezvoltare. Shift+1..6 reporneste pagina chiar inainte de un moment (caldura 12:00, alarma falsa 12:25, turnuri 12:55, culoar 13:25, schimb baterie 13:32, om cazut 13:55); simularea se deruleaza fara desen, deci starea e aceeasi ca intr-o rulare completa. Tasta ? arata/ascunde lista. Cifrele simple 1/2/3 raman pentru camera.
+- Test: deschide index.html?prezentare=1, apasa Shift+6, apoi Start: in cateva secunde cade omul de la bar.

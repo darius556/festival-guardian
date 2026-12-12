@@ -295,3 +295,5 @@ button.rotund.confirma { background: #30a46c; }
 #antet a, #antet button { white-space: nowrap; }
 @media (max-width: 1440px) { #antet .marca .eticheta { display: none; } }
 .logo { width: 28px; height: 28px; align-self: center; border-radius: 7px; }
+body.prezentare .link-antet { display: none; }
+#ajutor-prezentare { position: fixed; right: 16px; bottom: 16px; z-index: 20; padding: 10px 14px; font-size: var(--text-mic); color: var(--text-slab); background: rgba(255, 255, 255, 0.95); border-radius: var(--raza); box-shadow: var(--umbra); white-space: pre; }
