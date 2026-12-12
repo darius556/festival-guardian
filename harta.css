@@ -120,9 +120,6 @@ body.harta-3d svg { flex: none; }
 .rand-echipaj svg { color: var(--rosu); }
 .rand-echipaj .mod { text-align: right; }
 .buton-echipaj { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: var(--raza-buton); color: var(--text); font-weight: 600; text-decoration: none; } /* secundar: rosul ramane doar pentru alerta (council, Darius) */
-.buton-telefon { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: var(--raza-buton); background: var(--rosu); color: #fff; font-weight: 600; text-decoration: none; animation: intra-sus var(--miscare) both; }
-.buton-telefon[hidden] { display: none; }
-.buton-telefon:hover { filter: brightness(1.1); }
 .buton-echipaj:hover { background: rgba(255, 255, 255, 0.06); }
 #ui-echipaj nav { display: flex; gap: 2px; margin-right: -8px; }
 #ui-echipaj .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); }

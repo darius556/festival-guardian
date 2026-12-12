@@ -535,3 +535,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## 22:30  B  harta.js, harta-ui.js, harta.css, dispecerat.js, telefon.*  fara etichete "Racire activa", telefon dupa Confirma, fara suprapuneri
 - **What changed:** Etichetele "Racire activa" de pe harta au disparut; cand porneste un turn raman buclele de abur, iar efectul apare in jurnal: "T7: WBGT 30,2 → 27,2 °C, risc 49 → 37". Caseta "Urmariti pe telefon" si linkul Telefon din antet au disparut: butonul rosu "Transmisie live pe telefon" apare in cardul Echipaj abia dupa ce operatorul confirma persoana, si abia atunci suna telefonul (inainte suna la verificare). Flota se opreste deasupra Analizei (oricati pacienti ar fi), alerta se opreste deasupra lui Pauza.
 - **Test it:** harta.html, Start: la pornirea unui turn vezi abur si linia in jurnal; dupa Investigheaza → Confirma apare butonul rosu; telefon.html suna doar atunci.
+
+## 22:50  B  harta-ui.js + harta.css  fara buton de telefon in consola
+- **What changed:** Butonul rosu "Transmisie live pe telefon" din cardul Echipaj a fost scos. Telefonul (telefon.html, deschis si activat de jurat) nu are nevoie de el: suna singur abia dupa ce operatorul apasa Confirma la persoana cazuta.
+- **Test it (verificat in Chrome cu telefon + harta deschise):** la verificare telefonul ramane pe "Conectat, asteptam alerta"; dupa Confirma apare apelul.

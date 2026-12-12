@@ -145,17 +145,12 @@
       '<a href="echipaj.html" target="_blank" class="buton-echipaj">Deschide aplicatia echipajului</a>');
     const nav = document.querySelector('#antet nav');
     nav.querySelector('a[href="echipaj.html"]').remove(); // e butonul mare de mai sus
-    nav.querySelector('a[href="telefon.html"]').remove(); // telefonul apare ca buton abia dupa Confirma (#ui-telefon)
+    nav.querySelector('a[href="telefon.html"]').remove(); // telefonul nu se deschide de aici: suna singur abia dupa Confirma (dispecerat.js)
     el.querySelector('.antet-echipaj').appendChild(nav);
-    // Linkul spre telefon apare abia dupa Confirma (atunci suna si telefonul); caseta veche "Urmariti pe telefon" nu se mai muta aici
-    el.querySelector('.lista-echipaj').insertAdjacentHTML('afterend', '<a id="ui-telefon" href="telefon.html" target="_blank" class="buton-telefon" hidden>' +
-      icon('video', 16) + '<span>Transmisie live pe telefon</span></a>');
   }
 
   // Disponibil in cort, sau in misiune: distanta pana la pacient (ori ultimul raspuns de pe telefonul echipajului, raspunsEchipaj din dispecerat.js)
   function actualizeazaEchipaj() {
-    const confirmat = Festival.alerte.some(function (a) { return a.tip === 'cazut' && (a.stare === 'confirmat' || a.stare === 'rezolvat'); });
-    if (seSchimba('buton-telefon', confirmat)) document.getElementById('ui-telefon').hidden = !confirmat;
     Festival.medici.forEach(function (m, i) {
       const a = m.tinta, distanta = a && Math.round(Math.hypot(m.x - a.x, m.y - a.y) * Festival.cfg.SCARA);
       scrieText('ui-echipaj-' + i, !a ? (m.intoarcere ? 'Revine la post' : 'Disponibil') : a.stare === 'rezolvat' ? 'Pacient preluat' :
