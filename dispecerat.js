@@ -14,7 +14,8 @@ const LATURA_OM = 3;               // px
 const RAZA_DRONA = 6;              // px
 const LATURA_DOC = 10;             // px
 const RAZA_TURN_PX = 5;            // px
-const FONT_HARTA = '12px system-ui';
+const FONT_HARTA = '16px system-ui'; // aceeasi marime ca --text-mic din stil.css
+const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
@@ -46,32 +47,10 @@ function deseneazaGrila() {
 
 function deseneazaLocuri() {
   const px = Festival.cfg.PX;
-  ctxHarta.font = FONT_HARTA;
+  ctxHarta.fillStyle = CULOARE_LOC;
   Object.keys(Festival.harta).forEach(function (cheie) {
     const z = Festival.harta[cheie];
-    ctxHarta.fillStyle = CULOARE_LOC;
     ctxHarta.fillRect(z.x * px, z.y * px, z.w * px, z.h * px);
-    if (!NUME_LOCURI[cheie]) return;
-    ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-    ctxHarta.fillText(NUME_LOCURI[cheie], z.x * px + 4, z.y * px + 14);
-  });
-}
-
-function deseneazaTurnuriSiDocuri() {
-  const px = Festival.cfg.PX;
-  ctxHarta.strokeStyle = CULOARE_TEXT_HARTA;
-  ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-  Festival.turnuri.forEach(function (t) {
-    ctxHarta.beginPath();
-    ctxHarta.arc(t.x * px, t.y * px, RAZA_TURN_PX, 0, 2 * Math.PI);
-    ctxHarta.stroke();
-    ctxHarta.fillStyle = t.pornit ? CULOARE_CEATA : CULOARE_TEXT_HARTA;
-    if (t.pornit) ctxHarta.fill();
-    ctxHarta.fillText(t.pornit ? t.id + ' ceata' : t.id, t.x * px + 8, t.y * px + 4);
-  });
-  ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-  Festival.docuri.forEach(function (d) {
-    ctxHarta.strokeRect(d.x * px - LATURA_DOC / 2, d.y * px - LATURA_DOC / 2, LATURA_DOC, LATURA_DOC);
   });
 }
 
@@ -85,23 +64,55 @@ function deseneazaZone() {
   });
 }
 
+function deseneazaTurnuriSiDocuri() {
+  const px = Festival.cfg.PX;
+  ctxHarta.strokeStyle = CULOARE_TEXT_HARTA;
+  Festival.turnuri.forEach(function (t) {
+    ctxHarta.beginPath();
+    ctxHarta.arc(t.x * px, t.y * px, RAZA_TURN_PX, 0, 2 * Math.PI);
+    ctxHarta.stroke();
+    if (!t.pornit) return;
+    ctxHarta.fillStyle = CULOARE_CEATA;
+    ctxHarta.fill();
+  });
+  Festival.docuri.forEach(function (d) {
+    ctxHarta.strokeRect(d.x * px - LATURA_DOC / 2, d.y * px - LATURA_DOC / 2, LATURA_DOC, LATURA_DOC);
+  });
+}
+
 function deseneazaOameni() {
   const px = Festival.cfg.PX;
   ctxHarta.fillStyle = CULOARE_PUNCT_OM;
   Festival.oameni.forEach(function (o) {
-    ctxHarta.fillRect(o.x * px - 1, o.y * px - 1, LATURA_OM, LATURA_OM);
+    ctxHarta.fillRect(o.x * px - LATURA_OM / 2, o.y * px - LATURA_OM / 2, LATURA_OM, LATURA_OM);
   });
 }
 
 function deseneazaDrone() {
   const px = Festival.cfg.PX;
+  ctxHarta.fillStyle = CULOARE_DRONA;
   Festival.drone.forEach(function (d) {
-    ctxHarta.fillStyle = CULOARE_DRONA;
     ctxHarta.beginPath();
     ctxHarta.arc(d.x * px, d.y * px, RAZA_DRONA, 0, 2 * Math.PI);
     ctxHarta.fill();
-    ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-    ctxHarta.fillText(d.id, d.x * px - 7, d.y * px - 10);
+  });
+}
+
+// Textele vin ultimele, peste zone si oameni, ca sa ramana lizibile pe proiector
+function deseneazaEtichete() {
+  const px = Festival.cfg.PX;
+  ctxHarta.font = FONT_HARTA;
+  ctxHarta.textBaseline = 'top';
+  ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
+  Object.keys(NUME_LOCURI).forEach(function (cheie) {
+    const z = Festival.harta[cheie];
+    ctxHarta.fillText(NUME_LOCURI[cheie], z.x * px + DECALAJ_TEXT, z.y * px + DECALAJ_TEXT);
+  });
+  Festival.turnuri.forEach(function (t) {
+    ctxHarta.fillText(t.pornit ? t.id + ' ceata' : t.id, t.x * px + DECALAJ_TEXT, t.y * px - DECALAJ_TEXT);
+  });
+  Festival.drone.forEach(function (d) {
+    ctxHarta.fillText(d.id, d.x * px + DECALAJ_TEXT, d.y * px - DECALAJ_TEXT);
   });
 }
 
@@ -121,6 +132,7 @@ function deseneazaTot() {
   deseneazaTurnuriSiDocuri();
   deseneazaOameni();
   deseneazaDrone();
+  deseneazaEtichete();
   actualizeazaPanou();
 }
 

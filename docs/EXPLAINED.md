@@ -63,3 +63,10 @@ Format (English, Romanian if the human prefers):
 - **Why:** closes the loop: detect, human confirms, medics arrive.
 - **Test it:** after B's CONFIRM button works: confirm the 14:00 alert, watch `Festival.jurnal` in Console for the Rezolvat line.
 - **Key words:** `trimiteMedici`, `mutaMedic`, `Festival.medici`.
+
+
+## 11:09  B  dispecerat.js  labels readable on the projector (Codex review fixes)
+- **What changed:** map labels (Scena, Bar, T2, D1...) are now drawn last, on top of the coloured zones and the people, at the same 16 px size as the panel text. Label distances got a named constant instead of loose numbers.
+- **Why:** Codex's review: labels were hidden under red zones, and a 4th text size broke the "max 3 sizes" rule.
+- **Test it:** reload, Start, wait until zones turn yellow/red: "Bar", "Cort medical" and drone names stay readable.
+- **Key words:** `deseneazaEtichete`: draws all map text last.
