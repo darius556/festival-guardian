@@ -52,3 +52,8 @@ Format (English, Romanian if the human prefers):
 - **Why:** this is the first thing the jury sees (demo 0-8 s): drones leave the docks and cover the whole festival.
 - **Test it:** open index.html, click Start: two blue dots leave the docks at the bottom, D1 sweeps left, D2 sweeps right, back and forth, up to the stage and back down. Panel shows Acoperire 100%. Console has no red errors.
 - **Key words:** `calculeazaBenzi`: makes the zig-zag route for one half; `zboaraSpre`: moves a drone a little toward a point each step; `Festival.acoperire`: the % shown in the panel.
+## 11:40  A  lume.js + risc.js  demo beats + person down
+- **What changed:** the story is forced at fixed times: 12:30 someone naps in the sun (planted false alarm) and someone rests in the shade; 13:00 a group gathers at the left bar (T2 mists); 13:30 the front pit packs too tight (open a corridor); 14:00 a person falls near the right bar. risc.js raises a "cazut" alert when someone lies still 3+ minutes in a zone scoring 40+.
+- **Why:** the demo must be identical every time, not luck.
+- **Test it:** Start, watch the log in Console: `Festival.jurnal` at the end shows 12:32 person, 13:11 T2, 13:30 corridor, 14:02 person.
+- **Key words:** `SCENARIU`: list of timed beats; `cautaPersoaneCazute`: the person-down rule.

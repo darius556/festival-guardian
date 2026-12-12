@@ -16,6 +16,9 @@ const BONUS_UMBRA = -3;          // grade WBGT la umbra
 const BONUS_CEATA = -3;          // grade WBGT cand turnul e pornit
 const RAZA_TURN = 30;            // m, cat bate tunul de ceata
 const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivire)
+const STAT_SUSPECT = 180;        // secunde sim nemiscat (3 min) pana la suspect
+const SCOR_SUSPECT = 40;         // doar in zone cel putin galbene
+const INCREDERE_CAZUT = 0.8;     // cat de sigur e AI-ul (doar semnaleaza, omul decide)
 const PRAG_GALBEN = 40;
 const PRAG_ROSU = 70;
 
@@ -84,6 +87,22 @@ function actualizeazaTurnuri() {
   });
 }
 
+function zonaOmului(om) {
+  const Z = Festival.cfg.ZONA;
+  const rand = Festival.zone[Math.min(Festival.zone.length - 1, Math.floor(om.y / Z))];
+  return rand[Math.min(rand.length - 1, Math.floor(om.x / Z))];
+}
+
+// Persoana culcata, nemiscata >= 3 min, in zona cu scor >= 40 -> alerta 'cazut' (drona.js o preia)
+function cautaPersoaneCazute() {
+  Festival.oameni.forEach(function (om) {
+    if (!om.culcat || om.alertat || om.stat < STAT_SUSPECT || zonaOmului(om).scor < SCOR_SUSPECT) return;
+    om.alertat = true;
+    Festival.alerte.push({ id: 'A' + (Festival.alerte.length + 1), tip: 'cazut', omId: om.id, x: om.x, y: om.y, incredere: INCREDERE_CAZUT, dronaId: null, stare: 'nou', tNou: Festival.timp.min });
+    Festival.log('Posibila persoana cazuta');
+  });
+}
+
 function pasRisc(dt) {
   const Z = Festival.cfg.ZONA;
   const numar = numaraOameniPeZone();
@@ -97,6 +116,7 @@ function pasRisc(dt) {
     });
   });
   actualizeazaTurnuri();
+  cautaPersoaneCazute();
 }
 
 pasRisc(0);

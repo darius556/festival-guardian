@@ -23,6 +23,14 @@ const VITEZA_OM = 0.6;           // m/s mers lejer (real)
 const SANSA_SCHIMBA_DIRECTIA = 0.02; // pe pas
 const TEMP_START = 28;           // grade C la 12:00
 const TEMP_FINAL = 36;           // grade C la 15:00
+// Scenariul demo (AGENTS.md 8b): momente fortate la ore fixe, ca povestea sa iasa mereu la fel
+const LOC_FALS = { x: 40, y: 40 };                         // doarme pe patura, in soare, pe culoarul lui D1
+const LOC_UMBRA = { x: 45, y: 102 };                       // odihna la umbra: nu trebuie alerta
+const LOC_CAZUT = { x: 172, y: 62 };                       // langa barul din dreapta, pe culoarul lui D3
+const ZONA_BAR_STANGA = { x: 21, y: 61, w: 8, h: 8 };      // patratul de langa bar, in raza T2
+const ZONA_GROAPA_STRANSA = { x: 91, y: 11, w: 8, h: 8 };  // un singur patrat in fata scenei
+const NR_LA_BAR = 25;            // puncte: 2,5 oameni/m2, inca se poate pulveriza
+const NR_GROAPA_STRANSA = 35;    // puncte: 3,5 oameni/m2, prea dens pentru ceata
 const CULORI_RISC = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
 const CULOARE_OM = '#c8d0d8';
 const CULOARE_HARTA = '#1a2027';
@@ -71,7 +79,7 @@ function creeazaOameni() {
 
 // Mers la intamplare; cine are zonaFixa ramane in ea
 function mutaOm(om, dt) {
-  if (om.culcat) { om.stat += dt; return; }
+  if (om.culcat) { om.stat += dt * Festival.timp.viteza; return; } // secunde sim
   if (Festival.rand() < SANSA_SCHIMBA_DIRECTIA) {
     const unghi = Festival.rand() * 2 * Math.PI;
     om.vx = Math.cos(unghi) * VITEZA_OM;
@@ -85,7 +93,35 @@ function mutaOm(om, dt) {
 function pasLume(dt) {
   const progres = (Festival.timp.min - MINUT_START) / (MINUT_FINAL - MINUT_START);
   Festival.meteo.temp = TEMP_START + (TEMP_FINAL - TEMP_START) * progres;
+  ruleazaScenariu();
   Festival.oameni.forEach(function (om) { mutaOm(om, dt); });
+}
+
+function culcaOm(id, tip, loc) {
+  const om = Festival.oameni[id];
+  om.x = loc.x; om.y = loc.y; om.vx = 0; om.vy = 0;
+  om.culcat = true; om.stat = 0; om.tip = tip;
+}
+
+function stransInZona(deLa, cati, zona) {
+  Festival.oameni.slice(deLa, deLa + cati).forEach(function (om) {
+    const p = punctInZona(zona);
+    om.x = p.x; om.y = p.y; om.zonaFixa = zona;
+  });
+}
+
+const SCENARIU = [
+  { min: 750, fa: function () { culcaOm(100, 'fals', LOC_FALS); culcaOm(101, 'umbra', LOC_UMBRA); } },
+  { min: 780, fa: function () { stransInZona(110, NR_LA_BAR, ZONA_BAR_STANGA); } },
+  { min: 810, fa: function () { stransInZona(0, NR_GROAPA_STRANSA, ZONA_GROAPA_STRANSA); } },
+  { min: 825, fa: function () { Festival.oameni[101].culcat = false; } }, // cel de la umbra se ridica, nu da alerta
+  { min: 840, fa: function () { culcaOm(102, 'cazut', LOC_CAZUT); } }
+];
+
+function ruleazaScenariu() {
+  SCENARIU.forEach(function (moment) {
+    if (!moment.facut && Festival.timp.min >= moment.min) { moment.fa(); moment.facut = true; }
+  });
 }
 
 creeazaOameni();
