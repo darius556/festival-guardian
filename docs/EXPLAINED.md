@@ -22,3 +22,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** every later drawing (people, zones, drones, alert cards) plugs into this one draw function.
 - **Test it:** open index.html in Safari: dark page, grey map with grid, panel showing 12:00 and 28.0 °C. Click Start: the clock runs (about 2 minutes per second) and the console has no red errors.
 - **Key words:** `deseneazaTot`: redraws the whole screen each step; `Festival.deseneaza`: the slot the loop calls, filled by this file.
+
+## 11:00  A  lume.js  festival map
+- **What changed:** lume.js now knows where the stage, front pit, two bars, shade, medical tent, 3 docks (K1-K3) and 3 misting towers (T1-T3) are, in metres. It draws them in grey until B's dispecerat.js takes over drawing.
+- **Why:** drones, risk zones and towers all need these positions.
+- **Test it:** reload index.html: grey blocks, labels T1-T3 and K1-K3, clock 12:00 top left; click Start, the clock runs.
+- **Key words:** `Festival.harta`: the fixed places; `Festival.turnuri` / `Festival.docuri`: towers and docks.
