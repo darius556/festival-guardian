@@ -34,6 +34,7 @@ const RAMPA_CAMERA_TERMICA = [        // vederea Termic (oamenii ca surse de cal
   0, 'rgba(0,0,0,0)', 0.15, 'rgba(45,30,90,0.35)', 0.4, 'rgba(120,50,120,0.6)', 0.65, 'rgba(200,95,85,0.75)', 0.85, 'rgba(230,160,90,0.85)', 1, 'rgba(240,205,140,0.9)'];
 const INTENSITATE_CAMERA_TERMICA = 0.75; // mic: multimea devine un camp moale, nu pete arse
 const OPACITATE_CAMERA_TERMICA = 0.8;
+const DURATA_FADE_TERMIC = 450;      // ms: trecerea lina intre harta de risc si vederea Termic
 const MINUTE_RACIRE = 6;             // min sim: cat dureaza pana se vede toata racirea pe harta (~3 s real la x120)
 const SCADERE_VIZUALA_CEATA = 0.55;   // sub nor caldura de pe harta scade cu pana la 55%: aerul din jetul de ceata e mult mai rece decat media zonei
 const SCOR_ZERO_HARTA = 25;          // sub acest scor de risc zona ramane transparenta / albastra
@@ -93,7 +94,7 @@ const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marke
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
 const directieDrona3d = {};             // id -> grade, din ultima miscare
 const ultimaPozitie = {};
-let ultimaVedere = '';
+let ultimaVedere = '', ultimaDronaUrmarita = '';
 let ultimaActivitate = Date.now();
 let asculatoriSelectie = [];
 const asculatoriPas = [];            // modele3d.js etc.: functii apelate dupa fiecare pas, cu harta gata
@@ -260,7 +261,7 @@ function adaugaStraturiRisc() {
     'heatmap-intensity': INTENSITATE_HARTA_RISC,
     'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 12, 16, 24, 17, 48, 18, 96, 19, 192],
     'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_TERMICA),
-    'heatmap-opacity': OPACITATE_TERMICA } }, 'cladiri');
+    'heatmap-opacity': OPACITATE_TERMICA, 'heatmap-opacity-transition': { duration: DURATA_FADE_TERMIC } } }, 'cladiri');
 }
 
 // ---------- zone prea dense (peste DENSITATE_FARA_CEATA, risc.js): poligon rosu + eticheta cu numarul estimat de oameni
@@ -387,10 +388,10 @@ function adaugaStraturiDinamice() {
     paint: { 'fill-extrusion-color': CULORI.ceata, 'fill-extrusion-height': INALTIMI.turn + 0.5, 'fill-extrusion-opacity': 0.95 } });
   m.addLayer({ id: 'oameni', type: 'circle', source: 'oameni', paint: {
     'circle-color': CULORI.om, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 19, 3] } });
-  m.addLayer({ id: 'termic', type: 'heatmap', source: 'oameni', layout: { visibility: 'none' }, paint: {
+  m.addLayer({ id: 'termic', type: 'heatmap', source: 'oameni', paint: {
     'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_CAMERA_TERMICA),
     'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 8, 17, 24, 19, 70],
-    'heatmap-intensity': INTENSITATE_CAMERA_TERMICA, 'heatmap-opacity': OPACITATE_CAMERA_TERMICA } });
+    'heatmap-intensity': INTENSITATE_CAMERA_TERMICA, 'heatmap-opacity': 0, 'heatmap-opacity-transition': { duration: DURATA_FADE_TERMIC } } });
   m.addLayer({ id: 'umbre-drone', type: 'circle', source: 'umbre-drone', paint: { 'circle-color': '#000', 'circle-opacity': 0.35, 'circle-radius': 6, 'circle-blur': 0.6 } });
   m.addLayer({ id: 'trasee', type: 'line', source: 'trasee', paint: {
     'line-color': ['case', ['==', ['get', 'tip'], 'medic'], CULORI.rosu, CULORI.accent], 'line-width': 2, 'line-dasharray': [2, 2],
@@ -539,8 +540,8 @@ function aplicaTermic() {
   const termic = Boolean(Festival.camera.termic);
   if (termic === ultimulTermic) return;
   ultimulTermic = termic;
-  Harta.harta.setLayoutProperty('termic', 'visibility', termic ? 'visible' : 'none');
-  Harta.harta.setLayoutProperty('celule', 'visibility', termic ? 'none' : 'visible');
+  Harta.harta.setPaintProperty('termic', 'heatmap-opacity', termic ? OPACITATE_CAMERA_TERMICA : 0); // fade, nu comutare brusca
+  Harta.harta.setPaintProperty('celule', 'heatmap-opacity', termic ? 0 : OPACITATE_TERMICA);
   Harta.harta.setPaintProperty('cladiri', 'fill-extrusion-opacity', termic ? 0.4 : 0.95);
 }
 
@@ -557,8 +558,10 @@ function aplicaTransparentaDrone() {
 function actualizeazaCamera() {
   const vedere = Festival.camera.vedere;
   const schimbata = vedere !== ultimaVedere;
+  const altaDrona = Festival.camera.dronaId !== ultimaDronaUrmarita; // D2 -> D5: zbor lin (flyTo) spre noua drona
   ultimaVedere = vedere;
-  if (vedere === 'urmarire' || vedere === 'drona') urmaresteDrona(vedere, schimbata);
+  ultimaDronaUrmarita = Festival.camera.dronaId;
+  if (vedere === 'urmarire' || vedere === 'drona') urmaresteDrona(vedere, schimbata || altaDrona);
   else if (vedere === 'ansamblu' && schimbata) vedereGenerala(DURATA_ZBOR);
   aplicaTermic();
   aplicaTransparentaDrone();

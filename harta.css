@@ -23,6 +23,7 @@ body.harta-3d {
   --raza-card: 20px;
   --raza-buton: 12px;
   --miscare: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --miscare-lunga: 360ms cubic-bezier(0.2, 0.8, 0.2, 1); /* deschiderea Analizei */
   background: var(--fundal);
   font: 450 var(--t-corp)/1.45 'Inter', system-ui, -apple-system, sans-serif;
   color: var(--text);
@@ -136,9 +137,13 @@ body.prezentare #ui-echipaj { display: none; }
 .antet-analiza:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
 .antet-analiza svg { transition: transform var(--miscare); }
 #ui-analiza.strans .antet-analiza svg { transform: rotate(-90deg); }
-#ui-analiza.strans #ui-analiza-corp { display: none; }
-#ui-flota[hidden] { display: none; }
-#ui-analiza-corp { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+#ui-analiza-corp { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; max-height: 520px; overflow: hidden;
+  transition: max-height var(--miscare-lunga), opacity var(--miscare), padding var(--miscare-lunga); }
+#ui-analiza.strans #ui-analiza-corp { max-height: 0; opacity: 0; padding-bottom: 0; }
+/* Flota iese lin cand se deschide Analiza: se estompeaza si urca putin; visibility abia la final, ca sa nu mai poata fi apasata */
+#ui-flota { transition: opacity var(--miscare), transform var(--miscare), visibility 0s; }
+#ui-flota.ascuns { opacity: 0; transform: translateY(-12px) scale(0.98); visibility: hidden; pointer-events: none;
+  transition: opacity var(--miscare), transform var(--miscare), visibility 0s linear 240ms; }
 .legenda { display: flex; align-items: center; gap: 8px; }
 .rampa { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #5A96A0, #D7BE73 40%, #E69655 65%, #E1694A 85%, #CD413A); } /* singurul gradient: legenda rampei termice din harta.js */
 .detaliu { font-size: var(--t-mic); color: var(--text-2); }
@@ -311,7 +316,15 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
   .toast { white-space: normal; }
 }
 
+/* Toate butoanele: culoarea trece lin, la apasare se adancesc putin (feedback tactil, discret) */
+.segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj, body.harta-3d #start, body.harta-3d .apel .investigheaza, #antet a {
+  transition: background-color var(--miscare), color var(--miscare), transform 120ms ease-out, filter var(--miscare);
+}
+.segmente-ui button:active:not(:disabled), body.harta-3d #viteze button:active:not(:disabled), .rand-drona:active, .buton-echipaj:active,
+body.harta-3d #start:active, body.harta-3d .apel .investigheaza:active { transform: scale(0.97); }
+
 @media (prefers-reduced-motion: reduce) {
+  #ui-analiza-corp, #ui-flota, #ui-flota.ascuns, .segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj { transition: none; }
   body.harta-3d .apel, .toast { animation: none; transition: none; }
   .bara span, .antet-analiza svg { transition: none; }
 }

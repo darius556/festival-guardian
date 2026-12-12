@@ -129,7 +129,7 @@
   function strangeAnaliza(strans) {
     document.getElementById('ui-analiza').classList.toggle('strans', strans);
     document.querySelector('.antet-analiza').setAttribute('aria-expanded', String(!strans));
-    document.getElementById('ui-flota').hidden = !strans; // cat e deschisa Analiza, cardul Flota face loc
+    document.getElementById('ui-flota').classList.toggle('ascuns', !strans); // cat e deschisa Analiza, cardul Flota face loc (cu animatie, harta.css)
     if (!strans) deseneazaTrend();
   }
 
