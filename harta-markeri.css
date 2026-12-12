@@ -118,3 +118,8 @@ body.harta-3d #start { inset: 0; width: 100%; height: 100%; border-radius: inher
 
 /* Card de alerta compact (consiliu): titlu, imaginea termica mica si Investigheaza; camerele mari stau in fereastra Investigheaza */
 body.harta-3d .apel .camera-optica, body.harta-3d .apel .indiciu-incident { display: none; }
+
+/* Ecran de start (consiliu): dronele din doc stau una langa alta; fara 8 inele si etichete suprapuse, doar un punct discret */
+#harta-3d .marker.drona.drona.in-doc { width: 10px; height: 10px; background: rgba(10, 132, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: none; }
+#harta-3d .marker.drona.in-doc .id { display: none; }
+.incarcare-harta { z-index: 5; }
