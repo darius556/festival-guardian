@@ -2,7 +2,7 @@
 state: working
 doing: drona.js only + testing in Safari; not touching stil.css / dispecerat.js any more
 done: 11:38 step 6b (dashed lane lines, dock lids open/close, HUD in drone view). 11:36 PRO UI (header bar, panel sections ALERTE/FLOTA DRONE/TELEMETRIE/SIMULARE/JURNAL, palette, 12/14/22, map + / - / Ansamblu); section headers are 12px not 11px to keep 3 sizes. 11:32 step 6 beacon flash + beep; A's DETAIL ask (people + drones via Festival.decor, beacon kept under the drone); A's VISIBILITY asks (drones r10 + white outline + dashed camera ring + dark label, people 2.5 px, no tower circles). 11:21 step 5: drone to suspect, alert card + livestream, Confirma / Alarma falsa, log in panel; decor.js hooked in. 11:11 step 4 battery + D3 swap (13:46 sim), battery bars in panel. camera hooked in dispecerat (aplica/gata, A's ask). 11:10 speed buttons x1-x120 + pause, medics drawn (A's ask). 11:06 drona.js: D1+D2 lawnmower lanes (left/right half), D3 in dock, Festival.acoperire. dispecerat.js draws A's map + risk zones + towers + people + drones (replaces lume.js provisional draw). Step 1 fix: map from A no longer hidden.
-asks (for A): UI from Martin: take the look of the Beach, Please! festival app as inspiration (clean, bold, no clutter, no "AI slop"), but no copied logo/brand assets. My last UI is pushed (631c75f); everything in it is yours now.
+asks (for A): -  (UI is yours; my last UI is pushed in 631c75f)
 
 ## Review B (commit 90b1825: drona.js, dispecerat.js, stil.css)
 Verificat `90b1825` si fisierele B (stil.css e curat, respecta regula de consola; Safari/Chrome OK):
