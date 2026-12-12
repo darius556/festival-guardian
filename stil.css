@@ -205,22 +205,25 @@ button.activ, #start { color: #fff; background: var(--accent); }
   background: rgba(5, 8, 12, 0.55);
 }
 
+/* Cardul asteapta aceeasi decizie a operatorului; comenzile sunt textuale. */
 .telefon {
-  width: 360px;
-  padding: 28px 24px 24px;
-  text-align: center;
-  background: #10161d;
+  width: min(440px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--suprafata);
   border: 1px solid var(--linie);
-  border-radius: 32px;
+  border-radius: var(--raza-mare);
+  box-shadow: 0 24px 80px #0B1B3A30;
 }
-
-.apelant { margin-top: 4px; font-size: 28px; font-weight: 600; }
-.motiv { color: var(--rosu); font-weight: 600; }
-.butoane-apel { display: flex; justify-content: space-around; margin-top: 8px; }
-.butoane-apel div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: var(--text-mic); color: var(--text-slab); }
-button.rotund { width: 68px; height: 68px; padding: 0; font-size: 28px; color: #fff; border-radius: 50%; }
-button.rotund.fals { background: #e5484d; }
-button.rotund.confirma { background: #30a46c; }
+.semnal-incident { display: inline-block; padding: 6px 10px; border-radius: 999px; background: #FDEDEE; color: #BB3038; font-size: 12px; font-weight: 600; }
+.apelant { margin: 16px 0 4px; font-size: 28px; letter-spacing: -0.8px; line-height: 1.2; }
+.motiv { color: var(--text-slab); }
+.indiciu-incident { color: var(--text-slab); font-size: 12px; margin: 16px 0; }
+.butoane-apel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.butoane-apel button { min-height: 52px; font-weight: 600; }
+.butoane-apel .fals { background: var(--suprafata-2); }
+.butoane-apel .confirma { background: var(--accent); color: #fff; }
 
 .pacient { padding: 10px 12px; background: var(--suprafata-2); border-left: 3px solid var(--rosu); border-radius: var(--raza); }
 .pacient + .pacient { margin-top: 8px; }
@@ -297,6 +300,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .obiect { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--linie); }
 .obiect:last-child { border-bottom: none; }
 .avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 44px; height: 44px; border-radius: 50%; font-weight: 700; }
+.avatar svg { width: 24px; height: 24px; }
 .avatar.albastru { background: #EAF2FE; color: #2363B9; }
 .avatar.rosu { background: #FDEDEE; color: #BB3038; }
 .avatar.portocaliu { background: #FFF4DC; color: var(--galben); }
@@ -319,7 +323,7 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outlin
 .comutatoare-harta button.activ { background: var(--text); border-color: var(--text); color: #fff; }
 .butoane-harta button { border-radius: 12px; }
 #start { z-index: 5; border-radius: 999px; box-shadow: 0 8px 32px #0B1B3A30; background: var(--text); }
-.apel { top: var(--antet); background: #0B1B3A40; backdrop-filter: blur(8px); }
+.apel { padding: 20px; top: var(--antet); background: #0B1B3A40; backdrop-filter: blur(8px); }
 body.prezentare .link-antet { display: none; }
 #ajutor-prezentare { position: fixed; right: 24px; bottom: 24px; z-index: 20; padding: 16px; font-size: 12px; color: var(--text-slab); background: #fff; border-radius: var(--raza); box-shadow: var(--umbra); white-space: pre-wrap; max-width: calc(100vw - 48px); }
 @media (max-width: 1100px) {

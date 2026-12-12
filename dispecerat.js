@@ -98,9 +98,17 @@ function randValoare(nume, id) {
   return '<div class="rand"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></div>';
 }
 
+// Pictograme locale: aceleasi simboluri pentru flota, zone si echipaje.
+function pictogramaResursa(culoare) {
+  const desen = culoare === 'rosu' ? '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>' :
+    culoare === 'portocaliu' ? '<path d="M18 10c0 5-6 10-6 10S6 15 6 10a6 6 0 1 1 12 0z"/><circle cx="12" cy="10" r="2"/>' :
+    '<path d="m7 7 10 10M7 17 17 7M9 10h6v4H9z"/><circle cx="5" cy="5" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="5" cy="19" r="3"/><circle cx="19" cy="19" r="3"/>';
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round">' + desen + '</svg>';
+}
+
 // Rand de lista ca in aplicatiile de localizare: avatar rotund, nume, stare, valoare in dreapta
 function randObiect(avatar, culoare, nume, idStare, dreapta) {
-  return '<div class="obiect"><span class="avatar ' + culoare + '">' + avatar + '</span>' +
+  return '<div class="obiect"><span class="avatar ' + culoare + '" title="' + avatar + '">' + pictogramaResursa(culoare) + '</span>' +
     '<div class="info"><div class="nume">' + nume + '</div><div id="' + idStare + '" class="eticheta"></div></div>' +
     '<div class="dreapta">' + dreapta + '</div></div>';
 }
@@ -460,14 +468,15 @@ function creeazaCard(a) {
   const card = document.createElement('div');
   card.className = 'apel';
   card.innerHTML = '<div class="telefon">' +
-    '<div class="eticheta">Apel de urgenta</div>' +
-    '<div class="apelant">Drona ' + a.dronaId + '</div>' +
-    '<div class="motiv">Persoana cazuta, incredere ' + Math.round(a.incredere * 100) + '%</div>' +
+    '<div class="semnal-incident">Verificare necesara</div>' +
+    '<h2 class="apelant">Persoana cazuta</h2>' +
+    '<div class="motiv">Drona ' + a.dronaId + ' · Incredere ' + Math.round(a.incredere * 100) + '%</div>' +
     '<div class="live">' + (CU_VIDEO ? '<video src="' + VIDEO_LIVE + '" muted loop autoplay playsinline hidden></video>' : '') + '<canvas width="320" height="200"></canvas>' +
     '<span class="eticheta-live">LIVE ' + a.dronaId + '</span></div>' +
+    '<p class="indiciu-incident">Verifica imaginea inainte de a trimite echipajul.</p>' +
     '<div class="butoane-apel">' +
-    '<div><button class="fals rotund" aria-label="Alarma falsa">&#10005;</button><span>Alarma falsa</span></div>' +
-    '<div><button class="confirma rotund" aria-label="Confirma">&#10003;</button><span>Confirma</span></div>' +
+    '<button class="fals">Alarma falsa</button>' +
+    '<button class="confirma">Confirma</button>' +
     '</div></div>';
   card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); selecteazaFila('incidente'); });
   card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
