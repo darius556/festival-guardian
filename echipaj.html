@@ -1,53 +1,92 @@
 <!DOCTYPE html>
-<!-- Telefonul echipajului SMURD 1. Incarca echipaj.css, apoi comun.js si echipaj.js.
-     Nu citeste si nu modifica obiectul Festival al dashboard-ului. -->
+<!-- echipaj.html: aplicatia echipajului SMURD (telefon / tableta). Ecran de acces cu cheie, apoi misiunea live si datele operative.
+     Incarca echipaj.css, smurd-date.js (date criptate), comun.js (canalul cu dispeceratul) si echipaj.js. Nu citeste Festival. -->
 <html lang="ro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f2f4f7">
-  <title>Echipaj SMURD 1 - Festival Guardian</title>
+  <meta name="theme-color" content="#0B0D10">
+  <meta name="robots" content="noindex">
+  <title>SMURD - Festival Guardian</title>
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="echipaj.css">
+  <link rel="icon" href="assets/logo.webp">
+  <script src="smurd-date.js" defer></script>
   <script src="comun.js" defer></script>
   <script src="echipaj.js" defer></script>
 </head>
 <body>
-  <main>
-    <header><span class="marca">Festival Guardian</span><span class="insigna">SMURD 1</span></header>
-    <p id="conexiune" role="status">Conectare la dispecerat...</p>
-    <section id="asteptare" class="card">
-      <div class="simbol" aria-hidden="true">+</div>
-      <h1 id="titlu-stare">Echipaj SMURD 1 - Disponibil</h1>
-      <p>La fata locului. Pregatit pentru urmatoarea interventie.</p>
-      <div class="comutator" role="group" aria-label="Disponibilitatea echipajului">
-        <button id="disponibil" aria-pressed="true">Disponibil</button>
-        <button id="ocupat" aria-pressed="false">Ocupat</button>
-      </div>
-      <p id="nota-stare">Asteptam misiunea de la dispecerat.</p>
-    </section>
-    <section id="misiune" class="card misiune" aria-labelledby="titlu-misiune" hidden>
-      <p class="eticheta" id="etapa">Misiune noua</p>
-      <h1 id="titlu-misiune" tabindex="-1">Persoana cazuta</h1>
-      <div class="valori">
-        <div><span>Distanta ramasa</span><strong id="distanta">0 m</strong></div>
-        <div><span>Timp estimat</span><strong id="eta">0:00</strong></div>
-      </div>
-      <div id="navigatie" hidden>
+  <section id="acces" class="ecran-acces" aria-labelledby="titlu-acces">
+    <form id="formular-acces" class="card card-acces" autocomplete="off">
+      <img class="logo" src="assets/logo.webp" alt="" width="56" height="56">
+      <p class="eticheta">Festival Guardian</p>
+      <h1 id="titlu-acces">Acces echipaje SMURD</h1>
+      <p class="text-2">Introduceti cheia primita de la organizator. Datele operative sunt criptate si se deschid doar cu ea.</p>
+      <label for="cheie" class="eticheta">Cheie de acces</label>
+      <input id="cheie" name="cheie" type="password" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="SMURD-XXXX-XXXX-XXXX-XXXX-XXXX" required>
+      <p id="eroare-acces" class="eroare" role="alert" hidden></p>
+      <button id="buton-acces" class="principal" type="submit">Deschide</button>
+      <p class="nota">Criptare AES-256-GCM. Cheia ramane doar pe acest dispozitiv, cat e deschis tabul.</p>
+    </form>
+  </section>
+
+  <div id="aplicatie" class="aplicatie" hidden>
+    <header class="bara">
+      <img class="logo-mic" src="assets/logo.webp" alt="" width="28" height="28">
+      <div class="titlu-bara"><strong>SMURD 1</strong><span id="conexiune" class="text-2" role="status">Conectare...</span></div>
+      <span id="punct-conexiune" class="punct" aria-hidden="true"></span>
+      <time id="ceas" class="cifra"></time>
+      <button id="iesire" class="buton-mic" type="button">Iesire</button>
+    </header>
+
+    <main>
+      <section id="asteptare" class="card">
+        <p class="eticheta">Stare echipaj</p>
+        <h1 id="titlu-stare">Disponibil</h1>
+        <p id="nota-stare" class="text-2">Asteptam misiunea de la dispecerat.</p>
+        <div class="comutator" role="group" aria-label="Disponibilitatea echipajului">
+          <button id="disponibil" type="button" aria-pressed="true">Disponibil</button>
+          <button id="ocupat" type="button" aria-pressed="false">Ocupat</button>
+        </div>
+      </section>
+
+      <section id="misiune" class="card card-misiune" aria-labelledby="titlu-misiune" hidden>
+        <p class="eticheta rosu" id="etapa">Misiune noua</p>
+        <h1 id="titlu-misiune" tabindex="-1">Persoana cazuta</h1>
+        <p id="primita" class="text-2"></p>
+        <div class="valori">
+          <div><span>Distanta</span><strong id="distanta" class="cifra">0 m</strong></div>
+          <div><span>Timp estimat</span><strong id="eta" class="cifra">0:00</strong></div>
+          <div><span>De la alerta</span><strong id="scurs" class="cifra">0:00</strong></div>
+        </div>
         <canvas id="harta" width="1000" height="600" role="img" aria-label="Harta festivalului: traseul echipajului spre pacient"></canvas>
-        <p class="far"><span aria-hidden="true"></span>Drona D6 - girofar activ</p>
-        <p class="legenda">Albastru: echipaj · Rosu: pacient</p>
-      </div>
-      <p class="nota">Pozitie si traseu simulate pe harta festivalului. Pastreaza pagina deschisa.</p>
-      <div class="actiuni">
-        <button id="accept" class="principal">Accept misiunea</button>
-        <button id="ajuns" class="principal" hidden>Am ajuns</button>
-        <button id="preluat" hidden disabled>Pacient preluat</button>
-      </div>
-    </section>
-    <p id="rezultat" role="status" aria-live="polite"></p>
-    <p id="eroare" role="alert" hidden></p>
-    <button id="test" hidden>Repeta misiunea de test</button>
-    <footer>Echipaj la fata locului · Date simulate</footer>
-  </main>
+        <p class="legenda"><span><span class="punct albastru"></span> Echipaj</span><span><span class="punct rosu"></span> Pacient (drona-far)</span><span><span class="punct verde"></span> Poarta ambulante</span></p>
+        <ul id="repere-misiune" class="lista"></ul>
+        <details id="protocol-misiune" class="protocol">
+          <summary>Lista de lucru la pacient</summary>
+          <ol id="pasi-misiune"></ol>
+        </details>
+        <p id="eroare" class="eroare" role="alert" hidden></p>
+        <div class="actiuni">
+          <button id="accept" class="principal" type="button">Accept misiunea</button>
+          <button id="ajuns" class="principal" type="button" hidden>Am ajuns la pacient</button>
+          <button id="preluat" class="principal verde" type="button" hidden disabled>Pacient preluat</button>
+        </div>
+        <p id="rezultat" class="nota" role="status" aria-live="polite"></p>
+      </section>
+
+      <nav class="file" aria-label="Date operative">
+        <button type="button" data-fila="teren" aria-pressed="true">Teren</button>
+        <button type="button" data-fila="protocol" aria-pressed="false">Protocol</button>
+        <button type="button" data-fila="echipe" aria-pressed="false">Echipe</button>
+        <button type="button" data-fila="contacte" aria-pressed="false">Contacte</button>
+        <button type="button" data-fila="istoric" aria-pressed="false">Istoric</button>
+      </nav>
+      <section id="fila" class="card" aria-live="polite"></section>
+
+      <button id="test" class="buton-mic" type="button" hidden>Repeta misiunea de test</button>
+      <footer id="subsol" class="nota"></footer>
+    </main>
+  </div>
 </body>
 </html>

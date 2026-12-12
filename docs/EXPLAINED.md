@@ -510,3 +510,10 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **What changed:** Caseta optica din cardul de alerta a fost scoasa din cod (Darius o ascunsese deja; optica e acum langa termica in fereastra Investigheaza), deci pe imaginea termica ramane comutatorul Termic / Optic. Butonul "Deschide aplicatia echipajului" e acum secundar (doar contur), ca rosul sa ramana doar pentru alerta.
 - **Why:** decizia council / Darius; si o a doua camera ascunsa consuma degeaba placa video.
 - **Test it:** harta.html, Start, alerta de la 12:32: o singura imagine termica cu comutator, butonul Investigheaza vizibil, cardul Echipaj deasupra.
+
+## 21:10  B  echipaj.html/.css/.js + smurd-date.js + tools/sigileaza-smurd.mjs  aplicatia SMURD cu cheie de acces
+- **What changed:** Aplicatia echipajului e refacuta in tema hartii (fundal inchis, Inter, carduri). Se deschide doar cu o cheie de acces (SMURD-XXXX-...). Datele operative (echipe, puncte medicale, porti pentru ambulante, DEA, protocol, contacte radio, consemne) sunt in smurd-date.js, criptate AES-256-GCM; cheia le decripteaza in browser. In misiune: distanta, timp estimat, timp de la alerta, harta cu traseul, cea mai apropiata poarta / DEA / punct medical, lista de lucru; butoanele Accept / Am ajuns / Pacient preluat merg la dispecerat ca inainte. Fila Istoric tine misiunile terminate pe telefon.
+- **Why:** Martin: aplicatia veche arata slab si nu avea date pentru medici; accesul trebuie sa fie doar pentru SMURD.
+- **Security, onest:** GitHub Pages nu poate rula un server, deci "backend-ul" e un fisier criptat: fara cheie nu se poate citi nici din cod (cheie de 100 de biti, PBKDF2 310.000 iteratii). Cheia NU e in repo. Mesajele de misiune pe ntfy raman necriptate (zona + coordonate, date simulate).
+- **Test it:** deschide echipaj.html?test=1, introdu cheia, peste 1,5 s vine o misiune de test. Cheie gresita → "Cheie gresita". Iesire → cere din nou cheia.
+- **Key words:** `decripteaza` (cheia → datele), `primesteMisiune`, `reperePentru` (poarta / DEA / punct medical cel mai apropiat de pacient).
