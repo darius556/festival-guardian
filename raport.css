@@ -430,3 +430,74 @@ body {
     break-inside: avoid;
   }
 }
+
+/* Festival Guardian: aceleasi culori, raze, spatiere si font pe paginile secundare.
+   Copiat intentionat: fiecare pagina ramane independenta, fara biblioteci. */
+:root {
+  --navy: #0B1B3A;
+  --alb: #ffffff;
+  --rosu: #E5484D;
+  --albastru: #2F80ED;
+  --fundal: #f3f6fb;
+  --suprafata: var(--alb);
+  --suprafata-2: #eaf1fc;
+  --linie: #dce4f0;
+  --text: var(--navy);
+  --text-slab: #53627a;
+  --accent: var(--albastru);
+  --accent-hover: var(--navy);
+  --verde: var(--albastru);
+  --portocaliu: var(--rosu);
+  --galben: var(--navy);
+  --verde-fond: #eaf1fc;
+  --galben-fond: #eaf1fc;
+  --rosu-fond: #fdeced;
+  --albastru-fond: #eaf1fc;
+  --raza: 16px;
+  --raza-mare: 24px;
+  --spatiu-mic: 8px;
+  --spatiu: 16px;
+  --spatiu-mare: 24px;
+  --umbra: none;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { font-family: var(--font); color: var(--text); }
+button, input, select { font-family: var(--font); }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, a[class*="buton"], .nav { min-height: 48px; border-radius: var(--raza); line-height: 1.4; white-space: normal; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--albastru); outline-offset: 3px; }
+h1, h2, h3, p, a, li, th, td { overflow-wrap: anywhere; }
+.card, .card-kpi, .pas-demo { border: 1px solid var(--linie); border-radius: var(--raza-mare); box-shadow: none; }
+.card { padding: var(--spatiu-mare); }
+.card, .card-kpi, .interior, .marca, .actiuni, .pilon, .text-directie { min-width: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+.antet-interior, .actiuni { flex-wrap: wrap; }
+.continut, .grila-jos { gap: 24px; }
+.buton-primar, .buton-secundar { padding: 12px 16px; text-align: center; }
+.buton-primar:hover { background: var(--navy); }
+.rang-zona.rang-2 { background: var(--navy); }
+.element-recomandare.prioritate-galben { border-left-color: var(--navy); }
+@media screen and (max-width: 600px) {
+  .antet { position: static; }
+  .actiuni { width: 100%; gap: 8px; }
+  .actiuni > * { flex: 1 1 140px; }
+  .grila-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { padding: 16px; }
+  .cadru-tabel { overflow: visible; }
+  .tabel-incidente, .tabel-incidente tbody { display: block; }
+  .tabel-incidente thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabel-incidente tbody tr { display: grid; grid-template-columns: minmax(0, 1fr); border-bottom: 1px solid var(--linie); padding: 16px 0; }
+  .tabel-incidente td { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px; padding: 8px 0; border: 0; }
+  .tabel-incidente td::before { color: var(--text-slab); font-size: 12px; font-weight: 600; }
+  .tabel-incidente td:nth-child(1)::before { content: 'Ora'; }
+  .tabel-incidente td:nth-child(2)::before { content: 'Zona'; }
+  .tabel-incidente td:nth-child(3)::before { content: 'Tip'; }
+  .tabel-incidente td:nth-child(4)::before { content: 'Drona'; }
+  .tabel-incidente td:nth-child(5)::before { content: 'Decizie operator'; }
+}
+
+@media screen and (max-width: 600px) { .tabel-incidente td:nth-child(6)::before { content: 'Timp rezolvare'; } }

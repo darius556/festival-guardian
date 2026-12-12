@@ -241,3 +241,67 @@ body.mod-culoar {
   from { transform: scaleX(1); }
   to { transform: scaleX(0); }
 }
+
+/* Festival Guardian: aceleasi culori, raze, spatiere si font pe paginile secundare.
+   Copiat intentionat: fiecare pagina ramane independenta, fara biblioteci. */
+:root {
+  --navy: #0B1B3A;
+  --alb: #ffffff;
+  --rosu: #E5484D;
+  --albastru: #2F80ED;
+  --fundal: #f3f6fb;
+  --suprafata: var(--alb);
+  --suprafata-2: #eaf1fc;
+  --linie: #dce4f0;
+  --text: var(--navy);
+  --text-slab: #53627a;
+  --accent: var(--albastru);
+  --accent-hover: var(--navy);
+  --verde: var(--albastru);
+  --portocaliu: var(--rosu);
+  --galben: var(--navy);
+  --verde-fond: #eaf1fc;
+  --galben-fond: #eaf1fc;
+  --rosu-fond: #fdeced;
+  --albastru-fond: #eaf1fc;
+  --raza: 16px;
+  --raza-mare: 24px;
+  --spatiu-mic: 8px;
+  --spatiu: 16px;
+  --spatiu-mare: 24px;
+  --umbra: none;
+  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { font-family: var(--font); color: var(--text); }
+button, input, select { font-family: var(--font); }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button, a[class*="buton"], .nav { min-height: 48px; border-radius: var(--raza); line-height: 1.4; white-space: normal; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--albastru); outline-offset: 3px; }
+h1, h2, h3, p, a, li, th, td { overflow-wrap: anywhere; }
+.card, .card-kpi, .pas-demo { border: 1px solid var(--linie); border-radius: var(--raza-mare); box-shadow: none; }
+.card { padding: var(--spatiu-mare); }
+.card, .card-kpi, .interior, .marca, .actiuni, .pilon, .text-directie { min-width: 0; }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+:root { --normal-fundal: var(--navy); --normal-text: var(--alb); --normal-slab: #c4d2e8; --caldura-fundal: var(--alb); --caldura-text: var(--navy); --caldura-banda: #eaf1fc; --culoar-fundal: var(--navy); --culoar-text: var(--alb); --culoar-banda: var(--rosu); }
+html, body { min-height: 100%; height: auto; overflow: auto; }
+body { min-height: 100vh; min-height: 100dvh; }
+.cadru-led { width: 100%; height: auto; min-height: 100vh; min-height: 100dvh; }
+.ecran { min-height: 100vh; min-height: 100dvh; height: auto; gap: 24px; padding: clamp(24px, 4vw, 64px); }
+.sus-normal, .jos-normal, .sus-alerta { flex-wrap: wrap; gap: 16px; }
+.logo-mic { letter-spacing: 0; text-transform: none; opacity: 1; }
+.centru-normal, .centru-alerta { flex: 1; margin: auto 0; padding: 24px 0; }
+.bloc-directie, .bloc-culoar { max-width: 100%; border-radius: var(--raza-mare); }
+.titlu-urias, .text-culoar, .linie-directie { overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .ecran { padding: max(24px, env(safe-area-inset-top)) 24px max(32px, env(safe-area-inset-bottom)); }
+  .titlu-urias { font-size: 36px; line-height: 1.12; }
+  .bloc-directie, .bloc-culoar { flex-direction: column; gap: 16px; padding: 24px; width: 100%; }
+  .bloc-culoar .sageata-mare:last-child { display: none; }
+  .text-directie { text-align: center; }
+  .text-culoar, .linie-directie { font-size: 24px; }
+  .sublinie-culoar, .sublinie-directie { font-size: 18px; }
+}
