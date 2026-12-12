@@ -131,3 +131,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** "wow" when the presenter zooms in during the pitch.
 - **Test it:** after B swaps 2 calls (asks in A.md): Start, scroll in on the left bar.
 - **Key words:** `zoomCuRotita`, `Festival.decor.oameni`, `Festival.decor.drone`, `ZOOM_DETALIU`.
+
+## 11:32  B  dispecerat.js  beacon (red/blue + beep) and bigger, clearer drones
+- **What changed:** after Confirma the drone becomes a beacon: a light around it switches red/blue 4 times a second and the laptop beeps once a second until the medics arrive. Drones are now bigger (white outline), with a dashed circle showing what the camera sees (20 m wide) and their name on a dark label. People dots are a bit bigger. Tower circles are gone from this file; decor.js draws the towers and mist.
+- **Why:** demo 75-90 s: the beacon is what medics walk to, and what the jury remembers. Darius's visibility asks.
+- **Test it:** Start, x120, at 14:07 click Confirma: D3 flashes red/blue and beeps (sound on) until "Rezolvat" in the log. Pauza stops the beep.
+- **Key words:** `deseneazaFar`: the flashing light; `suna` / `beep`: one short 880 Hz tone per second (Web Audio).

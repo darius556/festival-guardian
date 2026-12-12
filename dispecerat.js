@@ -9,14 +9,25 @@
 const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#8b96a3';
 const CULOARE_DRONA = '#3b82c4';   // accentul din stil.css
-const CULOARE_PUNCT_OM = 'rgba(232,236,240,0.7)'; // #e8ecf0, un punct = 10 oameni, lumina discreta
-const CULOARE_CEATA = '#7fb3d9';   // turn care pulverizeaza
+const CULOARE_PUNCT_OM = '#e8ecf0'; // un punct = 10 oameni
 const CULOARE_MEDIC = '#e6e9ec';  // echipaj SMURD, deschis la culoare ca sa se vada in multime
-const LATURA_OM = 1.5;             // px
+const LATURA_OM = 2.5;             // px
 const LATURA_MEDIC = 6;            // px
-const RAZA_DRONA = 6;              // px
+const RAZA_DRONA = 10;             // px
+const CULOARE_CONTUR_DRONA = '#ffffff';
+const GROSIME_CONTUR_DRONA = 2;    // px
+const RAZA_CAMERA_M = 10;          // m: cercul punctat = ce vede camera (banda de 20 m din drona.js)
+const CULOARE_CAMERA = 'rgba(255,255,255,0.35)';
+const LINIE_PUNCTATA = [6, 6];     // px linie, px pauza
+const CULOARE_FUNDAL_ETICHETA = 'rgba(11,15,20,0.8)'; // fundal inchis sub numele dronelor
+const CULORI_FAR = ['#d4483f', '#3b82c4']; // rosu / albastru, ca la girofar
+const RAZA_FAR = 24;               // px, lumina farului in jurul dronei
+const PERIOADA_FAR_MS = 250;       // schimba culoarea de 4 ori pe secunda
+const PERIOADA_BEEP_MS = 1000;     // un beep pe secunda cat timp drona e far
+const FRECVENTA_BEEP = 880;        // Hz
+const DURATA_BEEP = 0.15;          // s
+const VOLUM_BEEP = 0.1;            // 0..1
 const LATURA_DOC = 10;             // px
-const RAZA_TURN_PX = 5;            // px
 const FONT_HARTA = '16px system-ui'; // aceeasi marime ca --text-mic din stil.css
 const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
 const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge ceasul zilei
@@ -32,6 +43,7 @@ const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
+let ultimulBeep = 0;               // ms, ora ultimului beep al farului
 let ctxDesen = ctxHarta;           // unde deseneaza functiile hartii: harta mare sau livestream-ul din card
 const carduri = {};                // id alerta -> cardul ei din panou
 let liniiJurnalAfisate = 0;        // rescriem jurnalul doar cand apare un mesaj nou
@@ -79,17 +91,10 @@ function apasaButonViteza(e) {
   actualizeazaPanou(); // inainte de Start bucla nu ruleaza, deci actualizam aici
 }
 
-function deseneazaTurnuriSiDocuri() {
+// Turnurile si ceata le deseneaza decor.js; aici doar docurile
+function deseneazaDocuri() {
   const px = Festival.cfg.PX;
   ctxDesen.strokeStyle = CULOARE_TEXT_HARTA;
-  Festival.turnuri.forEach(function (t) {
-    ctxDesen.beginPath();
-    ctxDesen.arc(t.x * px, t.y * px, RAZA_TURN_PX, 0, 2 * Math.PI);
-    ctxDesen.stroke();
-    if (!t.pornit) return;
-    ctxDesen.fillStyle = CULOARE_CEATA;
-    ctxDesen.fill();
-  });
   Festival.docuri.forEach(function (d) {
     ctxDesen.strokeRect(d.x * px - LATURA_DOC / 2, d.y * px - LATURA_DOC / 2, LATURA_DOC, LATURA_DOC);
   });
@@ -112,14 +117,61 @@ function deseneazaMedici() {
   });
 }
 
+function cerc(x, y, raza) {
+  ctxDesen.beginPath();
+  ctxDesen.arc(x, y, raza, 0, 2 * Math.PI);
+}
+
+// Far: lumina care alterneaza rosu / albastru in jurul dronei, dupa ceasul real (merge si la x1)
+function deseneazaFar(x, y) {
+  ctxDesen.fillStyle = CULORI_FAR[Math.floor(Date.now() / PERIOADA_FAR_MS) % CULORI_FAR.length];
+  ctxDesen.globalAlpha = 0.6;
+  cerc(x, y, RAZA_FAR);
+  ctxDesen.fill();
+  ctxDesen.globalAlpha = 1;
+}
+
 function deseneazaDrone() {
   const px = Festival.cfg.PX;
-  ctxDesen.fillStyle = CULOARE_DRONA;
   Festival.drone.forEach(function (d) {
-    ctxDesen.beginPath();
-    ctxDesen.arc(d.x * px, d.y * px, RAZA_DRONA, 0, 2 * Math.PI);
+    const x = d.x * px;
+    const y = d.y * px;
+    if (d.mod !== 'doc') {
+      ctxDesen.strokeStyle = CULOARE_CAMERA;
+      ctxDesen.lineWidth = 1;
+      ctxDesen.setLineDash(LINIE_PUNCTATA);
+      cerc(x, y, RAZA_CAMERA_M * px);
+      ctxDesen.stroke();
+      ctxDesen.setLineDash([]);
+    }
+    if (d.mod === 'far') deseneazaFar(x, y);
+    ctxDesen.fillStyle = CULOARE_DRONA;
+    ctxDesen.strokeStyle = CULOARE_CONTUR_DRONA;
+    ctxDesen.lineWidth = GROSIME_CONTUR_DRONA;
+    cerc(x, y, RAZA_DRONA);
     ctxDesen.fill();
+    ctxDesen.stroke();
   });
+  ctxDesen.lineWidth = 1;
+}
+
+function beep() {
+  const audio = Festival.audio;
+  const oscilator = audio.createOscillator();
+  const volum = audio.createGain();
+  oscilator.frequency.value = FRECVENTA_BEEP;
+  volum.gain.value = VOLUM_BEEP;
+  oscilator.connect(volum).connect(audio.destination);
+  oscilator.start();
+  oscilator.stop(audio.currentTime + DURATA_BEEP);
+}
+
+// Un beep pe secunda cat timp o drona e far; tace pe pauza si inainte de Start (fara Festival.audio)
+function suna() {
+  const esteFar = Festival.drone.some(function (d) { return d.mod === 'far'; });
+  if (!esteFar || !Festival.audio || Festival.timp.pauza || Date.now() - ultimulBeep < PERIOADA_BEEP_MS) return;
+  ultimulBeep = Date.now();
+  beep();
 }
 
 function deseneazaAlerte() {
@@ -139,7 +191,7 @@ function deseneazaAlerte() {
 function deseneazaTeren() {
   Festival.decor.fundal(ctxDesen);
   Festival.decor.caldura(ctxDesen);
-  deseneazaTurnuriSiDocuri();
+  deseneazaDocuri();
   deseneazaOameni();
   deseneazaMedici();
   deseneazaAlerte();
@@ -162,14 +214,19 @@ function deseneazaEtichete(vedere) {
     const z = Festival.harta[cheie];
     scrie(NUME_LOCURI[cheie], z.x, z.y, DECALAJ_TEXT, DECALAJ_TEXT);
   });
-  Festival.turnuri.forEach(function (t) { scrie(t.pornit ? t.id + ' ceata' : t.id, t.x, t.y, DECALAJ_TEXT, -DECALAJ_TEXT); });
+  Festival.turnuri.forEach(function (t) { scrie(t.id, t.x, t.y, DECALAJ_TEXT, -DECALAJ_TEXT); });
   Festival.drone.forEach(function (d) {
     // In doc dronele stau la 5 m una de alta: eticheta centrata sub doc, ca sa nu se incalece
-    ctxHarta.textAlign = d.mod === 'doc' ? 'center' : 'left';
-    if (d.mod === 'doc') scrie(d.id, d.x, d.y, 0, DECALAJ_TEXT);
-    else scrie(d.id, d.x, d.y, DECALAJ_TEXT, -DECALAJ_TEXT);
+    const inDoc = d.mod === 'doc';
+    const p = vedere.transformPoint({ x: d.x * px, y: d.y * px });
+    const latime = ctxHarta.measureText(d.id).width;
+    const x = inDoc ? p.x - latime / 2 : p.x + RAZA_DRONA + DECALAJ_TEXT / 2;
+    const y = inDoc ? p.y + RAZA_DRONA + DECALAJ_TEXT / 2 : p.y - RAZA_DRONA - DECALAJ_TEXT * 2;
+    ctxHarta.fillStyle = CULOARE_FUNDAL_ETICHETA;
+    ctxHarta.fillRect(x - DECALAJ_TEXT / 2, y - DECALAJ_TEXT / 4, latime + DECALAJ_TEXT, DECALAJ_TEXT * 2.5);
+    ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
+    ctxHarta.fillText(d.id, x, y);
   });
-  ctxHarta.textAlign = 'left';
 }
 
 function decideAlerta(a, stare) {
@@ -254,6 +311,7 @@ function deseneazaTot() {
   Festival.camera.gata(ctxHarta);
   deseneazaEtichete(vedere);
   Festival.decor.legenda(ctxHarta);
+  suna();
   actualizeazaPanou();
 }
 
