@@ -48,6 +48,8 @@ const RAZA_PULS = 12;              // m, cat creste inelul alertei de densitate
 const VIDEO_LIVE = 'video/drona-live.mp4'; // clip Veo pus de echipa, folosit doar cu ?video=1 (altfel livestream din canvas)
 const CU_VIDEO = new URLSearchParams(location.search).get('video') === '1';
 const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
+const PERIOADA_SONERIE_MS = 2000;  // apelul suna de doua ori la 2 s, ca un telefon
+const FRECVENTE_SONERIE = [480, 620]; // Hz, doua tonuri
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 
@@ -56,6 +58,7 @@ let ultimulBeep = 0;               // ms, ora ultimului beep al farului
 let ctxDesen = ctxHarta;           // unde deseneaza functiile hartii: harta mare sau livestream-ul din card
 const deschidereDoc = {};          // id doc -> 0 (inchis) .. 1 (deschis)
 const carduri = {};                // id alerta -> cardul ei din panou
+let ultimaSonerie = 0;            // ms, ora ultimului tril al apelului
 let liniiJurnalAfisate = 0;        // rescriem jurnalul doar cand apare un mesaj nou
 
 function sectiune(titlu, continut) {
@@ -72,7 +75,7 @@ function construiestePanou() {
     sectiune('Protocol activ', '<ol id="pasi" class="pasi">' +
       Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
       '</ol><div id="descriere-pas" class="descriere-pas"></div>') +
-    sectiune('Alerta', '<div id="carduri"></div><div id="fara-alerte" class="eticheta">Nicio alerta. Dronele patruleaza.</div>') +
+    sectiune('Monitorizare', '<div id="monitorizare"></div><div id="fara-alerte" class="eticheta">Niciun pacient. Dronele patruleaza.</div>') +
     sectiune('Flota drone', Festival.drone.map(randDrona).join('')) +
     sectiune('Echipaje SMURD', Festival.medici.map(function (m, i) { return randValoare(m.id, 'medic-' + i); }).join('')) +
     sectiune('Jurnal', '<div id="jurnal"></div>');
@@ -390,19 +393,56 @@ function decideAlerta(a, stare) {
   Festival.log(stare === 'confirmat' ? 'Operator: Confirma, echipaj SMURD trimis' : 'Operator: Alarma falsa');
 }
 
+// Alerta vine ca un apel de telefon peste harta: Accepta = Confirma, Respinge = Alarma falsa
 function creeazaCard(a) {
   const card = document.createElement('div');
-  card.className = 'card-alerta';
-  card.innerHTML = '<div class="titlu-alerta">Persoana cazuta</div>' +
-    '<div class="eticheta">' + a.dronaId + ' deasupra, incredere AI ' + Math.round(a.incredere * 100) + '%. Decide operatorul.</div>' +
-    '<div class="live">' + (CU_VIDEO ? '<video src="' + VIDEO_LIVE + '" muted loop autoplay playsinline hidden></video>' : '') + '<canvas width="320" height="170"></canvas>' +
+  card.className = 'apel';
+  card.innerHTML = '<div class="telefon">' +
+    '<div class="eticheta">Apel de urgenta</div>' +
+    '<div class="apelant">Drona ' + a.dronaId + '</div>' +
+    '<div class="motiv">Persoana cazuta, incredere AI ' + Math.round(a.incredere * 100) + '%</div>' +
+    '<div class="live">' + (CU_VIDEO ? '<video src="' + VIDEO_LIVE + '" muted loop autoplay playsinline hidden></video>' : '') + '<canvas width="320" height="200"></canvas>' +
     '<span class="eticheta-live">LIVE ' + a.dronaId + '</span></div>' +
-    '<div class="butoane-decizie"><button class="confirma">Confirma</button><button class="fals">Alarma falsa</button></div>';
+    '<div class="butoane-apel">' +
+    '<div><button class="fals rotund" aria-label="Alarma falsa">&#10005;</button><span>Alarma falsa</span></div>' +
+    '<div><button class="confirma rotund" aria-label="Confirma">&#10003;</button><span>Confirma</span></div>' +
+    '</div></div>';
   card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
   card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
   arataVideoDacaExista(card);
-  document.getElementById('carduri').appendChild(card);
+  document.body.appendChild(card);
   return card;
+}
+
+function ton(frecventa, start, durata) {
+  const audio = Festival.audio;
+  const oscilator = audio.createOscillator();
+  const volum = audio.createGain();
+  oscilator.frequency.value = frecventa;
+  volum.gain.value = VOLUM_BEEP;
+  oscilator.connect(volum).connect(audio.destination);
+  oscilator.start(audio.currentTime + start);
+  oscilator.stop(audio.currentTime + start + durata);
+}
+
+// Soneria cat timp exista un apel nepreluat
+function sunaApel() {
+  if (!Object.keys(carduri).length || !Festival.audio || Date.now() - ultimaSonerie < PERIOADA_SONERIE_MS) return;
+  ultimaSonerie = Date.now();
+  FRECVENTE_SONERIE.forEach(function (f, i) { ton(f, i * 0.25, 0.2); ton(f, 0.6 + i * 0.25, 0.2); });
+}
+
+// Pacientii confirmati raman in Monitorizare pana ii preia echipajul (si inca putin dupa)
+function actualizeazaMonitorizare() {
+  const pacienti = Festival.alerte.filter(function (a) { return a.tip === 'cazut' && (a.stare === 'confirmat' || a.stare === 'rezolvat'); });
+  document.getElementById('monitorizare').innerHTML = pacienti.map(function (a) {
+    const medic = Festival.medici.find(function (m) { return m.tinta === a; });
+    const minute = Math.round((a.tAjuns || Festival.timp.min) - a.tNou);
+    const stare = a.stare === 'rezolvat' ? 'Preluat de SMURD' : medic ? 'Echipaj la ' + Math.round(Math.hypot(medic.x - a.x, medic.y - a.y) * Festival.cfg.SCARA) + ' m' : 'Asteapta echipaj';
+    return '<div class="pacient ' + a.stare + '"><div class="rand"><span>Pacient ' + a.id + '</span><span class="numar">' + minute + ' min</span></div>' +
+      '<div class="rand"><span class="eticheta">Drona ' + a.dronaId + (a.stare === 'rezolvat' ? '' : ' far deasupra') + '</span><span class="stare-pacient">' + stare + '</span></div></div>';
+  }).join('');
+  return pacienti.length;
 }
 
 // Daca echipa a pus un clip Veo in video/, il aratam in locul livestream-ului desenat (etichetat AI)
@@ -485,7 +525,8 @@ function actualizeazaPanou() {
   actualizeazaMediciPanou();
   actualizeazaProtocol();
   actualizeazaCarduri();
-  document.getElementById('fara-alerte').hidden = Object.keys(carduri).length > 0;
+  document.getElementById('fara-alerte').hidden = actualizeazaMonitorizare() > 0;
+  sunaApel();
   actualizeazaJurnal();
 }
 

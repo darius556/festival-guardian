@@ -192,6 +192,41 @@ button.activ, #start { color: #fff; background: var(--accent); }
 .umplere.galben { background: var(--galben); }
 .umplere.rosu { background: var(--rosu); }
 
+/* Apelul de urgenta: ecran de telefon peste harta */
+.apel {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 12, 0.55);
+}
+
+.telefon {
+  width: 360px;
+  padding: 28px 24px 24px;
+  text-align: center;
+  background: #10161d;
+  border: 1px solid var(--linie);
+  border-radius: 32px;
+}
+
+.apelant { margin-top: 4px; font-size: 28px; font-weight: 600; }
+.motiv { color: var(--rosu); font-weight: 600; }
+.butoane-apel { display: flex; justify-content: space-around; margin-top: 8px; }
+.butoane-apel div { display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: var(--text-mic); color: var(--text-slab); }
+button.rotund { width: 68px; height: 68px; padding: 0; font-size: 28px; color: #fff; border-radius: 50%; }
+button.rotund.fals { background: #e5484d; }
+button.rotund.confirma { background: #30a46c; }
+
+.pacient { padding: 10px 12px; background: var(--suprafata-2); border-left: 3px solid var(--rosu); border-radius: var(--raza); }
+.pacient + .pacient { margin-top: 8px; }
+.pacient .rand + .rand { margin-top: 4px; }
+.pacient.rezolvat { border-left-color: var(--verde); }
+.pacient.rezolvat .stare-pacient { color: var(--verde); }
+.stare-pacient { color: var(--galben); font-size: var(--text-mic); }
+
 /* Card de alerta: singurul loc rosu din panou */
 .card-alerta { padding: 12px; background: var(--suprafata-2); border: 1px solid var(--rosu); border-radius: var(--raza); }
 .card-alerta + .card-alerta { margin-top: 8px; }

@@ -203,3 +203,8 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius: a real festival is about 100,000 people; the drones watch density, not individual dots.
 - **Test it:** Start: header shows 100.000; cells with numbers like 2.4 (left bar) and 7.1 (front pit, "Deschideti culoar"); click "Harta de caldura" to hide/show.
 - **Key words:** `SCARA`, `OAMENI_PE_PUNCT`, `deseneazaDensitati`, `comutaStrat`.
+
+## A, ~12:00: om cazut ca apel iPhone + lista Monitorizare
+- Ce: cand drona ajunge deasupra unui om cazut apare un ecran ca un apel care suna (livestream, butoane rotunde Alarma falsa / Confirma, ton de apel). Pacientii confirmati raman in "Monitorizare" cu minute, drona si distanta echipajului.
+- De ce: operatorul nu poate rata alerta, si vede tot timpul cine e in grija SMURD.
+- Test: Start, x120, la ~12:36 suna apelul; Confirma → pacientul apare in Monitorizare.
