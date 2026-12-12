@@ -505,3 +505,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **What changed:** Butonul "Porneste demo" acopera exact pastila lui (textul centrat). Reguli noi pe latimea ecranului: laptop (pana la 1400 px) carduri mai inguste ca statusul sa nu le atinga; tableta (pana la 1180 px) statusul sus pe un rand, Flota si Echipaj sub el, fara Analiza; telefon (pana la 700 px) o coloana: status, Echipaj, alerta, vederile si Pauza jos. Cat e deschisa alerta, butoanele de zoom se ascund (ieseau de sub ea).
 - **Why:** Martin: sa arate curat pe laptop, telefon si PC.
 - **Test it:** harta.html pe telefon si pe laptop; in Chrome F12 → iconita de telefon (Device toolbar) → iPhone / iPad.
+
+## 20:45  B  harta-ui.js + harta.css  fara caseta optica in alerta, buton Echipaj secundar
+- **What changed:** Caseta optica din cardul de alerta a fost scoasa din cod (Darius o ascunsese deja; optica e acum langa termica in fereastra Investigheaza), deci pe imaginea termica ramane comutatorul Termic / Optic. Butonul "Deschide aplicatia echipajului" e acum secundar (doar contur), ca rosul sa ramana doar pentru alerta.
+- **Why:** decizia council / Darius; si o a doua camera ascunsa consuma degeaba placa video.
+- **Test it:** harta.html, Start, alerta de la 12:32: o singura imagine termica cu comutator, butonul Investigheaza vizibil, cardul Echipaj deasupra.

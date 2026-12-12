@@ -119,8 +119,8 @@ body.harta-3d svg { flex: none; }
 .rand-echipaj { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; gap: 12px; }
 .rand-echipaj svg { color: var(--rosu); }
 .rand-echipaj .mod { text-align: right; }
-.buton-echipaj { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: var(--raza-buton); background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
-.buton-echipaj:hover { filter: brightness(1.1); }
+.buton-echipaj { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: var(--raza-buton); color: var(--text); font-weight: 600; text-decoration: none; } /* secundar: rosul ramane doar pentru alerta (council, Darius) */
+.buton-echipaj:hover { background: rgba(255, 255, 255, 0.06); }
 #ui-echipaj nav { display: flex; gap: 2px; margin-right: -8px; }
 #ui-echipaj .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); }
 #ui-echipaj .link-antet:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
@@ -243,14 +243,9 @@ body.harta-3d .telefon {
   pointer-events: auto;
 }
 body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu); font-size: var(--t-mic); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
-body.harta-3d .camera-optica { position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; }
-body.harta-3d .camera-optica canvas { display: block; width: 100%; height: auto; }
-body.harta-3d .apel .live canvas, body.harta-3d .camera-optica canvas { max-height: calc((100vh - var(--sus-apel, 72px) - var(--rest-apel)) / 2); object-fit: cover; } /* cele 2 camere impart inaltimea ramasa */
+body.harta-3d .apel .live canvas { max-height: calc(100vh - var(--sus-apel, 72px) - var(--rest-apel)); object-fit: cover; } /* camera se micsoreaza cat sa incapa tot cardul */
 body.harta-3d .apel { --rest-apel: 300px; }
 body:has(> .apel) .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group { display: none; } /* zoom-ul ar iesi de sub alerta; harta tot se mareste cu rotita / degetele */ /* px: titlu, indiciu, buton si margini din cardul de alerta, fara camere */
-body.harta-3d .apel.cu-optica .live button { display: none; } /* comutatorul Termic/Optic: cu ambele camere pe ecran nu mai trebuie */
-body.harta-3d .camera-optica button { display: none; } /* comutatorul Termic/Optic al livestream-ului: casuta ramane mereu optica */
-body.harta-3d .eticheta-optica { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; font-size: var(--t-mic); font-weight: 600; letter-spacing: 0.04em; }
 body.harta-3d .apelant { margin: 4px 0; font-size: var(--t-mare); font-weight: 600; letter-spacing: 0; }
 body.harta-3d .motiv { color: var(--text-2); font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
 body.harta-3d .live { margin: 12px 0; }

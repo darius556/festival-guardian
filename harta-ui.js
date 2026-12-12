@@ -1,5 +1,5 @@
-// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, Echipaj SMURD, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri,
-// camera optica sub imaginea termica in cardul de alerta).
+// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, Echipaj SMURD, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri;
+// cardul de alerta se aseaza sub Echipaj).
 // Citeste: Festival (timp, meteo, drone, medici, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
@@ -50,8 +50,6 @@
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
   const DISTANTA_CARDURI = 8;          // px intre cardul Echipaj si cardul de alerta de sub el
-  const OPTIC_LATIME = 640;             // px panza camerei optice din cardul de alerta (CSS o micsoreaza, ca la termic)
-  const OPTIC_INALTIME = 300;           // mai joasa decat termica (640x400), ca sa incapa cardul pe 800 px inaltime
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
 
   function icon(nume, marime) {
@@ -330,29 +328,10 @@
     });
   }
 
-  // Sub imaginea termica: a doua casuta cu camera optica (in realitate video color din drona; aici desenul optic din camera.js)
-  function adaugaCameraOptica(card) {
-    const live = card.querySelector('.live');
-    const alerta = typeof alertaCardului === 'function' && alertaCardului(card);
-    if (!live || !alerta || card.querySelector('.camera-optica')) return;
-    const caseta = document.createElement('div');
-    caseta.className = 'camera-optica';
-    caseta.innerHTML = '<span class="eticheta-optica">CAMERA OPTICA ' + alerta.dronaId + '</span>';
-    const panza = document.createElement('canvas');
-    panza.width = OPTIC_LATIME;
-    panza.height = OPTIC_INALTIME;
-    caseta.prepend(panza);
-    live.after(caseta);
-    Festival.pornesteLivestream(panza, { alerta: alerta });
-    caseta.querySelector('button').click(); // livestream-ul porneste pe Termic; butonul lui il trece pe Optic
-    card.classList.add('cu-optica');        // cu ambele camere pe ecran, comutatorul de pe cea termica nu mai are rost (harta.css il ascunde)
-  }
-
   function urmaresteApeluri() {
     new MutationObserver(function () {
-      // alerta se aseaza sub cardul Echipaj (nu peste el); harta.css micsoreaza camerele ca sa incapa tot
+      // alerta se aseaza sub cardul Echipaj (nu peste el); harta.css micsoreaza camera ca sa incapa tot
       document.body.style.setProperty('--sus-apel', document.getElementById('ui-echipaj').getBoundingClientRect().bottom + DISTANTA_CARDURI + 'px');
-      document.querySelectorAll('body > .apel').forEach(adaugaCameraOptica);
     }).observe(document.body, { childList: true });
   }
 
