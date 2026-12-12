@@ -585,7 +585,6 @@ function adaugaPerspective() {
     });
     bara.appendChild(b);
   });
-  bara.firstChild.classList.add('activ');
   [['\u27F2', -PAS_ROTIRE, 'Roteste stanga (Q)'], ['\u27F3', PAS_ROTIRE, 'Roteste dreapta (E)']].forEach(function (b) {
     const buton = document.createElement('button');
     buton.textContent = b[0];
