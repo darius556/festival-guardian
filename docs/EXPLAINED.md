@@ -539,3 +539,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## 22:50  B  harta-ui.js + harta.css  fara buton de telefon in consola
 - **What changed:** Butonul rosu "Transmisie live pe telefon" din cardul Echipaj a fost scos. Telefonul (telefon.html, deschis si activat de jurat) nu are nevoie de el: suna singur abia dupa ce operatorul apasa Confirma la persoana cazuta.
 - **Test it (verificat in Chrome cu telefon + harta deschise):** la verificare telefonul ramane pe "Conectat, asteptam alerta"; dupa Confirma apare apelul.
+
+## 23:10  B  harta-ui.js + dispecerat.js  alerta ajunge pe telefon si cand ntfy.sh ne limiteaza
+- **What changed:** Pozitiile echipajelor plecau spre ntfy.sh la 2 s, pe acelasi canal ca telefonul; serverul public ne limita si respingea si alerta de dupa Confirma, deci telefonul nu suna. Acum pozitiile merg prin internet doar la schimbari si cel mult la 20 s (pe acelasi calculator raman la 2 s), iar semnalele importante (alerta telefon, misiunea) se reincearca de 5 ori la 3 s.
+- **Test it:** telefon.html pe telefon → Activeaza; harta.html pe laptop → Start → Investigheaza → Confirma: telefonul suna in cateva secunde.

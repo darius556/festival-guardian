@@ -50,7 +50,8 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
-  const PERIOADA_POZITII_MS = 2000;     // ms: cat merge un echipaj, pozitia lui pleaca spre aplicatia SMURD cel mult o data la 2 s
+  const PERIOADA_POZITII_MS = 2000;     // ms: cat merge un echipaj, pozitia lui pleaca spre aplicatia SMURD (acelasi calculator) cel mult o data la 2 s
+  const PERIOADA_POZITII_NET_MS = 20000; // ms: prin ntfy.sh doar la 20 s, altfel limita lor respinge si alerta spre telefon
   const DISTANTA_CARDURI = 8;          // px intre cardul Echipaj si cardul de alerta de sub el
   let ultimaTrimitereEchipaje = 0;
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
@@ -161,6 +162,8 @@
   // Seful SMURD vede in echipaj.html toate echipajele: la fiecare schimbare (pleaca / ajunge) trimitem pe canalul echipajului
   // 'echipaje:' + JSON [{ id, stare: liber|drum|intoarcere, x, y, tx, ty, zona }] (m harta, ca in lume.js).
   // La fiecare schimbare de stare si, cat merge cineva, pozitia la cel mult PERIOADA_POZITII_MS: ntfy public are limita zilnica.
+  let ultimaTrimitereNet = 0;
+
   function trimiteEchipaje() {
     if (document.getElementById('start')) return; // inainte de Start nu trimitem nimic
     const lista = Festival.medici.map(function (m) {
@@ -175,6 +178,8 @@
     ultimaTrimitereEchipaje = Date.now();
     const mesaj = 'echipaje:' + JSON.stringify({ ora: ora(Festival.timp.min), echipaje: lista });
     if (canalLocal) canalLocal.postMessage(mesaj);
+    if (!schimbare && Date.now() - ultimaTrimitereNet < PERIOADA_POZITII_NET_MS) return;
+    ultimaTrimitereNet = Date.now();
     fetch(SUBIECT_ECHIPAJ, { method: 'POST', body: mesaj }).catch(function () {}); // fara net, demo-ul merge mai departe
   }
 

@@ -60,6 +60,8 @@ const PRAG_TENDINTA = 0.1;         // oameni/m2: sub asta schimbarea e "stabil"
 const SUBIECT_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9'; // acelasi subiect ca telefon.html si echipaj.html (date simulate)
 const SUBIECT_ECHIPAJ = SUBIECT_NTFY; // aplicatia echipajului (echipaj.html): misiune catre ei, raspunsuri de la ei
 const RASPUNSURI_ECHIPAJ = { 'echipaj:accept': 'a acceptat misiunea', 'echipaj:ajuns': 'a ajuns la pacient', 'echipaj:preluat': 'a preluat pacientul' };
+const INCERCARI_SEMNAL = 5;            // incercari spre ntfy pentru un semnal (alerta telefon, misiune)
+const PAUZA_REINCERCARE_MS = 3000;     // ms intre incercari
 const CANAL_LOCAL = 'festival-guardian'; // BroadcastChannel: telefonul/ecranul deschise pe acelasi calculator
 const PARAMETRI = new URLSearchParams(location.search);
 const PREZENTARE = PARAMETRI.get('prezentare') === '1'; // modul de scena: fara linkuri de dezvoltare, salturi la momente
@@ -687,7 +689,14 @@ function trimiteSemnal(cheie, mesaj, subiect) {
   if (semnaleTrimise[cheie] || document.getElementById('start')) return; // dupa Start, o singura data
   semnaleTrimise[cheie] = true;
   if (canalLocal) canalLocal.postMessage(mesaj);
-  fetch(subiect || SUBIECT_NTFY, { method: 'POST', body: mesaj }).catch(function () {});
+  posteaza(subiect || SUBIECT_NTFY, mesaj, INCERCARI_SEMNAL);
+}
+
+// ntfy.sh respinge (429) cand trimitem des: reincercam, ca alerta sa ajunga totusi pe telefon
+function posteaza(url, mesaj, ramase) {
+  fetch(url, { method: 'POST', body: mesaj })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); })
+    .catch(function () { if (ramase > 1) setTimeout(function () { posteaza(url, mesaj, ramase - 1); }, PAUZA_REINCERCARE_MS); });
 }
 
 function zonaLanga(x, y) {
