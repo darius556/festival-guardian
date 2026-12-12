@@ -222,3 +222,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~12:35: reparatii din review-ul lui B
 - Ce: apelul nu mai acopera antetul (Pauza merge), livestream-ul arata oamenii, soneria tace pe pauza, Confirma conteaza o singura data, "medici in X min" se numara de la Confirma, legenda nu mai acopera HUD-ul dronei, fara cuvantul "AI" pe ecran, CSS nefolosit sters.
 - Test: Start, x120, la ~12:36 apasa Pauza in timpul apelului: soneria tace; Confirma apoi Alarma falsa repede: doar prima conteaza.
+
+## A, ~12:40: turnuri ca pini
+- Ce: turnurile de ceata sunt pini albi rotunzi, albastri cand pulverizeaza, gri cand sunt opriti.
+- Test: Start, x120, la 13:00 T2 devine albastru.
