@@ -2,6 +2,7 @@
 // Citeste: oameni, meteo, harta, turnuri, timp. Scrie: Festival.zone[rand][coloana] = { wbgt, densitate, sedere, scor, culoare }.
 // Turnuri: zona rosie in raza si densitate <= 3/m2 -> ceata; mai dens -> alerta de densitate.
 // Scor = 50% caldura + 30% densitate + 20% timp petrecut (AGENTS.md sectiunea 7).
+// La pornire amplaseaza turnurile matematic (acoperire maxima, greedy) si scrie Festival.acoperireCeata (% din multime in raza unui turn).
 
 const PONDERE_CALDURA = 0.5;
 const PONDERE_DENSITATE = 0.3;
@@ -23,6 +24,9 @@ const PRAG_CEATA = 60;           // scor de la care turnurile din raza pornesc (
 const DURATA_CULOAR = 15;        // minute sim pana cand culoarul e deschis si multimea se raspandeste
 const CICLU_CEATA = 20;          // minute sim cat pulverizeaza un turn odata pornit (~10 s real)
 const PAUZA_CEATA = 20;          // minute sim de pauza inainte sa poata reporni
+const DISTANTA_MIN_TURNURI = 35; // m intre doua turnuri, ca razele sa nu se suprapuna prea mult
+const MARGINE_TURN = 5;          // m de la marginea hartii pana la un turn
+const PONDERE_UMBRA_TURN = 0.5;  // oamenii de la umbra au nevoie de ceata pe jumatate
 const PRAG_GALBEN = 40;
 const PRAG_ROSU = 70;
 
@@ -155,5 +159,58 @@ function pasRisc(dt) {
   cautaPersoaneCazute();
 }
 
+// Cat "valoreaza" fiecare celula pentru un turn: oamenii din ea, la umbra pe jumatate, intr-o strivire zero (acolo nu pulverizam niciodata)
+function ponderiCelule() {
+  const Z = Festival.cfg.ZONA;
+  const arie = Math.pow(Z * Festival.cfg.SCARA, 2);
+  const celule = [];
+  numaraOameniPeZone().forEach(function (rand, r) {
+    rand.forEach(function (puncte, c) {
+      const x = c * Z + Z / 2, y = r * Z + Z / 2;
+      const strivire = puncte * Festival.cfg.OAMENI_PE_PUNCT / arie > DENSITATE_FARA_CEATA;
+      celule.push({ x: x, y: y, g: strivire ? 0 : puncte * (inDreptunghi(x, y, Festival.harta.umbra) ? PONDERE_UMBRA_TURN : 1) });
+    });
+  });
+  return celule;
+}
+
+// Turnul sta pe alee sau iarba: nu pe scena, baruri, cort, nici langa margine
+function locLiber(p) {
+  const h = Festival.harta;
+  const ocupat = [h.scena, h.barStanga, h.barDreapta, h.cort].some(function (z) { return inDreptunghi(p.x, p.y, z); });
+  return !ocupat && p.x >= MARGINE_TURN && p.y >= MARGINE_TURN && p.x <= Festival.cfg.W - MARGINE_TURN && p.y <= Festival.cfg.H - MARGINE_TURN;
+}
+
+function castig(loc, celule) {
+  return celule.reduce(function (s, c) { return s + (!c.acoperit && Math.hypot(c.x - loc.x, c.y - loc.y) <= RAZA_TURN ? c.g : 0); }, 0);
+}
+
+// Greedy pentru acoperire maxima: pe rand, turnul care acopera cei mai multi oameni inca neacoperiti
+function amplaseazaTurnuri() {
+  const celule = ponderiCelule();
+  const alese = [];
+  Festival.turnuri.forEach(function (t) {
+    const locuri = celule.filter(function (c) {
+      return locLiber(c) && alese.every(function (a) { return Math.hypot(a.x - c.x, a.y - c.y) >= DISTANTA_MIN_TURNURI; });
+    });
+    const cel = locuri.reduce(function (best, c) { return castig(c, celule) > castig(best, celule) ? c : best; }, locuri[0]);
+    t.x = cel.x;
+    t.y = cel.y;
+    alese.push(cel);
+    celule.forEach(function (c) { if (Math.hypot(c.x - cel.x, c.y - cel.y) <= RAZA_TURN) c.acoperit = true; });
+  });
+}
+
+// % din multime aflata in raza unui turn, recalculat la fiecare pas
+function calculeazaAcoperireCeata() {
+  const acoperiti = Festival.oameni.filter(function (om) {
+    return Festival.turnuri.some(function (t) { return Math.hypot(t.x - om.x, t.y - om.y) <= RAZA_TURN; });
+  }).length;
+  Festival.acoperireCeata = Math.round(acoperiti / Festival.oameni.length * 100);
+}
+
+amplaseazaTurnuri();
 pasRisc(0);
 Festival.pasi.push(pasRisc);
+Festival.pasi.push(calculeazaAcoperireCeata);
+calculeazaAcoperireCeata();

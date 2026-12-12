@@ -234,3 +234,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~13:00: medici in 7 min + card telefon
 - Ce: echipajul SMURD merge de doua ori mai repede (mesajul final: "medici in 7 min", ca in poveste). Jos in panou: card "Urmariti pe telefon" cu linkul paginii telefon.html; daca pui qr.png langa index.html apare si codul QR.
 - Test: Start, x120, Confirma la 14:06 -> 14:14 Rezolvat ... medici in 7 min.
+
+## A, ~13:15: turnuri amplasate matematic
+- Ce: la pornire risc.js alege locul fiecarui turn cu un algoritm greedy de acoperire maxima: pe rand, locul care acopera cei mai multi oameni inca neacoperiti (la umbra conteaza pe jumatate, in strivire deloc), la minim 35 m intre turnuri, nu pe scena/baruri/cort. Discul albastru slab arata raza; in antet "Ceata" = % din multime in raza unui turn.
+- Test: Start; antetul arata Ceata ~60%; discurile albastre acopera zonele cu multa lume.

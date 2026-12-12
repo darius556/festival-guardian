@@ -34,6 +34,7 @@ const RAZA_PICATURA = 2.5;                        // px
 const RAZA_TURN_DECOR = 9;                        // px, iconita turnului
 const CULOARE_TURN_OPRIT = '#8e8e93';
 const CULOARE_TURN_PORNIT = '#32ade6';
+const CULOARE_RAZA_TURN = 'rgba(50,173,230,0.10)';  // discul slab: unde ajunge ceata unui turn
 const FEREASTRA_PROTOCOL = 20;                    // minute sim cat ramane afisat un protocol dupa ce a inceput
 const PROTOCOALE = [
   { cheie: 'caldura', nume: 'Harta de caldura', text: 'Dronele patruleaza pe benzi si masoara caldura si aglomeratia pe fiecare celula de 30 x 30 m' },
@@ -418,6 +419,8 @@ function deseneazaTurnDetaliat(ctx, t) {
 
 function deseneazaTurn(ctx, t) {
   const px = Festival.cfg.PX;
+  ctx.fillStyle = CULOARE_RAZA_TURN;
+  ctx.beginPath(); ctx.arc(t.x * px, t.y * px, RAZA_CEATA * px, 0, 2 * Math.PI); ctx.fill();
   if (t.pornit) deseneazaPicaturi(ctx, t);
   if (zoomCamera() >= ZOOM_DETALIU) { deseneazaTurnDetaliat(ctx, t); return; }
   ctx.save();                                     // pin alb, cerc albastru cand pulverizeaza, gri cand e oprit

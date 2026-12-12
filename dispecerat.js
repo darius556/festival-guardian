@@ -115,7 +115,7 @@ function construiesteAntet() {
   antet.id = 'antet';
   antet.innerHTML = '<div class="marca"><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
     indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') + indicator('WBGT', 'tel-wbgt') +
-    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') +
+    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') +
     '<div id="viteze" class="segmente">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
     '<button id="pauza">Pauza</button></div><span id="live" class="pastila"></span>';
@@ -535,6 +535,7 @@ function actualizeazaAntet() {
   document.getElementById('ceas').textContent = ceasText();
   document.getElementById('temperatura').textContent = temperatura;
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
+  document.getElementById('acoperire-ceata').textContent = Festival.acoperireCeata + '%';
   document.getElementById('tel-wbgt').textContent = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate).toFixed(1);
   document.getElementById('tel-oameni').textContent = Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
   live.textContent = ruleaza ? 'LIVE' : 'PAUZA';
