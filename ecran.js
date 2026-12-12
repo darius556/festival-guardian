@@ -1,10 +1,9 @@
 // ecran.js: comanda ecranul LED 16:9 de langa scena.
-// Asculta acelasi topic ntfy.sh si BroadcastChannel ca telefon.html si schimba afisajul pe "caldura:<zona>" sau "culoar".
-// Revine automat la starea normala dupa 20 s; accepta ?test=caldura si ?test=culoar pentru demo fara dashboard.
+// Citeste window.FG.canal din comun.js; nu citeste/modifica Festival.
+// Revine dupa 20 s. ?test=1 verifica local caldura; pastreaza test=caldura/culoar.
 
-const CANAL = 'festival-guardian';                                    // aceeasi constanta ca in telefon.html
-const URL_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9/sse';   // acelasi topic ntfy ca in telefon.html
 const DURATA_ALERTA_MS = 20000;                                       // ms: dupa 20 s ecranul revine la normal
+const INTERVAL_CEAS_MS = 10000; // actualizare ceas
 const ZONA_IMPLICITA = 'BAR 1';
 const DIRECTII_ZONA = {
   'bar 1': { text: 'APA SI UMBRA · SPRE SUD (60 M)', unghi: 90 },
@@ -83,24 +82,11 @@ function seteazaConexiune(text, conectat) {
 }
 
 function asculta() {
-  if (window.BroadcastChannel) {
-    new BroadcastChannel(CANAL).onmessage = function (e) { proceseazaMesaj(e.data); };
-  }
-  if (!window.EventSource) {
-    seteazaConexiune('Mod local', false);
-    return;
-  }
-  const sursa = new EventSource(URL_NTFY);
-  sursa.onopen = function () { seteazaConexiune('Conectat', true); };
-  sursa.onerror = function () { seteazaConexiune('Reincercare conexiune', false); };
-  sursa.onmessage = function (e) {
-    try {
-      const pachet = JSON.parse(e.data);
-      if (pachet && pachet.event === 'message') proceseazaMesaj(pachet.message);
-    } catch (err) {
-      proceseazaMesaj(e.data);
-    }
-  };
+  window.FG.canal.subscribe(proceseazaMesaj, function (stare) {
+    const conectat = stare === 'conectat';
+    seteazaConexiune(stare === 'test' ? 'Mod test local' :
+      conectat ? 'Conectat' : 'Mod local / reconectare', conectat || stare === 'test');
+  });
 }
 
 function actualizeazaCeas() {
@@ -113,7 +99,8 @@ function actualizeazaCeas() {
 function verificaParametriTest() {
   const params = new URLSearchParams(location.search);
   const test = (params.get('test') || '').toLowerCase();
-  if (test === 'caldura') arataCaldura(params.get('zona') || ZONA_IMPLICITA);
+  if (test === '1') window.FG.canal.publish('caldura:' + ZONA_IMPLICITA);
+  else if (test === 'caldura') arataCaldura(params.get('zona') || ZONA_IMPLICITA);
   else if (test === 'culoar') arataCuloar();
 }
 
@@ -136,10 +123,10 @@ document.addEventListener('keydown', function (e) {
 });
 
 actualizeazaCeas();
-setInterval(actualizeazaCeas, 10000);
+setInterval(actualizeazaCeas, INTERVAL_CEAS_MS);
 asculta();
 verificaParametriTest();
 
-// Cele 2 linii de fetch pe care dashboard-ul trebuie sa le trimita spre ecranul scenei (acelasi topic ntfy):
-// fetch('https://ntfy.sh/festival-guardian-hs26-k7q9', { method: 'POST', body: 'caldura:Bar 1' });
-// fetch('https://ntfy.sh/festival-guardian-hs26-k7q9', { method: 'POST', body: 'culoar' });
+// Pentru o pagina care incarca comun.js, acelasi contract ca dashboard-ul:
+// window.FG.canal.publish('caldura:Bar 1');
+// window.FG.canal.publish('culoar');

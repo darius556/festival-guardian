@@ -1,17 +1,14 @@
 // echipaj.js: telefon independent pentru SMURD 1; mesaje ntfy si traseu simulat.
-// Citeste canalul folosit de telefon.js; nu citeste/modifica window.Festival.
+// Citeste window.FG.canal din comun.js; nu citeste/modifica window.Festival.
 // Coordonatele sunt cele din lume.js (200 x 120, scara 3), nu GPS.
 'use strict';
 
-const NTFY_TOPIC = 'fg-smurd-7x4k9m'; // identic cu telefon.js
-const NTFY_URL = 'https://ntfy.sh/' + NTFY_TOPIC;
 const CU_TEST = new URLSearchParams(location.search).get('test') === '1';
 const HARTA = { w: 200, h: 120, scara: 3 }; // unitati harta -> metri
 const BAZA = { x: 180, y: 106 }; // centrul cortului medical din lume.js
 const VITEZA_MERS = 1.5; // metri pe secunda
 const DURATA_TEST = 8; // secunde pentru deplasarea demonstrativa
 const INTARZIERE_TEST = 1500; // ms inaintea alertei de test
-const TIMEOUT_POST = 10000; // ms pana la posibilitatea reincercarii
 const PULS_MS = 1400; // puls lent; fara flash rapid
 const MARGINE = 30; // pixeli canvas
 const CULORI = { albastru: '#2f80ed', rosu: '#e5484d', text: '#35465b' };
@@ -27,7 +24,6 @@ let misiune = null;
 let inAsteptare = null;
 let stare = 'idle';
 let trimite = false;
-let sursa = null;
 let pozitie = { x: BAZA.x, y: BAZA.y };
 
 function seteazaDisponibil(valoare) {
@@ -88,27 +84,17 @@ function actualizeazaButoane() {
   el.etapa.textContent = stare === 'oferta' ? 'Misiune noua' : stare === 'drum' ? 'In drum spre pacient' : 'La pacient';
 }
 
-async function publica(actiune) {
-  if (CU_TEST) return; // testul este complet local, fara mesaje catre echipajul real
-  const control = new AbortController();
-  const timer = setTimeout(function () { control.abort(); }, TIMEOUT_POST);
-  try {
-    const raspuns = await fetch(NTFY_URL, { method: 'POST', body: 'echipaj:' + actiune, signal: control.signal });
-    if (!raspuns.ok) throw new Error('Publicare esuata');
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 async function confirma(actiune, stareNecesara) {
   if (trimite || stare !== stareNecesara) return;
   trimite = true;
   el.eroare.hidden = true;
   actualizeazaButoane();
   try {
-    await publica(actiune);
+    const livrare = await window.FG.canal.publish('echipaj:' + actiune);
     avanseaza(actiune);
-    el.rezultat.textContent = (CU_TEST ? 'Test local: ' : 'Trimis: ') + 'echipaj:' + actiune;
+    const prefix = livrare.transport === 'test' ? 'Test local: ' :
+      livrare.transport === 'local' ? 'Trimis doar intre taburi locale, fara confirmare la distanta: ' : 'Trimis: ';
+    el.rezultat.textContent = prefix + 'echipaj:' + actiune;
   } catch (_) {
     el.eroare.textContent = 'Confirmarea nu a fost verificata. Verifica reteaua si apasa din nou.';
     el.eroare.hidden = false;
@@ -144,25 +130,15 @@ function actualizeazaValori(metri, secunde) {
   el.eta.textContent = Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
 }
 
-function citesteEveniment(e) {
-  try {
-    const date = JSON.parse(e.data);
-    if (date.event === 'message') primesteMisiune(date.message);
-  } catch (_) { /* Ignora mesaje care nu sunt pachete ntfy. */ }
-}
-
 function conecteaza() {
+  window.FG.canal.subscribe(primesteMisiune, function (stareCanal) {
+    el.conexiune.textContent = stareCanal === 'test' ? 'Mod test local - fara dispecerat' :
+      stareCanal === 'conectat' ? 'Conectat la dispecerat' : 'Conexiune intrerupta. Canal local activ; reconectare...';
+  });
   if (CU_TEST) {
-    el.conexiune.textContent = 'Mod test local - fara dispecerat';
     el.test.hidden = false;
-    setTimeout(function () { primesteMisiune(MISIUNE_TEST); }, INTARZIERE_TEST);
-    return;
+    setTimeout(function () { window.FG.canal.publish(MISIUNE_TEST); }, INTARZIERE_TEST);
   }
-  if (sursa) sursa.close();
-  sursa = new EventSource(NTFY_URL + '/sse');
-  sursa.onopen = function () { el.conexiune.textContent = 'Conectat la dispecerat'; };
-  sursa.onerror = function () { el.conexiune.textContent = 'Conexiune intrerupta. Reconectare...'; };
-  sursa.onmessage = citesteEveniment;
 }
 
 el.disponibil.addEventListener('click', function () { seteazaDisponibil(true); });
@@ -170,7 +146,7 @@ el.ocupat.addEventListener('click', function () { seteazaDisponibil(false); });
 el.accept.addEventListener('click', function () { confirma('accept', 'oferta'); });
 el.ajuns.addEventListener('click', function () { confirma('ajuns', 'drum'); });
 el.preluat.addEventListener('click', function () { confirma('preluat', 'ajuns'); });
-el.test.addEventListener('click', function () { primesteMisiune(MISIUNE_TEST); });
+el.test.addEventListener('click', function () { window.FG.canal.publish(MISIUNE_TEST); });
 conecteaza();
 
 // Modelul dashboard-ului nu are obstacole de navigatie: segmentul direct este
@@ -246,28 +222,17 @@ function deseneazaFar(ctx, tinta, timp) {
   ctx.fillText('D6', tinta.x, tinta.y < 70 ? tinta.y + 48 : tinta.y - 28);
 }
 
-/* Integrare dashboard (nu este modificat aici):
-   Canalul exact din telefon.js este fg-smurd-7x4k9m. SUBIECT_NTFY din
-   dispecerat.js poate indica alt canal: folositi URL-urile de mai jos.
-   zona nu contine ':'; x/y sunt coordonate Festival, NU pixeli sau GPS.
-   Trimitere, dupa confirmarea operatorului (zona, x si y sunt valori reale din alerta):
-   fetch('https://ntfy.sh/fg-smurd-7x4k9m', { method: 'POST', body: 'misiune:' + zona + ':' + x + ':' + y });
-   Ascultare live (SSE, nu fetch POST); creati o singura sursa:
-   const canalEchipaj = new EventSource('https://ntfy.sh/fg-smurd-7x4k9m/sse');
-   canalEchipaj.onmessage = function (e) {
-     const date = JSON.parse(e.data);
-     if (date.event !== 'message') return;
-     if (date.message === 'echipaj:accept') Festival.log('SMURD 1 a acceptat misiunea');
-     if (date.message === 'echipaj:ajuns') Festival.log('SMURD 1 a ajuns la pacient');
-     if (date.message === 'echipaj:preluat') Festival.log('SMURD 1 a preluat pacientul');
-   };
-   Alternativa fetch pentru citirea mesajelor recente (poll, nu ascultare live):
-   fetch('https://ntfy.sh/fg-smurd-7x4k9m/json?poll=1&since=10m').then(function (r) { return r.text(); }).then(function (text) { return text.trim().split('\n').filter(Boolean).map(JSON.parse); });
-   POST-urile exacte trimise de butoanele echipajului:
-   fetch('https://ntfy.sh/fg-smurd-7x4k9m', { method: 'POST', body: 'echipaj:accept' });
-   fetch('https://ntfy.sh/fg-smurd-7x4k9m', { method: 'POST', body: 'echipaj:ajuns' });
-   fetch('https://ntfy.sh/fg-smurd-7x4k9m', { method: 'POST', body: 'echipaj:preluat' });
-   Protocolul nu include ID de incident: dispeceratul trimite o singura misiune
-   activa pentru SMURD 1 si trateaza confirmarile repetate idempotent.
-   ?test=1 simuleaza local primirea si POST-urile, fara trafic ntfy.
+/* Integrare dashboard: canalul si transportul sunt definite numai in comun.js.
+   Scripturile HTML se incarca in ordinea comun.js -> echipaj.js.
+   Payload misiune: 'misiune:' + zona + ':' + x + ':' + y (unitati Festival).
+   Payload raspuns: 'echipaj:accept', 'echipaj:ajuns', 'echipaj:preluat'.
+   Dashboard-ul foloseste SUBIECT_ECHIPAJ = SUBIECT_NTFY.
+   Exemple pentru o pagina care incarca comun.js:
+   window.FG.canal.publish('misiune:Bar dreapta:172:62');
+   const dezaboneaza = window.FG.canal.subscribe(function (mesaj) {
+     if (typeof mesaj === 'string' && mesaj.indexOf('echipaj:') === 0) Festival.log(mesaj);
+   });
+   Protocolul nu include ID de incident: o singura misiune activa pentru SMURD 1.
+   Retry dupa timeout poate repeta un POST: receptorul trebuie sa fie idempotent.
+   ?test=1 foloseste numai canalul local de test, fara trafic ntfy.
 */
