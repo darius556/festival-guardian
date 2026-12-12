@@ -392,3 +392,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** spec-ul UI (docs/ui-spec.md 2-5): harta e produsul, panourile doar plutesc peste ea, ca la Find My si FlightHub.
 - **Test it:** dublu-click pe harta.html, Porneste demo. Click pe D1 in Flota: camera zboara la ea. La ~12:35 cardul de alerta intra din dreapta. Merge la 1440x900 si la 1280x800 (acolo vederile raman doar cu iconite).
 - **Key words:** `actualizeazaUi` (ruleaza dupa fiecare pas prin `Harta.onStep`), `verificaAlerte` (toast cand o alerta isi schimba starea). dispecerat.js nu e modificat: butoanele lui de viteza/Start si cardul de alerta sunt doar mutate sau restilizate.
+
+## A, ~16:40: zona prea densa + estimare multime pe harta 3D
+- Ce: zonele cu peste 3 oameni/m2 (regula fara ceata) apar ca poligon rosu pe harta, iar deasupra plutește o eticheta de sticla "Estimare multime: N oameni, Densitate mare", legata cu o linie de zona. N = densitate x suprafata zonei (30 x 30 m reali).
+- Test: harta.html?prezentare=1, Shift+4 (13:30), vezi groapa din fata scenei rosie si eticheta.

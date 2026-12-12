@@ -50,6 +50,10 @@ const ICON_SIRENA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"
 const ICON_MULTIME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 const ICON_AMBULANTA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
 
+const ICON_AVERTIZARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
+const OPACITATE_ZONA_DENSA = 0.28;
+const DECALAJ_ETICHETA = [0, -70];    // px: eticheta "Estimare multime" sta deasupra zonei dense, legata cu o linie
+
 const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marker
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
 const directieDrona3d = {};             // id -> grade, din ultima miscare
@@ -215,6 +219,39 @@ function adaugaStraturiRisc() {
     'heatmap-opacity': OPACITATE_TERMICA } }, 'cladiri');
 }
 
+// ---------- zone prea dense (peste DENSITATE_FARA_CEATA, risc.js): poligon rosu + eticheta cu numarul estimat de oameni
+
+function zoneDense() {
+  const Z = Festival.cfg.ZONA, lista = [];
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (zona, c) {
+      if (zona.densitate > DENSITATE_FARA_CEATA) lista.push({ x: c * Z, y: r * Z, oameni: zona.densitate * Math.pow(Z * Festival.cfg.SCARA, 2) });
+    });
+  });
+  return lista;
+}
+
+function textEticheta(oameni) {
+  return '<span class="titlu">Estimare multime</span><strong>' + Math.round(oameni).toLocaleString('ro-RO') + '</strong><span>oameni</span>' +
+    '<span class="avertizare">Densitate mare ' + ICON_AVERTIZARE + '</span>';
+}
+
+function actualizeazaZoneDense(m) {
+  const dense = zoneDense(), Z = Festival.cfg.ZONA;
+  m.getSource('zone-dense').setData(colectie(dense.map(function (d) { return element('Polygon', {}, dreptunghiPoligon({ x: d.x, y: d.y, w: Z, h: Z })); })));
+  if (!dense.length) { if (markeri.eticheta) { markeri.eticheta.remove(); markeri.eticheta = null; } return; }
+  const total = dense.reduce(function (s, d) { return s + d.oameni; }, 0);
+  const cx = dense.reduce(function (s, d) { return s + d.x; }, 0) / dense.length + Z / 2;
+  const cy = dense.reduce(function (s, d) { return s + d.y; }, 0) / dense.length + Z / 2;
+  if (!markeri.eticheta) {
+    const el = document.createElement('div');
+    el.className = 'eticheta-multime';
+    markeri.eticheta = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: DECALAJ_ETICHETA }).setLngLat(metriInLngLat(cx, cy)).addTo(m);
+  }
+  markeri.eticheta.setLngLat(metriInLngLat(cx, cy));
+  markeri.eticheta.getElement().innerHTML = textEticheta(total);
+}
+
 // ---------- oameni, turnuri pornite, trasee, umbre
 
 function oameni() {
@@ -246,7 +283,9 @@ function umbreDrone() {
 
 function adaugaStraturiDinamice() {
   const m = Harta.harta;
-  ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone'].forEach(function (id) { adaugaSursa(id); });
+  ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone', 'zone-dense'].forEach(function (id) { adaugaSursa(id); });
+  m.addLayer({ id: 'zone-dense', type: 'fill', source: 'zone-dense', paint: { 'fill-color': CULORI.rosu, 'fill-opacity': OPACITATE_ZONA_DENSA } }, 'cladiri');
+  m.addLayer({ id: 'zone-dense-contur', type: 'line', source: 'zone-dense', paint: { 'line-color': CULORI.rosu, 'line-width': 1.5 } }, 'cladiri');
   m.addLayer({ id: 'turnuri-pornite', type: 'fill', source: 'turnuri-pornite', paint: { 'fill-color': CULORI.ceata, 'fill-opacity': 0.12 } }, 'cladiri');
   m.addLayer({ id: 'oameni', type: 'circle', source: 'oameni', paint: {
     'circle-color': CULORI.om, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 19, 3] } });
@@ -375,6 +414,7 @@ function actualizeazaHarta() {
     m.getSource('turnuri-pornite').setData(turnuriPornite());
     m.getSource('trasee').setData(trasee());
     m.getSource('umbre-drone').setData(umbreDrone());
+    actualizeazaZoneDense(m);
   }
   actualizeazaMarkeri();
   actualizeazaCamera();

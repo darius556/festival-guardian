@@ -23,3 +23,12 @@ body.harta-3d #aplicatie > * { pointer-events: auto; }
 @keyframes puls-alerta { from { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6); } to { box-shadow: 0 0 0 18px rgba(255, 69, 58, 0); } }
 @keyframes puls-far { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); } to { box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); } }
 @media (prefers-reduced-motion: reduce) { .marker { animation: none !important; } }
+
+/* Eticheta "Estimare multime" peste zona prea densa, cu linie spre zona (ca la camerele de numarare a multimii) */
+.eticheta-multime { display: grid; gap: 2px; min-width: 148px; padding: 10px 14px; color: #F5F5F7;
+  font: 500 12px/1.3 Inter, system-ui, sans-serif; background: rgba(28, 28, 30, 0.72); border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px; -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); pointer-events: none; }
+.eticheta-multime::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 70px; background: rgba(255, 69, 58, 0.8); }
+.eticheta-multime .titlu { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(235, 235, 245, 0.6); }
+.eticheta-multime strong { font-size: 24px; font-weight: 600; color: #FF9F0A; font-variant-numeric: tabular-nums; }
+.eticheta-multime .avertizare { display: flex; align-items: center; gap: 6px; color: #FF453A; }
