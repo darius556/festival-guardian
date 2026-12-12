@@ -448,3 +448,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~18:00: drone fara sarituri, drona urmarita transparenta, fara viteze
 - Ce: modelele 3D, umbrele, campul vizual si traseele dronelor se actualizeaza la fiecare pas (10/s), nu la 250-400 ms, deci dronele nu mai sar. Cand urmaresti o drona, modelele 3D devin translucide (35%) iar drona urmarita pastreaza inelul alb, deci vezi prin ea dar stii ca e acolo. Butoanele x1..x120 sunt ascunse pe harta.html (ramane Pauza/Start). Termicul nu mai reaplica stilul la fiecare pas.
+
+## A, ~18:10: camera urmareste drona in aer, nu punctul de pe sol
+- Ce: in modul urmarire/drona, centrul camerei MapLibre sta la altitudinea modelului 3D (30 m reali), deci drona translucida ramane in mijlocul ecranului, iar urma camerei se vede pe sol sub ea. La vederea generala si la perspective centrul revine pe sol. Inelul de pe sol al dronei urmarite e ascuns (ar fi aparut in alt loc decat drona).

@@ -53,6 +53,7 @@ const OPACITATI_MODELE = [            // straturile din modele3d.js: opacitate n
   { strat: 'modele-drone', normal: 0.96, urmarire: 0.35 },
   { strat: 'modele-elice', normal: 0.35, urmarire: 0.15 }
 ];
+const ALTITUDINE_MODEL_MAX = 30;      // m reali: modele3d.js deseneaza drona in patrulare la 30 m
 const PERIOADA_DATE = 400;           // ms intre actualizari GeoJSON (workerul MapLibre nu tine pasul la 10/s)
 const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
@@ -406,6 +407,7 @@ function limiteFestival() {
 }
 
 function vedereGenerala(durata) {
+  seteazaElevatie(0);
   const cam = Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding, bearing: VEDERE_GENERALA.bearing });
   Harta.harta.flyTo({ center: cam.center, zoom: cam.zoom, pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, duration: MISCARE_REDUSA ? 0 : durata, curve: 1.2 });
 }
@@ -414,10 +416,26 @@ function zoomGeneral() {
   return Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding }).zoom;
 }
 
+// Aceeasi altitudine ca modelul din modele3d.js (patrulare 30 m reali, mai jos la verificare / far)
+function altitudineModel(d) {
+  if (d.mod === 'doc') return 0;
+  return d.altitudine ? Math.min(ALTITUDINE_MODEL_MAX, d.altitudine) : ALTITUDINE_MODEL_MAX;
+}
+
+// flyTo/easeTo din MapLibre 5.24 ignora elevation (doar jumpTo o aplica, dar opreste animatia), deci o setam direct pe transform
+function seteazaElevatie(metri) {
+  const t = Harta.harta.transform;
+  if (typeof t.setElevation !== 'function' || Math.abs(t.elevation - metri) < 0.1) return;
+  t.setElevation(metri);
+  Harta.harta.triggerRepaint();
+}
+
 function urmaresteDrona(vedere, prima) {
   const d = Festival.drone.find(function (x) { return x.id === Festival.camera.dronaId; });
   if (!d) return;
   const v = VEDERI[vedere];
+  // centrul camerei sta la inaltimea dronei, nu pe sol: modelul 3D ramane in mijlocul ecranului (MapLibre 5: elevation)
+  seteazaElevatie(altitudineModel(d));
   const tinta = { center: metriInLngLat(d.x, d.y), zoom: zoomGeneral() + v.zoomPlus, pitch: v.pitch,
     bearing: vedere === 'drona' && directieDrona3d[d.id] !== undefined ? directieDrona3d[d.id] : Harta.harta.getBearing() };
   if (prima) Harta.harta.flyTo(Object.assign(tinta, { duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR, curve: 1.2 }));
@@ -466,6 +484,7 @@ function rotatieIdle() {
 // ---------- perspective: chip-uri de sticla jos-stanga + busola MapLibre (rotire cu click dreapta + tras)
 
 function zboaraLaPerspectiva(p) {
+  seteazaElevatie(0);
   ultimaActivitate = Date.now();
   Festival.camera.vedere = p.tot ? 'ansamblu' : 'liber';
   if (p.tot) { vedereGenerala(DURATA_ZBOR); return; }
@@ -539,7 +558,7 @@ function creeazaHarta() {
   Harta.harta = new maplibregl.Map({
     container: container, center: metriInLngLat(Festival.cfg.W / 2, Festival.cfg.H / 2), zoom: 15.5,
     pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, attributionControl: false, canvasContextAttributes: { antialias: false }, pixelRatio: Math.min(window.devicePixelRatio || 1, RAPORT_PIXELI_MAX),
-    fadeDuration: 0,
+    fadeDuration: 0, centerClampedToGround: false, // centrul camerei poate sta in aer (urmarirea unei drone)
     style: { version: 8, sources: {}, layers: [{ id: 'fundal', type: 'background', paint: { 'background-color': CULORI.sol } }] }
   });
   Harta.harta.on('load', function () {
@@ -561,7 +580,7 @@ function creeazaHarta() {
 window.Harta = {
   harta: null,
   metriInLngLat: metriInLngLat,
-  zboaraLa: function (x, y, zoomPlus) { Harta.harta.flyTo({ center: metriInLngLat(x, y), zoom: zoomGeneral() + (zoomPlus || 2), duration: DURATA_ZBOR }); },
+  zboaraLa: function (x, y, zoomPlus) { seteazaElevatie(0); Harta.harta.flyTo({ center: metriInLngLat(x, y), zoom: zoomGeneral() + (zoomPlus || 2), duration: DURATA_ZBOR }); },
   vedereGenerala: function () { Festival.camera.vedere = 'ansamblu'; ultimaVedere = ''; },
   urmareste: function (dronaId) { anuntaSelectia({ tip: 'drona', id: dronaId }); },
   laSelectie: function (f) { asculatoriSelectie.push(f); },

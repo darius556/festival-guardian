@@ -56,6 +56,6 @@ body.harta-3d #aplicatie > * { pointer-events: auto; }
 #harta-3d .marker.drona.drona.far.far-albastru { border-color: #0A84FF; }
 
 /* Drona urmarita: inelul alb ramane la orice zoom, peste modelul 3D translucid (harta.js, OPACITATI_MODELE) */
-#harta-3d .marker.drona.drona.selectata { background: rgba(10, 132, 255, 0.12); border: 2px solid rgba(255, 255, 255, 0.9); }
+#harta-3d .marker.drona.drona.selectata { background: none; border-color: transparent; } /* urmarita: camera e centrata pe modelul 3D, inelul de pe sol ar fi in alt loc */
 /* Darius: vitezele x1..x120 nu au rost in demo; raman doar Pauza / Start */
 body.harta-3d #viteze button[data-viteza] { display: none; }
