@@ -1,5 +1,5 @@
 // telefon.js: apelul juriului, sunet si transmisie video/termica.
-// Citeste window.FG.canal din comun.js; nu citeste/modifica Festival.
+// Citeste window.FG.canal din comun.js si Festival.pornesteLivestream din camera.js (fara clip Veo: imagine termica / optica desenata).
 // ?test=1 trimite alerta pe canalul local izolat, fara ntfy.
 
 const FRECVENTE_SONERIE = [480, 620];                 // Hz, aceleasi doua tonuri ca in dispecerat.js
@@ -14,6 +14,7 @@ let dezaboneaza = null;
 let audio = null;
 let sonerie = null;
 let alertaCurenta = null;
+let livestream = null;
 const alerteVazute = {};
 
 function arata(id) {
@@ -102,39 +103,21 @@ function accepta() {
 function inchide() {
   opresteSonerie();
   document.getElementById('video').pause();
+  if (livestream) livestream.opreste();
+  livestream = null;
+  document.getElementById('termic').hidden = true;
   alertaCurenta = null;
   arata('asteptare');
 }
 
-// Fara clip: o imagine termica desenata (pete calde = oameni, pata alungita = persoana culcata), cu cruce de vizare
+// Fara clip: livestream-ul desenat din camera.js (Termic / Optic, HUD, zoom pe persoana), acelasi ca in cardul din dispecerat
 function pornesteSimulareTermica() {
   const canvas = document.getElementById('termic');
   document.getElementById('video').hidden = true;
   canvas.hidden = false;
-  document.getElementById('eticheta-live').textContent = 'LIVE · simulare termica';
-  const ctx = canvas.getContext('2d');
-  function cadru(t) {
-    if (document.getElementById('live').hidden) return;
-    ctx.fillStyle = '#10182a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < 40; i++) {
-      const x = (Math.sin(i * 12.9898) * 0.5 + 0.5) * canvas.width + Math.sin(t / 900 + i) * 6;
-      const y = (Math.sin(i * 78.233) * 0.5 + 0.5) * canvas.height + Math.cos(t / 1100 + i) * 6;
-      pata(ctx, x, y, 9, 9, 'rgba(255,170,60,0.8)');
-    }
-    pata(ctx, 320, 200, 30, 11, 'rgba(255,240,200,0.95)'); // persoana culcata, nemiscata
-    ctx.strokeStyle = 'rgba(255,255,255,0.8)';
-    ctx.strokeRect(270, 165, 100, 70);
-    requestAnimationFrame(cadru);
-  }
-  requestAnimationFrame(cadru);
-}
-
-function pata(ctx, x, y, rx, ry, culoare) {
-  ctx.fillStyle = culoare;
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fill();
+  document.getElementById('eticheta-live').textContent = 'LIVE · simulare';
+  if (livestream) livestream.opreste();
+  livestream = Festival.pornesteLivestream(canvas, { alerta: alertaCurenta });
 }
 
 document.getElementById('activeaza').addEventListener('click', activeaza);
