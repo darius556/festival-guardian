@@ -396,3 +396,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:40: zona prea densa + estimare multime pe harta 3D
 - Ce: zonele cu peste 3 oameni/m2 (regula fara ceata) apar ca poligon rosu pe harta, iar deasupra plutește o eticheta de sticla "Estimare multime: N oameni, Densitate mare", legata cu o linie de zona. N = densitate x suprafata zonei (30 x 30 m reali).
 - Test: harta.html?prezentare=1, Shift+4 (13:30), vezi groapa din fata scenei rosie si eticheta.
+
+## A, ~16:45: campul vizual al dronelor
+- Ce: fiecare drona in zbor are pe sol urma camerei termice (dreptunghi albastru punctat, ~50 x 40 m reali, din altitudine 40 m si unghi 64 grade, senzor 640x512), rotita dupa directia de zbor. Harta termica apare doar unde a privit o drona si ramane 30 min sim, deci se vede cum flota "picteaza" festivalul. Caldura e mai neteda (raza mai mare, contrast mai mare).
+- Test: harta.html, Start, x120: urmele albastre maturand sectoarele, caldura aparand in urma lor.

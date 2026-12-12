@@ -30,8 +30,11 @@ const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare, ca o 
   0, 'rgba(0,0,255,0)', 0.08, 'rgba(30,60,255,0.55)', 0.25, '#1E6BFF', 0.4, '#00D2FF', 0.55, '#00E676',
   0.7, '#FFEB3B', 0.85, '#FF9100', 1, '#FF1744'];
 const OPACITATE_TERMICA = 0.78;
-const MINUTE_SCANARE = 10;            // min sim: cat ramane "plina" o celula dupa ce a vazut-o o drona
-const RAZA_SCANARE = 25 / 3;          // m harta (25 m reali): ce vede camera unei drone
+const MINUTE_SCANARE = 30;            // min sim: cat ramane vizibila caldura unei celule dupa ce a vazut-o o drona
+const ALTITUDINE_ZBOR_REALA = 40;     // m reali deasupra multimii
+const UNGHI_CAMERA = 64;              // grade, campul vizual orizontal al camerei termice (parametru demo)
+const RAPORT_SENZOR = 512 / 640;      // senzor termic 640 x 512: urma pe sol e dreptunghi, nu patrat
+const RAZA_SCANARE = ALTITUDINE_ZBOR_REALA * Math.tan(UNGHI_CAMERA / 2 * Math.PI / 180) / 3; // m harta: jumatate din latimea urmei (~25 m reali)
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
 const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 60, bottom: 90, left: 40, right: 400 } }; // dreapta: loc pentru panou // 162 grade: scena principala jos-centru, ca pe harta oficiala
 const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
@@ -196,7 +199,7 @@ function celulaRisc(i, puncte, coloane, latura) {
     PONDERI.sedere * procent3d(zona.sedere, 0, SEDERE_MAX);
   if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
   const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
-  const greutate = scor / 100 * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI);
+  const greutate = scanata ? Math.pow(scor / 100, 2) * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI) : 0; // caldura apare doar unde a privit o drona
   return element('Point', { greutate: greutate, scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
     metriInLngLat((c + 0.5) * latura, (r + 0.5) * latura));
 }
@@ -214,7 +217,7 @@ function adaugaStraturiRisc() {
   m.addLayer({ id: 'celule', type: 'heatmap', source: 'celule', paint: {
     'heatmap-weight': ['get', 'greutate'],
     'heatmap-intensity': ['interpolate', ['exponential', 2], ['zoom'], 15, 0.6, 19, 0.35],
-    'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 6, 16, 12, 17, 24, 18, 48, 19, 96],
+    'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 12, 16, 24, 17, 48, 18, 96, 19, 192],
     'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_TERMICA),
     'heatmap-opacity': OPACITATE_TERMICA } }, 'cladiri');
 }
@@ -277,13 +280,30 @@ function trasee() {
   return colectie(lista);
 }
 
+// Campul vizual al camerei: dreptunghiul de pe sol pe care il vede fiecare drona, rotit dupa directia de zbor
+function urmaCamera(d) {
+  const u = (directieDrona3d[d.id] || 0) * Math.PI / 180, a = RAZA_SCANARE, b = RAZA_SCANARE * RAPORT_SENZOR;
+  const colt = function (dx, dy) { return metriInLngLat(d.x + dx * Math.cos(u) - dy * Math.sin(u), d.y + dx * Math.sin(u) + dy * Math.cos(u)); };
+  return [[colt(-a, -b), colt(a, -b), colt(a, b), colt(-a, b), colt(-a, -b)]];
+}
+
+function campVizual() {
+  return colectie(Festival.drone.filter(function (d) { return d.mod !== 'doc'; }).map(function (d) {
+    return element('Polygon', { selectata: Festival.camera.dronaId === d.id ? 1 : 0 }, urmaCamera(d));
+  }));
+}
+
 function umbreDrone() {
   return colectie(Festival.drone.filter(function (d) { return d.mod !== 'doc'; }).map(function (d) { return element('Point', {}, metriInLngLat(d.x, d.y)); }));
 }
 
 function adaugaStraturiDinamice() {
   const m = Harta.harta;
-  ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone', 'zone-dense'].forEach(function (id) { adaugaSursa(id); });
+  ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone', 'zone-dense', 'camp-vizual'].forEach(function (id) { adaugaSursa(id); });
+  m.addLayer({ id: 'camp-vizual', type: 'fill', source: 'camp-vizual', paint: { 'fill-color': CULORI.accent,
+    'fill-opacity': ['case', ['==', ['get', 'selectata'], 1], 0.2, 0.08] } }, 'cladiri');
+  m.addLayer({ id: 'camp-vizual-contur', type: 'line', source: 'camp-vizual', paint: { 'line-color': '#64D2FF', 'line-width': 1.2,
+    'line-opacity': 0.85, 'line-dasharray': [3, 2] } }, 'cladiri');
   m.addLayer({ id: 'zone-dense', type: 'fill', source: 'zone-dense', paint: { 'fill-color': CULORI.rosu, 'fill-opacity': OPACITATE_ZONA_DENSA } }, 'cladiri');
   m.addLayer({ id: 'zone-dense-contur', type: 'line', source: 'zone-dense', paint: { 'line-color': CULORI.rosu, 'line-width': 1.5 } }, 'cladiri');
   m.addLayer({ id: 'turnuri-pornite', type: 'fill', source: 'turnuri-pornite', paint: { 'fill-color': CULORI.ceata, 'fill-opacity': 0.12 } }, 'cladiri');
@@ -414,6 +434,7 @@ function actualizeazaHarta() {
     m.getSource('turnuri-pornite').setData(turnuriPornite());
     m.getSource('trasee').setData(trasee());
     m.getSource('umbre-drone').setData(umbreDrone());
+    m.getSource('camp-vizual').setData(campVizual());
     actualizeazaZoneDense(m);
   }
   actualizeazaMarkeri();
