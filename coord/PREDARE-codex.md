@@ -10,7 +10,7 @@ Mesajul exact:
 
 > ok deci nu imi place absolut deloc ui in primu rand butonu de start in mijloculu nicaierului fa-l undeva intr-un colt sa stea separat butoanele se misca ciudat si in mare parte arata ca pula inspirate din ui-ul aplicatiei beach please fa butonul de start pt demo undeva separat ca sa se intelega ca acela este doar petru demo de altfel cand esti la 90% usage fa un fiser .md cu absolut toate instructiuniile pe care ti l-eam dat si ce ai facut hai dai bataie
 
-Documentul este creat preventiv, inainte de pragul de 90%. Ultima citire reusita la finalul acestei revizii: 58% utilizat din fereastra de 5 ore si 9% din cea saptamanala. Limitele sunt comune contului, nu doar acestui task. Verifica din nou utilizarea cand continui si actualizeaza aceasta predare la 90%.
+Documentul este creat preventiv, inainte de pragul de 90%. Ultima citire reusita la finalul acestei revizii: 97% utilizat din fereastra de 5 ore si 15% din cea saptamanala. Pragul de 90% a fost depasit intre doua verificari (75% -> 97%); predarea a fost actualizata imediat. Limitele sunt comune contului, nu doar acestui task. Verifica din nou utilizarea cand continui si actualizeaza aceasta predare la 90%.
 
 ## Toate solicitarile de lucru din conversatie, in ordine
 
@@ -120,3 +120,24 @@ Mesajul integral este in prima sectiune. Inlocuieste directia Find My luminoasa 
 - `film.html` si testele construiesc propriul schelet cu #start. De aceea footer-ul se construieste in dispecerat.js, folosind butonul existent, fara sa ceara markup nou in fiecare consumator.
 - Pentru istoricul final al commit-urilor dupa rebase, foloseste `git log --oneline --grep='codex:'`; hash-urile locale pot fi schimbate de rebase.
 - Comunica simplu in romana. Nu opri lucrul pentru confirmari inutile. Daca apare o problema reala, explica exact ce ramane de rezolvat.
+
+
+## 8. Rafinare tipografica si de layout — ultima cerere
+
+Mesajul exact al utilizatorului:
+
+> ok e top asa de inceput dar vreau sa facem si mai bine cu 30% pe care il mai ai adica sa folosim un font si o aranjare in pagina mai profesionista pt ca arata foarte gay
+
+Directia navy precedenta este acum acceptata ca punct de plecare. Cererea este pentru tipografie si compozitie mai profesionista, nu pentru schimbarea logicii.
+
+Rezultatul acestei etape:
+- Inter Variable 4.1 inclus local in `assets/fonts/InterVariable.woff2` (352240 bytes); nu necesita internet la rulare. Sursa: https://rsms.me/inter/font-files/InterVariable.woff2?v=4.1 . Licenta SIL OFL in `assets/fonts/Inter-LICENSE.txt`, descarcata din https://raw.githubusercontent.com/rsms/inter/v4.1/LICENSE.txt .
+- Preload in index.html; @font-face si familia comuna in stil.css. Greutati mai discrete, cifre tabulare, titluri si etichete aliniate.
+- Antet redus de la 144 la 124 px, footer demo de la 88 la 72 px, barele hartii de la 52/64 la 44/52 px.
+- Panou de 360 px, liste cu separatoare fine in loc de carduri suprapuse, randuri de minimum 64 px, iconite de 32 px.
+- La 1366x768, canvasul are aproximativ 737x442 px fata de 643x386 px anterior: aproximativ 31% mai multa suprafata. Cinci drone vizibile integral in panou.
+- Start/Pauza au exact aceleasi coordonate si dimensiuni dupa schimbare (148x40 px).
+- Verificat 1366x768, 1920x1080 si 390x844: fara overflow orizontal sau texte care depasesc comenzile. Modul prezentare si pornire/pauza verificate.
+- `tests/run.html`: 13/13 PASS; consola dashboard fara erori; `git diff --check` si verificarea sintactica trecute.
+- Fisiere atinse: stil.css, index.html, cele doua asset-uri de font si aceasta predare. Nicio modificare JS in aceasta etapa.
+- La reluare verifica `git status` si `git log`: commit-ul etapei se numeste `codex: UI tipografie Inter si layout rafinat`. Commit/pull/push sunt ultimii pasi ai acestei sesiuni; verifica remote-ul daca sesiunea s-a intrerupt in timpul sincronizarii.
