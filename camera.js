@@ -258,7 +258,7 @@ function cadruCamera(stare, t) {
   const p = Math.min(1, (t - stare.start) / LIVE_ZOOM_MS);
   const lin = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; // incepe si se opreste lin
   return {
-    latime: LIVE_LATIME_START + (LIVE_LATIME_FINAL - LIVE_LATIME_START) * lin,
+    latime: (LIVE_LATIME_START + (LIVE_LATIME_FINAL - LIVE_LATIME_START) * lin) / (stare.zoom || 1), // stare.zoom: zoom-ul operatorului (investigatie.js), HUD-ul ramane fix
     cx: Math.sin(t / 2300) * DERIVA_M + Math.sin(t / 830) * DERIVA_M * 0.3,
     cy: Math.cos(t / 2900) * DERIVA_M + Math.sin(t / 970) * DERIVA_M * 0.3,
     unghi: Math.sin(t / 3700) * DERIVA_GRADE * Math.PI / 180,
@@ -610,7 +610,7 @@ Festival.pornesteLivestream = function (canvas, sursa) {
     cadruLive(stare, t);
   }
   requestAnimationFrame(bucla);
-  return { opreste: function () { stare.oprit = true; } };
+  return { opreste: function () { stare.oprit = true; }, zoom: function (z) { stare.zoom = z; } };
 };
 
 // ---------- Livestream in cardul de alerta (fara modificari in dispecerat.js) ----------

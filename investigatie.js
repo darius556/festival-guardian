@@ -11,11 +11,10 @@
 
   let fereastra = null, livestream = null, cardCurent = null, zoom = ZOOM_MIN;
 
-  function aplicaZoom(nou, ox, oy) {
+  // Zoom-ul mareste doar imaginea camerei (camera.js), centrata pe persoana; HUD-ul ramane la aceeasi marime
+  function aplicaZoom(nou) {
     zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, nou));
-    const panza = fereastra.querySelector('canvas');
-    if (ox !== undefined) panza.style.transformOrigin = ox + '% ' + oy + '%';
-    panza.style.transform = 'scale(' + zoom + ')';
+    if (livestream && livestream.zoom) livestream.zoom(zoom);
     fereastra.querySelector('.nivel-zoom').textContent = 'x' + zoom.toFixed(1);
   }
 
@@ -38,8 +37,7 @@
     const imagine = fereastra.querySelector('.investigatie-imagine');
     imagine.addEventListener('wheel', function (e) {
       e.preventDefault();
-      const r = imagine.getBoundingClientRect();
-      aplicaZoom(e.deltaY < 0 ? zoom * PAS_ZOOM : zoom / PAS_ZOOM, (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100);
+      aplicaZoom(e.deltaY < 0 ? zoom * PAS_ZOOM : zoom / PAS_ZOOM);
     }, { passive: false });
     fereastra.querySelectorAll('[data-zoom]').forEach(function (b) {
       b.addEventListener('click', function () { aplicaZoom(b.dataset.zoom === '+' ? zoom * PAS_ZOOM : zoom / PAS_ZOOM); });
@@ -65,8 +63,8 @@
     cardCurent = card;
     fereastra.querySelector('.investigatie-titlu').textContent = 'Persoana cazuta · Drona ' + alerta.dronaId + ' · Incredere ' + Math.round(alerta.incredere * 100) + '%';
     fereastra.hidden = false;
-    aplicaZoom(ZOOM_MIN, 50, 50);
     livestream = Festival.pornesteLivestream(fereastra.querySelector('canvas'), { alerta: alerta });
+    aplicaZoom(ZOOM_MIN);
   }
 
   function inchide() {

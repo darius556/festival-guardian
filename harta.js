@@ -30,6 +30,8 @@ const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare, ca o 
   0, 'rgba(0,0,255,0)', 0.08, 'rgba(30,60,255,0.55)', 0.25, '#1E6BFF', 0.4, '#00D2FF', 0.55, '#00E676',
   0.7, '#FFEB3B', 0.85, '#FF9100', 1, '#FF1744'];
 const OPACITATE_TERMICA = 0.78;
+const SCOR_ZERO_HARTA = 25;          // sub acest scor de risc zona ramane transparenta / albastra
+const INTENSITATE_HARTA_RISC = 1.4;   // calibrat in browser: scor ~50 = verde-galben, ~70 = portocaliu, 90+ = rosu
 const MINUTE_SCANARE = 30;            // min sim: cat ramane vizibila caldura unei celule dupa ce a vazut-o o drona
 const ALTITUDINE_ZBOR_REALA = 40;     // m reali deasupra multimii
 const UNGHI_CAMERA = 64;              // grade, campul vizual orizontal al camerei termice (parametru demo)
@@ -38,9 +40,11 @@ const RAZA_SCANARE = ALTITUDINE_ZBOR_REALA * Math.tan(UNGHI_CAMERA / 2 * Math.PI
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
 const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 72, bottom: 130, left: 330, right: 40 } }; // stanga: cardul Flota (harta-ui.js)
 const ZOOM_MODEL_3D = 17.5;           // sub acest zoom drona e pin albastru 2D (modelul 3D e prea mic), peste el ramane modelul 3D din modele3d.js // 162 grade: scena principala jos-centru, ca pe harta oficiala
-const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
+const VEDERI = { urmarire: { zoomPlus: 1.6, pitch: 60 }, drona: { zoomPlus: 3.2, pitch: 72 } }; // urmarire: destul de departe ca drona sa se vada cu zona din jur
 const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
 const DURATA_URMARIRE = 100;          // ms, un pas de simulare
+const DURATA_DISPARITIE_MS = 400;     // ms: mesajul de incarcare se stinge lin
+const NETEZIRE_URMARIRE = 0.12;       // 0..1: cat se apropie camera de drona la fiecare cadru (mic = mai lin)
 const ROTATIE_IDLE = 4;               // grade/s cand nu se intampla nimic (?prezentare=1)
 const ASTEPTARE_IDLE = 8000;          // ms fara alerta sau tasta pana incepe rotatia
 const PERIOADA_FAR = 250;             // ms, far rosu/albastru
@@ -217,7 +221,7 @@ function celulaRisc(i, puncte, coloane, latura) {
     PONDERI.sedere * procent3d(zona.sedere, 0, SEDERE_MAX);
   if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
   const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
-  const greutate = scanata ? Math.pow(scor / 100, 2) * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI) : 0; // caldura apare doar unde a privit o drona
+  const greutate = scanata ? procent3d(scor, SCOR_ZERO_HARTA, 100) / 100 * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI) : 0; // culoarea urmeaza scorul; doar unde a privit o drona
   return element('Point', { greutate: greutate, scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
     metriInLngLat((c + 0.5) * latura, (r + 0.5) * latura));
 }
@@ -234,7 +238,7 @@ function adaugaStraturiRisc() {
   // camp continuu de risc (nu buline): fiecare sub-celula e un punct cu greutatea scorului, MapLibre le topeste intr-o harta termica
   m.addLayer({ id: 'celule', type: 'heatmap', source: 'celule', paint: {
     'heatmap-weight': ['get', 'greutate'],
-    'heatmap-intensity': ['interpolate', ['exponential', 2], ['zoom'], 15, 0.6, 19, 0.35],
+    'heatmap-intensity': INTENSITATE_HARTA_RISC,
     'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 12, 16, 24, 17, 48, 18, 96, 19, 192],
     'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_TERMICA),
     'heatmap-opacity': OPACITATE_TERMICA } }, 'cladiri');
@@ -430,6 +434,26 @@ function seteazaElevatie(metri) {
   Harta.harta.triggerRepaint();
 }
 
+// Primele secunde, pana deseneaza placa video toata harta 3D: mesaj in loc de ecran gol
+function arataIncarcare(container) {
+  const mesaj = document.createElement('div');
+  mesaj.className = 'incarcare-harta';
+  mesaj.innerHTML = '<span class="cerc-incarcare"></span>Se incarca harta 3D';
+  container.appendChild(mesaj);
+  // 'idle' nu vine niciodata cand luminile scenei redeseneaza continuu, deci asteptam primul cadru dupa 'load'
+  Harta.harta.once('load', function () { Harta.harta.once('render', function () { mesaj.classList.add('gata'); setTimeout(function () { mesaj.remove(); }, DURATA_DISPARITIE_MS); }); });
+}
+
+// Logo-ul echipei (assets/logo.webp) cu numele sub el, sus in cardul Flota din stanga (harta-ui.js)
+function adaugaMarca() {
+  const flota = document.getElementById('ui-flota');
+  if (!flota || flota.querySelector('.marca-harta')) return;
+  const marca = document.createElement('div');
+  marca.className = 'marca-harta';
+  marca.innerHTML = '<img src="assets/logo.webp" alt=""><span>Festival Guardian</span>';
+  flota.prepend(marca);
+}
+
 function urmaresteDrona(vedere, prima) {
   const d = Festival.drone.find(function (x) { return x.id === Festival.camera.dronaId; });
   if (!d) return;
@@ -438,8 +462,24 @@ function urmaresteDrona(vedere, prima) {
   seteazaElevatie(altitudineModel(d));
   const tinta = { center: metriInLngLat(d.x, d.y), zoom: zoomGeneral() + v.zoomPlus, pitch: v.pitch,
     bearing: vedere === 'drona' && directieDrona3d[d.id] !== undefined ? directieDrona3d[d.id] : Harta.harta.getBearing() };
-  if (prima) Harta.harta.flyTo(Object.assign(tinta, { duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR, curve: 1.2 }));
-  else if (!Harta.harta.isMoving()) Harta.harta.easeTo(Object.assign(tinta, { duration: DURATA_URMARIRE, easing: function (t) { return t; } }));
+  tintaUrmarire = tinta;
+  if (prima) Harta.harta.flyTo(Object.assign({}, tinta, { duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR, curve: 1.2 }));
+  if (!buclaUrmarirePornita) { buclaUrmarirePornita = true; requestAnimationFrame(apropieCamera); }
+}
+
+// Urmarire lina: simularea muta drona de 10 ori pe secunda, camera se apropie de ea la fiecare cadru (60/s), fara sarituri
+let tintaUrmarire = null, buclaUrmarirePornita = false;
+function apropieCamera() {
+  const vedere = Festival.camera.vedere;
+  if (vedere !== 'urmarire' && vedere !== 'drona') { buclaUrmarirePornita = false; tintaUrmarire = null; return; }
+  requestAnimationFrame(apropieCamera);
+  const m = Harta.harta;
+  if (!tintaUrmarire || m.isMoving()) return; // in timpul zborului initial sau cand operatorul trage de harta
+  const c = m.getCenter(), t = tintaUrmarire;
+  const unghi = ((t.bearing - m.getBearing() + 540) % 360) - 180;
+  m.jumpTo({ center: [c.lng + (t.center[0] - c.lng) * NETEZIRE_URMARIRE, c.lat + (t.center[1] - c.lat) * NETEZIRE_URMARIRE],
+    zoom: m.getZoom() + (t.zoom - m.getZoom()) * NETEZIRE_URMARIRE, pitch: m.getPitch() + (t.pitch - m.getPitch()) * NETEZIRE_URMARIRE,
+    bearing: m.getBearing() + unghi * NETEZIRE_URMARIRE });
 }
 
 // Termic si "drona transparenta" se aplica doar cand se schimba (fiecare setPaintProperty redeseneaza harta)
@@ -561,7 +601,9 @@ function creeazaHarta() {
     fadeDuration: 0, centerClampedToGround: false, // centrul camerei poate sta in aer (urmarirea unei drone)
     style: { version: 8, sources: {}, layers: [{ id: 'fundal', type: 'background', paint: { 'background-color': CULORI.sol } }] }
   });
+  arataIncarcare(container);
   Harta.harta.on('load', function () {
+    adaugaMarca();
     adaugaStraturiStatice();
     adaugaStraturiRisc();
     adaugaStraturiDinamice();

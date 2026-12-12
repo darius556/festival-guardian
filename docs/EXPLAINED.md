@@ -485,3 +485,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** Martin: alerta ascundea disponibilitatea echipajelor, iar comutatorul nu avea rost cu ambele camere pe ecran.
 - **Test it:** harta.html, Start, asteapta alerta de la 12:32: sus-dreapta vezi Echipaj SMURD si imediat dedesubt alerta, cu butonul Investigheaza vizibil, fara comutator pe imaginea termica.
 - **Key words:** `--sus-apel` (unde incepe alerta, pus de `urmaresteApeluri`), `cu-optica` (clasa care ascunde comutatorul).
+## A, ~19:40: harta mai clara si mai lina
+- Harta de risc: culoarea urmeaza acum scorul de risc (verde, galben, rosu in fata scenei), nu doar cati oameni sunt intr-un loc. Inainte era aproape toata albastra.
+- Urmarire: camera se apropie lin de drona la fiecare cadru (60/s), nu sare de 10 ori pe secunda; e si mai departe, ca drona sa se vada cu zona din jur.
+- Investigheaza: zoom-ul mareste doar imaginea camerei; textele HUD raman la locul lor (camera.js primeste zoom-ul operatorului).
+- Porneste demo: butonul umple capsula si e centrat. Logo-ul echipei cu numele sub el sta sus in cardul Flota. La pornire apare "Se incarca harta 3D" in loc de ecran gol.
