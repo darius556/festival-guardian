@@ -255,6 +255,7 @@ function porneste() {
   setInterval(pas, MS_PE_SECUNDA / PASI_PE_SECUNDA);
 }
 
+Festival.zonePublice = ZONE_PUBLIC; // drona.js: unde sta multimea (scene, baruri); patrula se concentreaza aici
 creeazaOameni();
 creeazaMedici();
 Festival.pasi.push(pasLume);
