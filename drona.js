@@ -151,7 +151,7 @@ function largesteVecinii() {
   const gol = SECTOARE.map(function (s, i) { return !Festival.drone.some(function (d) { return d.sector === i; }); });
   const plin = function (i) { return i >= 0 && i < NR_PATRULE && !gol[i]; };
   Festival.drone.forEach(function (d) {
-    if (d.sector === null || d.inlocuieste || d.intrare || d.mod !== 'patrula') return;
+    if (d.sector === null || !d.fasie || d.inlocuieste || d.intrare || d.mod !== 'patrula') return; // review P0 #8: garda pe fasie
     const i = d.sector;
     const fasie = { x0: SECTOARE[i].x0, x1: SECTOARE[i].x1 };
     if (i > 0 && gol[i - 1]) fasie.x0 = plin(i - 2) ? mijlocSector(i - 1) : SECTOARE[i - 1].x0;
