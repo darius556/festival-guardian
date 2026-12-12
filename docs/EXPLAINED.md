@@ -76,3 +76,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the camera tells the demo story (AGENTS.md section 8).
 - **Test it:** once B adds the 2 calls in dispecerat.js: Start, press 2 (zoom on D1), 3 (rides the drone), T (thermal), 1 (back).
 - **Key words:** `Festival.camera.aplica(ctx)`: moves the view before drawing the map; `gata(ctx)`: thermal layer + undo the move.
+
+## 11:10  B  dispecerat.js + stil.css  speed buttons, pause, medics on the map
+- **What changed:** the panel has buttons x1 / x30 / x60 / x120 (how fast the day clock runs; the chosen one is blue) and Pauza / Continua, which freezes everything. The two SMURD crews are drawn as small white squares by the medical tent.
+- **Why:** the presenter can slow down the important moments and pause to explain; medics walking to the beacon end the demo.
+- **Test it:** Start, click x30: the clock slows to half a minute per second; x120: fast again. Pauza: everything stops and the button says Continua. White squares sit in the Cort medical.
+- **Key words:** `apasaButonViteza`: changes `Festival.timp.viteza` or `Festival.timp.pauza`; `deseneazaMedici`.

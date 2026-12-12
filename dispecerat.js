@@ -1,5 +1,6 @@
 // dispecerat.js: deseneaza tot ce se vede (harta pe canvas + panoul operatorului).
-// Citeste: cfg, harta, zone, oameni, turnuri, docuri, drone, acoperire, timp, meteo. Scrie: Festival.deseneaza (apelat de bucla din lume.js).
+// Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, acoperire, timp, meteo.
+// Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza).
 // Toate scripturile impart aceleasi nume globale: verifica lume.js si risc.js inainte de un const nou.
 
 const CULOARE_TEREN = '#1b2229';   // fundalul hartii, mat, ca sa iasa in evidenta doar alertele
@@ -10,12 +11,15 @@ const CULOARE_DRONA = '#3b82c4';   // accentul din stil.css
 const CULOARE_PUNCT_OM = '#5c6773'; // un punct = 10 oameni, discret
 const CULOARE_CEATA = '#7fb3d9';   // turn care pulverizeaza
 const CULORI_ZONA = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
+const CULOARE_MEDIC = '#e6e9ec';  // echipaj SMURD, deschis la culoare ca sa se vada in multime
 const LATURA_OM = 3;               // px
+const LATURA_MEDIC = 6;            // px
 const RAZA_DRONA = 6;              // px
 const LATURA_DOC = 10;             // px
 const RAZA_TURN_PX = 5;            // px
 const FONT_HARTA = '16px system-ui'; // aceeasi marime ca --text-mic din stil.css
 const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
+const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge ceasul zilei
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
@@ -25,7 +29,17 @@ function construiestePanou() {
     '<h1>Festival Guardian</h1>' +
     '<div class="eticheta">Ora</div><div id="ceas" class="valoare-mare"></div>' +
     '<div class="eticheta">Temperatura</div><div id="temperatura" class="valoare-mare"></div>' +
-    '<div class="eticheta">Acoperire</div><div id="acoperire" class="valoare-mare"></div>';
+    '<div class="eticheta">Acoperire</div><div id="acoperire" class="valoare-mare"></div>' +
+    '<div class="eticheta">Viteza</div><div id="viteze" class="butoane-viteza">' +
+    VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
+    '<button id="pauza">Pauza</button></div>';
+  document.getElementById('viteze').addEventListener('click', apasaButonViteza);
+}
+
+function apasaButonViteza(e) {
+  const buton = e.target;
+  if (buton.id === 'pauza') Festival.timp.pauza = !Festival.timp.pauza;
+  else if (buton.dataset.viteza) Festival.timp.viteza = Number(buton.dataset.viteza);
 }
 
 function deseneazaGrila() {
@@ -88,6 +102,14 @@ function deseneazaOameni() {
   });
 }
 
+function deseneazaMedici() {
+  const px = Festival.cfg.PX;
+  ctxHarta.fillStyle = CULOARE_MEDIC;
+  Festival.medici.forEach(function (m) {
+    ctxHarta.fillRect(m.x * px - LATURA_MEDIC / 2, m.y * px - LATURA_MEDIC / 2, LATURA_MEDIC, LATURA_MEDIC);
+  });
+}
+
 function deseneazaDrone() {
   const px = Festival.cfg.PX;
   ctxHarta.fillStyle = CULOARE_DRONA;
@@ -120,6 +142,10 @@ function actualizeazaPanou() {
   document.getElementById('ceas').textContent = ceasText();
   document.getElementById('temperatura').textContent = Festival.meteo.temp.toFixed(1) + ' °C';
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
+  document.querySelectorAll('#viteze [data-viteza]').forEach(function (b) {
+    b.classList.toggle('activ', Number(b.dataset.viteza) === Festival.timp.viteza);
+  });
+  document.getElementById('pauza').textContent = Festival.timp.pauza ? 'Continua' : 'Pauza';
 }
 
 function deseneazaTot() {
@@ -131,6 +157,7 @@ function deseneazaTot() {
   deseneazaZone();
   deseneazaTurnuriSiDocuri();
   deseneazaOameni();
+  deseneazaMedici();
   deseneazaDrone();
   deseneazaEtichete();
   actualizeazaPanou();

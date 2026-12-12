@@ -64,11 +64,33 @@ button {
   font: inherit;
   font-size: var(--text-mediu);
   padding: 12px 24px;
-  color: #fff;
-  background: var(--accent);
+  color: var(--text);
+  background: var(--linie);
   border: none;
   border-radius: 4px;
   cursor: pointer;
+}
+
+/* Butonul ales si butonul Start: singurele cu accent */
+button.activ,
+#start {
+  color: #fff;
+  background: var(--accent);
+}
+
+.butoane-viteza {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.butoane-viteza button {
+  padding: 12px 0;
+}
+
+#pauza {
+  grid-column: 1 / -1;
 }
 
 #start {
