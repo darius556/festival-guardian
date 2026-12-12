@@ -127,6 +127,17 @@ function zoomCuRotita(e) {
   limiteazaLiber();
 }
 
+// Pentru butoanele + / - / reset din panou (dispecerat.js)
+Festival.camera.mareste = function (factor) {
+  intraInLiber();
+  Festival.camera.liber.zoom *= factor;
+  limiteazaLiber();
+};
+
+Festival.camera.reseteaza = function () {
+  Festival.camera.vedere = 'ansamblu';
+};
+
 let ultimMouse = null;
 
 function trageHarta(e) {
