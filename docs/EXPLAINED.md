@@ -208,3 +208,9 @@ Format (English, Romanian if the human prefers):
 - Ce: cand drona ajunge deasupra unui om cazut apare un ecran ca un apel care suna (livestream, butoane rotunde Alarma falsa / Confirma, ton de apel). Pacientii confirmati raman in "Monitorizare" cu minute, drona si distanta echipajului.
 - De ce: operatorul nu poate rata alerta, si vede tot timpul cine e in grija SMURD.
 - Test: Start, x120, la ~12:36 suna apelul; Confirma → pacientul apare in Monitorizare.
+
+## 12:13  B  drona.js  review fixes (Codex + Gemini): battery at an alert, the right drone for the alert
+- **What changed:** a drone waiting over a person now still watches its battery: below 25% it leaves (an unconfirmed alert goes back to 'nou' so another drone takes it; a confirmed one keeps its medics) and goes home. A new alert goes first to the drone that patrols that half of the map, then to the nearest. "Acoperire" counts a half only when its drone is in the air.
+- **Why:** Codex and Gemini both found a drone could hover at 0%; Gemini found D1 could steal the 14:00 alert from D3 and break the demo script.
+- **Test it:** demo as usual: D1 takes the 12:36 false alarm, D3 the 14:06 person near the right bar.
+- **Key words:** `inSector`, `lasaAlerta`.

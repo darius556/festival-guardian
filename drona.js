@@ -1,8 +1,6 @@
-// drona.js: flota de 3 drone. D1 si D2 decoleaza la Start si patruleaza in benzi (zig-zag)
-// jumatatea stanga / dreapta a hartii; D3 asteapta incarcata in doc. Sub 25% baterie drona se intoarce,
-// iar drona din doc cu cea mai multa baterie ii preia sectorul. In doc se reincarca pana la 95%.
-// La o alerta 'cazut' noua zboara cea mai apropiata drona, sta deasupra si asteapta operatorul.
-// Citeste: cfg, docuri, timp, alerte. Scrie: drone, docuri[].dronaId, acoperire (%), alerte[].dronaId/stare/tGasit, pasi.
+// drona.js: 3 drone. D1/D2 patruleaza in zig-zag jumatatea stanga/dreapta, D3 asteapta in doc si preia
+// sectorul cand una scade sub 25%. La o alerta 'cazut' zboara drona sectorului, sta deasupra, apoi far sau patrulare.
+// Citeste: cfg, docuri, timp, alerte. Scrie: drone, docuri[].dronaId, acoperire, alerte[].dronaId/stare/tGasit, pasi.
 
 const VITEZA_DRONA = 8;                 // m/s, viteza reala de patrulare
 const DISTANTA_BENZI = 20;              // m intre benzi = latimea vazuta de camera termica
@@ -80,13 +78,22 @@ function actualizeazaBaterie(drona, dt) {
   else drona.baterie = Math.max(0, drona.baterie - DESCARCARE_PE_MIN * minuteSim);
 }
 
-// Alertele 'cazut' noi merg la cea mai apropiata drona care patruleaza
+// 1 daca punctul e in jumatatea de harta patrulata de drona, altfel 0
+function inSector(drona, punct) {
+  const s = SECTOARE[drona.sector];
+  return s && punct.x >= s.x0 && punct.x < s.x1 ? 1 : 0;
+}
+
+// Alertele 'cazut' noi merg la drona care patruleaza acel sector (altfel la cea mai apropiata)
 function trimiteDroneLaAlerte() {
   Festival.alerte.forEach(function (a) {
     if (a.tip !== 'cazut' || a.stare !== 'nou' || a.dronaId) return;
-    const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula'; });
+    const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula' && d.baterie >= PRAG_INTOARCERE; });
     if (!libere.length) return;
-    libere.sort(function (d1, d2) { return Math.hypot(d1.x - a.x, d1.y - a.y) - Math.hypot(d2.x - a.x, d2.y - a.y); });
+    // Intai drona care patruleaza jumatatea in care e omul (demo: D3 la 14:00), apoi cea mai apropiata
+    libere.sort(function (d1, d2) {
+      return (inSector(d2, a) - inSector(d1, a)) || (Math.hypot(d1.x - a.x, d1.y - a.y) - Math.hypot(d2.x - a.x, d2.y - a.y));
+    });
     const drona = libere[0];
     a.dronaId = drona.id;
     drona.alerta = a;
@@ -96,8 +103,23 @@ function trimiteDroneLaAlerte() {
 }
 
 // spre-tinta -> asteapta (deasupra, card la operator) -> far daca e confirmat; inapoi la patrulare la fals / rezolvat
+// Sub 25% drona lasa alerta: neconfirmata, o ia alta drona; confirmata, medicii sunt deja pe drum
+function lasaAlerta(drona) {
+  const a = drona.alerta;
+  if (a.stare !== 'confirmat') {
+    a.stare = 'nou';
+    a.dronaId = null;
+  }
+  drona.alerta = null;
+  predaSector(drona);
+}
+
 function urmeazaAlerta(drona, dt) {
   const a = drona.alerta;
+  if (drona.baterie < PRAG_INTOARCERE) {
+    lasaAlerta(drona);
+    return;
+  }
   if (drona.mod === 'spre-tinta' && zboaraSpre(drona, a, dt)) {
     drona.mod = 'asteapta';
     a.stare = 'verificare';
@@ -136,11 +158,11 @@ function actualizeazaDrona(drona, dt) {
   drona.punctCurent = (drona.punctCurent + 1) % drona.traseu.length;
 }
 
-// Acoperire = cate sectoare au o drona atribuita (in aer sau decoland chiar acum), din total
+// Acoperire = cate sectoare au drona lor in aer, din total
 function calculeazaAcoperire() {
   const sectoareAcoperite = new Set();
   Festival.drone.forEach(function (d) {
-    if (d.sector !== null) sectoareAcoperite.add(d.sector);
+    if (d.sector !== null && d.mod !== 'doc') sectoareAcoperite.add(d.sector);
   });
   Festival.acoperire = Math.round(sectoareAcoperite.size / SECTOARE.length * 100);
 }
