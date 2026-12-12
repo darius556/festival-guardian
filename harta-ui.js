@@ -48,9 +48,24 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
+  const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
 
   function icon(nume, marime) {
     return '<svg ' + ATRIBUTE_SVG + ' width="' + marime + '" height="' + marime + '">' + ICONURI[nume] + '</svg>';
+  }
+
+  function seSchimba(cheie, valoare) {
+    if (ultimeleValori[cheie] === valoare) return false;
+    ultimeleValori[cheie] = valoare;
+    return true;
+  }
+
+  function scrieText(id, text) {
+    if (seSchimba(id, text)) document.getElementById(id).textContent = text;
+  }
+
+  function comutaClasa(el, cheie, clasa, activ) {
+    if (seSchimba(cheie, activ)) el.classList.toggle(clasa, activ);
   }
 
   function card(id, clasa, html) {
@@ -162,26 +177,26 @@
 
   function actualizeazaStatus() {
     const activ = Festival.drone.filter(function (d) { return d.mod !== 'doc'; }).length;
-    document.getElementById('ui-ceas').textContent = document.getElementById('ceas').textContent;
-    document.getElementById('ui-temp').textContent = Festival.meteo.temp.toFixed(1).replace('.', ',') + ' C';
-    document.getElementById('ui-wbgt').textContent = document.getElementById('tel-wbgt').textContent.replace('.', ',');
-    document.getElementById('ui-acoperire').textContent = Festival.acoperire + '%';
-    document.getElementById('ui-drone-active').textContent = activ + '/' + Festival.drone.length;
-    document.getElementById('ui-live').classList.toggle('pauza', Boolean(Festival.timp.pauza || document.getElementById('start')));
+    scrieText('ui-ceas', document.getElementById('ceas').textContent);
+    scrieText('ui-temp', Festival.meteo.temp.toFixed(1).replace('.', ',') + ' C');
+    scrieText('ui-wbgt', document.getElementById('tel-wbgt').textContent.replace('.', ','));
+    scrieText('ui-acoperire', Festival.acoperire + '%');
+    scrieText('ui-drone-active', activ + '/' + Festival.drone.length);
+    comutaClasa(document.getElementById('ui-live'), 'ui-live', 'pauza', Boolean(Festival.timp.pauza || document.getElementById('start')));
   }
 
   function actualizeazaFlota() {
     Festival.drone.forEach(function (d) {
-      const bara = document.getElementById('ui-bara-' + d.id);
-      bara.style.width = d.baterie + '%';
-      bara.className = nivel(d.baterie);
-      document.getElementById('ui-procent-' + d.id).textContent = Math.round(d.baterie) + '%';
-      document.getElementById('ui-mod-' + d.id).textContent = document.getElementById('mod-' + d.id).textContent.split(' · ')[0];
-      document.querySelector('.rand-drona[data-id="' + d.id + '"]').classList.toggle('selectata',
+      const bara = document.getElementById('ui-bara-' + d.id), latime = d.baterie.toFixed(1) + '%', culoare = nivel(d.baterie);
+      if (seSchimba('latime-' + d.id, latime)) bara.style.width = latime;
+      if (seSchimba('nivel-' + d.id, culoare)) bara.className = culoare;
+      scrieText('ui-procent-' + d.id, Math.round(d.baterie) + '%');
+      scrieText('ui-mod-' + d.id, document.getElementById('mod-' + d.id).textContent.split(' · ')[0]);
+      comutaClasa(document.querySelector('.rand-drona[data-id="' + d.id + '"]'), 'selectata-' + d.id, 'selectata',
         Festival.camera.dronaId === d.id && Festival.camera.vedere !== 'ansamblu');
     });
     const pornite = Festival.turnuri.filter(function (t) { return t.pornit; }).length;
-    document.getElementById('ui-turnuri').textContent = pornite + '/' + Festival.turnuri.length + ' pornite';
+    scrieText('ui-turnuri', pornite + '/' + Festival.turnuri.length + ' pornite');
     if (pornite > turnuriPornitePrecedent) arataToast('droplets', 'Turnuri de racire pornite: ' + pornite + '/' + Festival.turnuri.length, 'ceata');
     turnuriPornitePrecedent = pornite;
   }
@@ -199,7 +214,7 @@
   function actualizeazaVederi() {
     const cam = Festival.camera;
     document.querySelectorAll('#ui-vederi button').forEach(function (b) {
-      b.classList.toggle('activ', b.dataset.vedere === 'termic' ? Boolean(cam.termic) : b.dataset.vedere === cam.vedere);
+      comutaClasa(b, 'vedere-' + b.dataset.vedere, 'activ', b.dataset.vedere === 'termic' ? Boolean(cam.termic) : b.dataset.vedere === cam.vedere);
     });
   }
 
@@ -229,12 +244,14 @@
 
   function actualizeazaAnaliza() {
     noteazaTrend();
-    document.getElementById('ui-varf').textContent = varf.min === null ? '--:--' : ora(varf.min);
-    document.getElementById('ui-varf-detaliu').textContent = zecimala(varf.valoare) + ' oameni/m2';
-    document.getElementById('ui-vizitatori').textContent = Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
-    document.getElementById('ui-vizitatori-detaliu').textContent = 'pe teren acum';
-    document.getElementById('ui-trend-acum').textContent = zecimala(trend[trend.length - 1].valoare) + ' oameni/m2';
-    if (!document.getElementById('ui-analiza').classList.contains('strans')) deseneazaTrend();
+    const ultima = trend[trend.length - 1];
+    scrieText('ui-varf', varf.min === null ? '--:--' : ora(varf.min));
+    scrieText('ui-varf-detaliu', zecimala(varf.valoare) + ' oameni/m2');
+    scrieText('ui-vizitatori', Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO'));
+    scrieText('ui-vizitatori-detaliu', 'pe teren acum');
+    scrieText('ui-trend-acum', zecimala(ultima.valoare) + ' oameni/m2');
+    const strans = document.getElementById('ui-analiza').classList.contains('strans');
+    if (seSchimba('trend', strans ? '' : ultima.min + ':' + ultima.valoare + ':' + trend.length)) deseneazaTrend();
   }
 
   function pregatestePanza(panza) {

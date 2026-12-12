@@ -429,3 +429,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:25: inel de drona in vederea generala + harta centrata
 - Ce: modelele 3D raman la orice zoom; cand harta e departe (zoom sub 17.5) peste fiecare drona apare un inel albastru discret si eticheta, iar farul pulseaza rosu/albastru. Vederea generala lasa loc in stanga pentru cardul Flota si jos pentru bara de vederi, deci festivalul sta in centrul spatiului liber.
+## 17:55  B  drona.js + harta-ui.js  benzi in interiorul gardului, fara acoperisuri; UI mai usor
+- **What changed:** Benzile in zig-zag ale dronelor nu mai ating marginea hartii: raman la 6 m in interiorul gardului si intorc la marginea sectorului. O banda care ar trece peste acoperisul scenei sau al cortului medical se opreste inainte (cu 5 m marja, ca la geofence). Zona de sub acoperis si din spatele lui pana la gard (backstage, fara public) nu mai intra in calculul acoperirii. In harta-ui.js cardurile scriu in pagina doar cand o valoare chiar s-a schimbat (tin minte ultima valoare), iar graficul se redeseneaza doar la o masuratoare noua.
+- **Why:** dronele nu zboara peste scena/cort si nici la gard; browserul lucreaza mai putin la fiecare pas (10/s).
+- **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,2%). Pe harta.html liniile punctate ale dronelor nu mai urca peste scena.
+- **Key words:** `capeteBanda` (de unde pana unde merge o banda la un x dat), `faraPublic` (ce nu se numara la acoperire), `seSchimba` (harta-ui.js: scrie doar ce s-a schimbat).

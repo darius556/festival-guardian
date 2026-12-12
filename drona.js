@@ -8,8 +8,11 @@ const NR_REZERVE = 2;                   // drone incarcate in doc: acopera o ale
 const VITEZA_DRONA = 8;                 // m/s reali la patrulare, aleasa de noi sub viteza maxima a dronei (dispecerat.js o afiseaza in HUD)
 const RAZA_CAMERA = 10;                 // m pe harta (30 m reali, scara 1:3): raza petei vazute de camera termica; aproximare a noastra
 const DISTANTA_BENZI = 2 * RAZA_CAMERA; // m: cel mult atat intre benzi, ca petele camerei sa se atinga (nimic nescanat)
+const MARGINE_INTERIOARA = 6;           // m pe harta: benzile raman atat in interiorul gardului, intorc la marginea sectorului, nu in colturile hartii
+const DISTANTA_GEOFENCE = 5;            // m reali: nu stam pe loc deasupra scenei (truss, lumini, pirotehnie) si a turnurilor de ceata (jetul de apa); marja noastra
+const ACOPERISURI = ['scena', 'cort'];  // Festival.harta: nu zburam benzi peste acoperisul scenei si al cortului medical (nici in spatele lor, spre gard)
 const LATIME_SECTOR = Festival.cfg.W / NR_PATRULE;                           // m, fasii egale = arii egale
-const T_SCANARE = durataCiclu(calculeazaBenzi({ x0: 0, x1: LATIME_SECTOR })); // s de demo: o trecere completa peste un sector
+const T_SCANARE = durataCiclu(calculeazaBenzi({ x0: LATIME_SECTOR, x1: 2 * LATIME_SECTOR })); // s de demo: o trecere completa peste un sector intreg (S2: fara margine si fara acoperis, deci cel mai lung)
 const CELULA_ACOPERIRE = 2;             // m: latura patratelelor in care tinem minte cand le-a vazut o camera (precizia masuratorii)
 const BATERII_START = [100, 67, 100, 100, 100, 100, 95, 95]; // % D1..D8: D2 pleaca mai descarcata ca demo-ul sa arate o rotatie (~13:35)
 const DESCARCARE_PE_MIN = 0.4;          // % pe minut sim, in zbor sau in plutire: valoare de demo (ziua e comprimata); real: 54 min zbor (DJI Matrice 4TD)
@@ -28,7 +31,6 @@ const VANT_MAXIM = 12;                  // m/s: limita DJI Dock 3 cu Matrice 4D/
 const VANT_IMPLICIT = 4;                // m/s: vant slab de vara, cand pagina nu are ?vant=
 const OPRIRE_LA_PLOAIE = true;          // Matrice 4TD e IP55 si poate zbura in ploaie, dar apa pe lentila orbeste camera termica: regula noastra, la sol
 const TEXT_LA_SOL = 'La sol - vant/ploaie';
-const DISTANTA_GEOFENCE = 5;            // m reali: nu stam pe loc deasupra scenei (truss, lumini, pirotehnie) si a turnurilor de ceata (jetul de apa); marja noastra
 const TRECERI_GEOFENCE = 3;             // de cate ori mutam punctul: iesirea dintr-o zona interzisa poate intra in alta
 const ALT_PATRULA = 40;                 // m: patrulare, aceeasi valoare ca in HUD-ul din dispecerat.js
 const ALT_MIN_MULTIME = 15;             // m: cel mai jos peste multime (verificare). In UE (Reg. 2019/947) zborul peste aglomerari cere autorizare in categoria specifica; 15 m e regula noastra
@@ -47,17 +49,38 @@ const METRI_PE_KM = 1000;
 
 // ---------- Traseu: benzi in zig-zag pe o fasie ----------
 
-// Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera.
+// Acoperisurile (scena, cort) largite cu marja de geofence, in m harta
+function zoneAcoperis() {
+  const marja = DISTANTA_GEOFENCE / Festival.cfg.SCARA;
+  return ACOPERISURI.map(function (nume) {
+    const z = Festival.harta[nume];
+    return { x0: z.x - marja, x1: z.x + z.w + marja, y0: z.y - marja, y1: z.y + z.h + marja };
+  });
+}
+
+// Capetele unei benzi la x: in interiorul gardului (MARGINE_INTERIOARA); o banda care ar trece peste un acoperis
+// se opreste inaintea lui (acoperis in jumatatea de sus -> incepe sub el, in jumatatea de jos -> se termina deasupra lui).
+function capeteBanda(x) {
+  const capete = { sus: MARGINE_INTERIOARA, jos: Festival.cfg.H - MARGINE_INTERIOARA };
+  zoneAcoperis().forEach(function (a) {
+    if (x < a.x0 || x > a.x1) return;
+    if (a.y0 + a.y1 < Festival.cfg.H) capete.sus = Math.max(capete.sus, a.y1);
+    else capete.jos = Math.min(capete.jos, a.y0);
+  });
+  return capete;
+}
+
+// Benzi verticale in fasie, in interiorul gardului; intorc la marginea sectorului (capetele benzii), nu in colturile hartii.
 // Ultimul punct se leaga de primul (ciclu inchis). Distanta reala dintre benzi = latime / nr benzi, adica cel mult DISTANTA_BENZI.
 function calculeazaBenzi(fasie) {
   const latime = fasie.x1 - fasie.x0;
   const nrBenzi = Math.ceil(latime / DISTANTA_BENZI);
-  const sus = 0;
-  const jos = Festival.cfg.H;
   const puncte = [];
   for (let k = 0; k < nrBenzi; k++) {
-    const x = fasie.x0 + latime * (k + 0.5) / nrBenzi; // mijlocul benzii k
-    puncte.push({ x: x, y: k % 2 ? sus : jos }, { x: x, y: k % 2 ? jos : sus });
+    const mijloc = fasie.x0 + latime * (k + 0.5) / nrBenzi; // mijlocul benzii k
+    const x = Math.min(Math.max(mijloc, MARGINE_INTERIOARA), Festival.cfg.W - MARGINE_INTERIOARA);
+    const c = capeteBanda(x);
+    puncte.push({ x: x, y: k % 2 ? c.sus : c.jos }, { x: x, y: k % 2 ? c.jos : c.sus });
   }
   return puncte;
 }
@@ -512,8 +535,8 @@ function calculeazaAcoperire(dt) {
   ceasScanare += dt;
   Festival.drone.forEach(function (drona) { if (drona.mod !== 'doc') marcheazaVazut(drona); });
   let vazute = 0;
-  vazutLa.forEach(function (t) { if (ceasScanare - t <= T_SCANARE) vazute++; });
-  Festival.acoperire = Math.round(vazute / vazutLa.length * 100);
+  vazutLa.forEach(function (t, i) { if (deScanat[i] && ceasScanare - t <= T_SCANARE) vazute++; });
+  Festival.acoperire = Math.round(vazute / celuleDeScanat * 100);
   SECTOARE.forEach(function (sector, i) {
     const titular = Festival.drone.find(function (drona) { return drona.sector === i; });
     sector.dronaId = titular ? titular.id : null;
@@ -556,6 +579,18 @@ Festival.tScanare = T_SCANARE;
 const coloaneScanare = Math.ceil(Festival.cfg.W / CELULA_ACOPERIRE);
 const randuriScanare = Math.ceil(Festival.cfg.H / CELULA_ACOPERIRE);
 const vazutLa = new Array(coloaneScanare * randuriScanare).fill(-Infinity);
+// Fara public: acoperisul (cu marja) si spatele lui pana la gard (backstage). Nu intra la acoperire.
+function faraPublic(x, y) {
+  return zoneAcoperis().some(function (a) {
+    const sus = a.y0 + a.y1 < Festival.cfg.H;
+    return x >= a.x0 && x < a.x1 && (sus ? y < a.y1 : y >= a.y0);
+  });
+}
+
+const deScanat = vazutLa.map(function (t, i) {
+  return !faraPublic((i % coloaneScanare + 0.5) * CELULA_ACOPERIRE, (Math.floor(i / coloaneScanare) + 0.5) * CELULA_ACOPERIRE);
+});
+const celuleDeScanat = deScanat.filter(Boolean).length;
 let ceasScanare = 0;
 let metriZburati = 0;
 let zboruri = 0;
