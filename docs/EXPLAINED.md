@@ -40,3 +40,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the colours tell the drones and the towers where it is dangerous.
 - **Test it:** reload, Start: squares tinted green, turning yellow as it gets hotter. Console: `Festival.zone[1][9]` shows one square's numbers.
 - **Key words:** `calculeazaScorZona`: the 50/30/20 formula; `wbgtDinAer`: heat-stress number from temperature + humidity.
+
+## 11:30  A  risc.js  misting towers + "never mist a crush"
+- **What changed:** when a square turns red and a tower is within 30 m, the tower switches on (the square cools 3 degrees). If the red square is packed with more than 3 people/m², no mist: a density alert "Deschideti culoar" is raised instead.
+- **Why:** this is the demo beat at 13:00 (left bar, T2 mists) and 13:30 (front pit, open a corridor).
+- **Test it:** for now red appears only late; `Festival.turnuri` in Console shows `pornit`. The scripted crowd beats come in the next step.
+- **Key words:** `actualizeazaTurnuri`; `DENSITATE_FARA_CEATA = 3`.

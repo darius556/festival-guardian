@@ -1,5 +1,6 @@
 // risc.js: scorul de risc pe fiecare zona 10 x 10 m (grila 20 x 12).
 // Citeste: oameni, meteo, harta, turnuri, timp. Scrie: Festival.zone[rand][coloana] = { wbgt, densitate, sedere, scor, culoare }.
+// Turnuri: zona rosie in raza si densitate <= 3/m2 -> ceata; mai dens -> alerta de densitate.
 // Scor = 50% caldura + 30% densitate + 20% timp petrecut (AGENTS.md sectiunea 7).
 
 const PONDERE_CALDURA = 0.5;
@@ -14,6 +15,7 @@ const BONUS_SOARE = 2;           // grade WBGT in plin soare
 const BONUS_UMBRA = -3;          // grade WBGT la umbra
 const BONUS_CEATA = -3;          // grade WBGT cand turnul e pornit
 const RAZA_TURN = 30;            // m, cat bate tunul de ceata
+const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivire)
 const PRAG_GALBEN = 40;
 const PRAG_ROSU = 70;
 
@@ -57,6 +59,31 @@ function calculeazaScorZona(zona, x, y, puncte, minuteSim, wbgtAer) {
   zona.culoare = zona.scor > PRAG_ROSU ? 'rosu' : zona.scor >= PRAG_GALBEN ? 'galben' : 'verde';
 }
 
+function adaugaAlertaDensitate(x, y) {
+  const exista = Festival.alerte.some(function (a) { return a.tip === 'densitate' && a.x === x && a.y === y && a.stare !== 'rezolvat'; });
+  if (exista) return;
+  Festival.alerte.push({ id: 'A' + (Festival.alerte.length + 1), tip: 'densitate', x: x, y: y, incredere: 1, dronaId: null, stare: 'nou', tNou: Festival.timp.min });
+  Festival.log('Zona prea aglomerata: Deschideti culoar');
+}
+
+function actualizeazaTurnuri() {
+  const Z = Festival.cfg.ZONA;
+  Festival.turnuri.forEach(function (t) { t.deRacit = false; });
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (z, c) {
+      if (z.culoare !== 'rosu') return;
+      const x = c * Z + Z / 2;
+      const y = r * Z + Z / 2;
+      if (z.densitate > DENSITATE_FARA_CEATA) { adaugaAlertaDensitate(x, y); return; }
+      Festival.turnuri.forEach(function (t) { if (Math.hypot(t.x - x, t.y - y) <= RAZA_TURN) t.deRacit = true; });
+    });
+  });
+  Festival.turnuri.forEach(function (t) {
+    if (t.deRacit && !t.pornit) Festival.log('Turn de racire ' + t.id + ' pornit');
+    t.pornit = t.pornit || t.deRacit;
+  });
+}
+
 function pasRisc(dt) {
   const Z = Festival.cfg.ZONA;
   const numar = numaraOameniPeZone();
@@ -69,6 +96,7 @@ function pasRisc(dt) {
       calculeazaScorZona(Festival.zone[r][c], c * Z + Z / 2, r * Z + Z / 2, puncte, minuteSim, wbgtAer);
     });
   });
+  actualizeazaTurnuri();
 }
 
 pasRisc(0);

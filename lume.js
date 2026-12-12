@@ -111,6 +111,7 @@ function deseneazaHartaProvizoriu() {
   ctx.fillStyle = CULOARE_OM;
   Festival.oameni.forEach(function (om) { ctx.fillRect(om.x * px - 1, om.y * px - 1, 2, 2); });
   ctx.fillStyle = CULOARE_ETICHETA;
+  Festival.turnuri.forEach(function (t) { if (t.pornit) ctx.fillText(t.id + ' ceata', t.x * px - 8, t.y * px + 20); });
   ctx.font = '14px system-ui';
   Festival.turnuri.concat(Festival.docuri).forEach(function (o) { ctx.fillText(o.id, o.x * px - 8, o.y * px + 5); });
   ctx.fillText(ceasText() + '  ' + Festival.meteo.temp.toFixed(1) + ' C', 10, 20);
