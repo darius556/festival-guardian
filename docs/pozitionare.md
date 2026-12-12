@@ -7,6 +7,6 @@ Pitch-ul se face la final; aici strangem ideile. De verificat fiecare fapt inain
 
 ## De mentionat (de verificat)
 - **SUA:** acolo, problemele de genul asta se rezolva cu operatori de drona antrenati, cate unul pe drona. La noi dronele zboara singure din doc; un pilot supravegheaza mai multe. Nota: in UE tot e nevoie de un pilot la distanta autorizat (categoria specifica), doar ca nu tine telecomanda.
-- **Pelerinaj (Hajj):** Darius a zis Dubai / Emirate. Hajj-ul e in **Arabia Saudita** (Mecca). Acolo se folosesc drone si camere pentru monitorizarea multimii si sisteme de ceata pentru racire. De verificat cu surse inainte de slide.
+- **Pelerinaj (Hajj - Arabia Saudita, Mecca):** pelerinajul Hajj are loc in **Arabia Saudita (Mecca)** (nu in Dubai / Emiratele Arabe Unite). Autoritatile saudite folosesc sisteme de racire cu ceata, senzori/AI si drone pentru monitorizarea multimilor si prevenirea stresului termic (cifre si surse verificate in `docs/pitch-research.md`).
 - **Romania in trend cu AI:** exemple de companii romanesti care folosesc drone sau AI, de ex. curatarea geamurilor cladirilor cu drone. De gasit nume reale si surse.
 - Cifre deja verificate: vezi docs/calcule.md (cost pe intrare 0,24-0,60 EUR, 1.500+ interventii in 2024, 155.000 la varf).
