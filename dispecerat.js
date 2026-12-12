@@ -53,6 +53,14 @@ const PERIOADA_SONERIE_MS = 2000;  // apelul suna de doua ori la 2 s, ca un tele
 const FRECVENTE_SONERIE = [480, 620]; // Hz, doua tonuri
 const URL_TELEFON = 'https://darius556.github.io/festival-guardian/telefon.html'; // pagina pentru telefonul juriului
 const IMAGINE_QR = 'qr.png';       // QR facut o data cu orice generator, pus langa index.html
+const ZONE_URMARITE = [             // zonele din fila Zone: loc din Festival.harta + cati metri in jur
+  { nume: 'Fata scenei', loc: 'groapa', margine: 5 },
+  { nume: 'Bar stanga', loc: 'barStanga', margine: 10 },
+  { nume: 'Bar dreapta', loc: 'barDreapta', margine: 10 },
+  { nume: 'Umbra', loc: 'umbra', margine: 0 }
+];
+const PERIOADA_TENDINTA = 10;      // minute sim intre doua masuratori pentru sageata de tendinta
+const PRAG_TENDINTA = 0.1;         // oameni/m2: sub asta schimbarea e "stabil"
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 
@@ -62,7 +70,8 @@ let ctxDesen = ctxHarta;           // unde deseneaza functiile hartii: harta mar
 const deschidereDoc = {};          // id doc -> 0 (inchis) .. 1 (deschis)
 const carduri = {};                // id alerta -> cardul ei din panou
 let ultimaSonerie = 0;            // ms, ora ultimului tril al apelului
-let liniiJurnalAfisate = 0;        // rescriem jurnalul doar cand apare un mesaj nou
+let liniiJurnalAfisate = 0;
+const masuratoareZone = { min: -Infinity, densitati: [] }; // ultima masuratoare pentru tendinta        // rescriem jurnalul doar cand apare un mesaj nou
 
 function sectiune(titlu, continut) {
   return '<section><h2>' + titlu + '</h2>' + continut + '</section>';
@@ -96,8 +105,9 @@ function construiestePanou() {
       Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
       '</ol><div id="descriere-pas" class="descriere-pas"></div>') +
     '<div id="file" class="segmente file"><button data-fila="drone" class="activ">Drone</button>' +
-    '<button data-fila="echipaje">Echipaje</button><button data-fila="incidente">Incidente</button></div>' +
+    '<button data-fila="zone">Zone</button><button data-fila="echipaje">Echipaje</button><button data-fila="incidente">Incidente</button></div>' +
     lista('drone', Festival.drone.map(randDrona).join('')) +
+    lista('zone', ZONE_URMARITE.map(function (z, i) { return randObiect('Z' + (i + 1), 'portocaliu', z.nume, 'zona-' + i, '<span id="risc-zona-' + i + '" class="numar"></span>'); }).join('')) +
     lista('echipaje', Festival.medici.map(function (m, i) { return randObiect('S' + (i + 1), 'rosu', m.id, 'medic-' + i, '<span class="eticheta">Acum</span>'); }).join('')) +
     lista('incidente', '<div id="monitorizare"></div><div id="fara-alerte" class="eticheta gol">Niciun pacient. Dronele patruleaza.</div>' +
       '<h2>Jurnal</h2><div id="jurnal"></div>') +
@@ -551,7 +561,40 @@ function actualizeazaViteze() {
   pauza.textContent = Festival.timp.pauza && !pauza.disabled ? 'Continua' : 'Pauza';
 }
 
+// Oameni reali, oameni/m2 si riscul maxim din jurul unui loc de pe harta
+function statisticaZona(z) {
+  const d = Festival.harta[z.loc], m = z.margine, Z = Festival.cfg.ZONA;
+  const r = { x: d.x - m, y: d.y - m, w: d.w + 2 * m, h: d.h + 2 * m };
+  const puncte = Festival.oameni.filter(function (om) { return inDreptunghi(om.x, om.y, r); }).length;
+  const oameni = puncte * Festival.cfg.OAMENI_PE_PUNCT;
+  let risc = 0;
+  Festival.zone.forEach(function (rand, ri) {
+    rand.forEach(function (c, ci) { if (inDreptunghi(ci * Z + Z / 2, ri * Z + Z / 2, r)) risc = Math.max(risc, c.scor); });
+  });
+  return { oameni: oameni, densitate: oameni / (r.w * r.h * Math.pow(Festival.cfg.SCARA, 2)), risc: Math.round(risc) };
+}
+
+function sageata(acum, inainte) {
+  if (inainte === undefined || Math.abs(acum - inainte) < PRAG_TENDINTA) return '→';
+  return acum > inainte ? '↑' : '↓';
+}
+
+function actualizeazaZone() {
+  const stat = ZONE_URMARITE.map(statisticaZona);
+  stat.forEach(function (s, i) {
+    document.getElementById('zona-' + i).textContent = Math.round(s.oameni).toLocaleString('ro-RO') + ' oameni · ' +
+      s.densitate.toFixed(1) + '/m2 ' + sageata(s.densitate, masuratoareZone.densitati[i]);
+    const el = document.getElementById('risc-zona-' + i);
+    el.textContent = 'Risc ' + s.risc;
+    el.className = 'numar risc-' + (s.risc > PRAG_ROSU ? 'rosu' : s.risc >= PRAG_GALBEN ? 'galben' : 'verde');
+  });
+  if (Festival.timp.min - masuratoareZone.min < PERIOADA_TENDINTA) return;
+  masuratoareZone.min = Festival.timp.min;
+  masuratoareZone.densitati = stat.map(function (s) { return s.densitate; });
+}
+
 function actualizeazaPanou() {
+  actualizeazaZone();
   actualizeazaAntet();
   actualizeazaViteze();
   actualizeazaDronePanou();

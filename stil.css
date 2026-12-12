@@ -284,3 +284,8 @@ button.rotund.confirma { background: #30a46c; }
 .pacient { background: var(--suprafata-2); }
 .card-qr { display: flex; align-items: center; gap: 12px; margin: auto 16px 16px; padding: 12px; background: var(--suprafata-2); border-radius: var(--raza); font-size: var(--text-mic); word-break: break-all; }
 .card-qr img { width: 72px; height: 72px; border-radius: 6px; }
+.avatar.portocaliu { background: var(--galben); }
+.risc-verde { color: var(--verde); }
+.risc-galben { color: var(--galben); }
+.risc-rosu { color: var(--rosu); font-weight: 600; }
+.file button { padding: 6px 4px; }

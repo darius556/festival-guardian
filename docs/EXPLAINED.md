@@ -242,3 +242,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~13:25: raza reala a tunului de ceata
 - Ce: raza turnului = 30 m reali (10 m pe harta la scara 1:3), ca tunul real de la Electric Zoo; 10 turnuri amplasate de acelasi algoritm greedy, fara sa se suprapuna. Antetul "Ceata" arata cat din multime e in raza (~15-20%): turnurile tintesc punctele fierbinti, nu tot festivalul.
 - Test: Start; vezi T1..T10 cu discuri mici; la 13:00 porneste turnul de langa bar.
+
+## A, ~13:35: fila Zone
+- Ce: in panou, fila Zone arata pentru fata scenei, cele doua baruri si umbra: cati oameni reali sunt acolo, oameni/m2 cu sageata de tendinta (fata de acum 10 minute sim) si riscul colorat verde/portocaliu/rosu.
+- Test: Start, x120, apasa Zone; la 13:00 barul din stanga urca spre rosu.
