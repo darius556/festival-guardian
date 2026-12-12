@@ -10,7 +10,9 @@ const AMENAJARE = [                   // zone doar de decor, in m harta (200 x 1
   { id: 'scenaB', nume: 'Scena B', x: 150, y: 74, w: 22, h: 14, inaltime: 10, tip: 'scena' },
   { id: 'scenaC', nume: 'Scena C', x: 12, y: 4, w: 26, h: 12, inaltime: 11, tip: 'scena' },
   { id: 'intrare', nume: 'Intrare', x: 186, y: 106, w: 12, h: 12, inaltime: 3, tip: 'cort' },
-  { id: 'mancare', nume: 'Food court', x: 118, y: 106, w: 44, h: 10, inaltime: 3.5, tip: 'cort' }
+  { id: 'mancare', nume: 'Food court', x: 118, y: 106, w: 44, h: 10, inaltime: 3.5, tip: 'cort' },
+  { id: 'toaleteStanga', nume: 'Toalete', x: 11, y: 73, w: 8, h: 5, inaltime: 2.6, tip: 'toalete' }, // langa Bar 1
+  { id: 'toaleteDreapta', nume: 'Toalete', x: 181, y: 73, w: 8, h: 5, inaltime: 2.6, tip: 'toalete' } // langa Bar 2
 ];
 const METRI_PE_GRAD_LAT = 110540;
 const METRI_PE_GRAD_LNG = 111320;     // la ecuator; se inmulteste cu cos(LAT0)
@@ -75,10 +77,17 @@ const ICON_SIRENA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none"
 const ICON_MULTIME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
 const ICON_AMBULANTA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
 
+// Repere fixe deasupra cladirilor (desenate de noi, stil pictograma clasica): scena, punct SMURD, bar, toalete
+const ICON_SCENA = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>';
+const ICON_CRUCE = '<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z"/></svg>';
+const ICON_COCKTAIL = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l-8 9z"/><path d="M12 13v7"/><path d="M8 20h8"/><path d="M15.5 4 18 1.5"/></svg>';
+const ICON_WC = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="7" cy="4.2" r="2"/><path d="M5 7.5h4a1 1 0 0 1 1 1V14H8.6v7H5.4v-7H4V8.5a1 1 0 0 1 1-1z"/><rect x="11.4" y="2" width="1.2" height="20" rx="0.6"/><circle cx="17" cy="4.2" r="2"/><path d="M15.4 7.5h3.2l2.4 7.5h-2.4V21h-3.2v-6H13z"/></svg>';
 const ICON_AVERTIZARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 const OPACITATE_ZONA_DENSA = 0.28;
 const DURATA_ABUR_MS = 3200;         // ms: buclele de abur cand porneste un turn (apa pe metal incins), apoi dispar
 const BUCLE_ABUR = 7;                 // cate bucle de abur se ridica
+const OFFSET_REPER = 14;              // px: reperul pluteste putin deasupra punctului (peste acoperis / peste echipajul de la post)
+const DISTANTA_ECHIPAJE_CORT = 7;     // m harta: distanta intre doua echipaje care stau in cort
 const DISTANTA_IN_CORT_HARTA = 6;     // m harta: echipajul mai aproape de cortul medical e 'in cort' (ascuns sub cort)
 const DECALAJ_ETICHETA = [0, -70];    // px: eticheta "Estimare multime" sta deasupra zonei dense, legata cu o linie
 
@@ -96,6 +105,7 @@ const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marke
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
 const directieDrona3d = {};             // id -> grade, din ultima miscare
 const ultimaPozitie = {};
+let repereCreate = false;
 let ultimaVedere = '', ultimaDronaUrmarita = '';
 let ultimaActivitate = Date.now();
 let asculatoriSelectie = [];
@@ -442,7 +452,34 @@ function creeazaDrona(d) {
   return marker;
 }
 
+// Repere fixe (o singura data): pictograma pe insigna + nume, ancorate jos, deasupra cladirii; sub drone si alerte
+function creeazaRepere() {
+  const h = Festival.harta, centru = function (z) { return { x: z.x + z.w / 2, y: z.y + z.h / 2 }; };
+  const amenajare = function (id) { return AMENAJARE.find(function (z) { return z.id === id; }); };
+  const repere = [
+    { tip: 'scena', icon: ICON_SCENA, nume: 'Scena A', loc: centru(h.scena) },
+    { tip: 'scena', icon: ICON_SCENA, nume: 'Scena B', loc: centru(amenajare('scenaB')) },
+    { tip: 'scena', icon: ICON_SCENA, nume: 'Scena C', loc: centru(amenajare('scenaC')) },
+    { tip: 'smurd', icon: ICON_CRUCE, nume: 'Cort SMURD', loc: centru(h.cort) },
+    { tip: 'bar', icon: ICON_COCKTAIL, nume: 'Bar 1', loc: centru(h.barStanga) },
+    { tip: 'bar', icon: ICON_COCKTAIL, nume: 'Bar 2', loc: centru(h.barDreapta) },
+    { tip: 'toalete', icon: ICON_WC, nume: 'Toalete', loc: centru(amenajare('toaleteStanga')) },
+    { tip: 'toalete', icon: ICON_WC, nume: 'Toalete', loc: centru(amenajare('toaleteDreapta')) }
+  ];
+  Festival.medici.forEach(function (m) { // posturile de prim ajutor ale scenelor (bazele din lume.js, in afara cortului)
+    if (Math.hypot(m.baza.x - centru(h.cort).x, m.baza.y - centru(h.cort).y) > DISTANTA_IN_CORT_HARTA) repere.push({ tip: 'smurd', icon: ICON_CRUCE, nume: 'Post SMURD', loc: m.baza });
+  });
+  repere.forEach(function (r) {
+    const el = document.createElement('div');
+    el.className = 'reper reper-' + r.tip;
+    const litera = r.tip === 'scena' ? '<b>' + r.nume.slice(-1) + '</b>' : ''; // A / B / C in insigna: scenele se disting si de departe
+    el.innerHTML = '<span class="insigna">' + r.icon + litera + '</span><span class="nume">' + r.nume + '</span>';
+    new maplibregl.Marker({ element: el, anchor: 'bottom', offset: [0, -OFFSET_REPER] }).setLngLat(metriInLngLat(r.loc.x, r.loc.y)).addTo(Harta.harta);
+  });
+}
+
 function actualizeazaMarkeri() {
+  if (!repereCreate) { repereCreate = true; creeazaRepere(); }
   sincronizeazaMarkeri(markeri.drone, Festival.drone, creeazaDrona, actualizeazaMarkerDrona);
   const alerte = Festival.alerte.filter(function (a) { return ['nou', 'verificare', 'confirmat'].indexOf(a.stare) >= 0; });
   sincronizeazaMarkeri(markeri.alerte, alerte, function (a) {
@@ -452,9 +489,13 @@ function actualizeazaMarkeri() {
   });
   // echipajele SMURD live: ascunse doar cat stau in cort; cele de la posturi si cele in drum se vad cu numele lor
   const cort = Festival.harta.cort, cx = cort.x + cort.w / 2, cy = cort.y + cort.h / 2;
-  const medici = Festival.medici.map(function (m, i) { return { id: 'M' + i, nume: m.id.replace('Echipaj SMURD ', 'S'), x: m.x, y: m.y, tinta: m.tinta }; });
-  sincronizeazaMarkeri(markeri.medici, medici, function (m) { return creeazaMarker('echipaj', ICON_AMBULANTA + '<span class="id">' + m.nume + '</span>', [LNG0, LAT0]); },
-    function (marker, m) { marker.getElement().classList.toggle('in-cort', !m.tinta && Math.hypot(m.x - cx, m.y - cy) < DISTANTA_IN_CORT_HARTA); });
+  let inCort = 0; // cele care stau in cort se aliniaza unul langa altul, ca S1 si S2 sa se vada amandoua
+  const medici = Festival.medici.map(function (m, i) {
+    const aici = !m.tinta && Math.hypot(m.x - cx, m.y - cy) < DISTANTA_IN_CORT_HARTA;
+    const dx = aici ? (inCort++ + 0.5) * DISTANTA_ECHIPAJE_CORT : 0; // spre marginea cortului dinspre intrare, departe de Scena B
+    return { id: 'M' + i, nume: m.id.replace('Echipaj SMURD ', 'S'), x: m.x + dx, y: m.y, tinta: m.tinta };
+  });
+  sincronizeazaMarkeri(markeri.medici, medici, function (m) { return creeazaMarker('echipaj', ICON_AMBULANTA + '<span class="id">' + m.nume + '</span>', [LNG0, LAT0]); });
 }
 
 // ---------- camera (citeste Festival.camera, setat de camera.js / taste / ?auto=1)

@@ -18,7 +18,22 @@ body.harta-3d #aplicatie > * { pointer-events: auto; }
 .marker.alerta.rosie { background: #FF453A; }
 .marker.alerta.galbena { background: #FF9F0A; }
 .marker.echipaj { width: 24px; height: 24px; color: #FF453A; background: #fff; }
-.marker.echipaj.in-cort { opacity: 0; pointer-events: none; }
+
+/* Repere fixe (harta.js creeazaRepere): insigna cu pictograma, nume dedesubt; discrete, ca sa nu concureze cu dronele si alertele */
+.reper { display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; }
+.reper .insigna { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px;
+  background: rgba(22, 24, 28, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.reper .nume { padding: 1px 6px; border-radius: 999px; background: rgba(22, 24, 28, 0.62); color: rgba(245, 245, 247, 0.86);
+  font: 500 10.5px/1.4 Inter, system-ui, sans-serif; white-space: nowrap; letter-spacing: 0.01em; }
+.reper-scena .insigna { color: #C9A7FF; }
+.reper-bar .insigna { color: #FFB340; }
+.reper-toalete .insigna { color: #7FD4F5; }
+.reper-smurd .insigna { color: #fff; background: #E5484D; border-color: rgba(255, 255, 255, 0.5); }
+/* scena: nota + litera intr-o pastila; de departe raman doar insignele, aproape apar si numele */
+.reper-scena .insigna { display: flex; gap: 3px; width: auto; padding: 0 7px 0 5px; }
+.reper-scena .insigna b { color: #F5F5F7; font: 700 12px/1 Inter, system-ui, sans-serif; }
+#harta-3d.departe .reper .nume { display: none; }
 
 @keyframes puls-alerta { from { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6); } to { box-shadow: 0 0 0 18px rgba(255, 69, 58, 0); } }
 @keyframes puls-far { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); } to { box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); } }
