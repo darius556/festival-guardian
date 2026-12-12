@@ -1,65 +1,227 @@
-/* Festival Guardian: aceleasi culori, raze, spatiere si font pe paginile secundare.
-   Copiat intentionat: fiecare pagina ramane independenta, fara biblioteci. */
+/* telefon.css: stil centrat, fara taiere la margine pe mobil (390x844) si desktop (1440x900).
+   Respecta paleta inchisa ui-spec.md (#0B0D10 / #15181C / #0A84FF) si se incarca dupa stilul inline din telefon.html. */
 :root {
-  --navy: #0B1B3A;
-  --alb: #ffffff;
-  --rosu: #E5484D;
-  --albastru: #2F80ED;
-  --fundal: #f3f6fb;
-  --suprafata: var(--alb);
-  --suprafata-2: #eaf1fc;
-  --linie: #dce4f0;
-  --text: var(--navy);
-  --text-slab: #53627a;
-  --accent: var(--albastru);
-  --accent-hover: var(--navy);
-  --verde: var(--albastru);
-  --portocaliu: var(--rosu);
-  --galben: var(--navy);
-  --verde-fond: #eaf1fc;
-  --galben-fond: #eaf1fc;
-  --rosu-fond: #fdeced;
-  --albastru-fond: #eaf1fc;
-  --raza: 16px;
-  --raza-mare: 24px;
-  --spatiu-mic: 8px;
-  --spatiu: 16px;
-  --spatiu-mare: 24px;
-  --umbra: none;
-  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color-scheme: light;
+  --fundal: #0B0D10;
+  --suprafata: #15181C;
+  --suprafata-2: #1E232A;
+  --linie: rgba(255, 255, 255, 0.12);
+  --text: #F5F5F7;
+  --text-slab: #A1A1A6;
+  --accent: #0A84FF;
+  --verde: #30D158;
+  --galben: #FF9F0A;
+  --rosu: #FF453A;
+  --raza: 14px;
+  --raza-mare: 20px;
+  --font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color-scheme: dark;
 }
-* { box-sizing: border-box; }
-body { font-family: var(--font); color: var(--text); }
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100%;
+  min-height: 100%;
+  height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--fundal);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
 button, input, select { font-family: var(--font); }
 button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-button, a[class*="buton"], .nav { min-height: 48px; border-radius: var(--raza); line-height: 1.4; white-space: normal; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--albastru); outline-offset: 3px; }
-h1, h2, h3, p, a, li, th, td { overflow-wrap: anywhere; }
-.card, .card-kpi, .pas-demo { border: 1px solid var(--linie); border-radius: var(--raza-mare); box-shadow: none; }
-.card { padding: var(--spatiu-mare); }
-.card, .card-kpi, .interior, .marca, .actiuni, .pilon, .text-directie { min-width: 0; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3, p, div, span { overflow-wrap: break-word; }
 [hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* Incarcati dupa stilul inclus in telefon.html. */
-html, body { margin: 0; height: auto; min-height: 100%; overflow: auto; background: var(--fundal); color: var(--navy); font-family: var(--font); }
-.ecran { position: relative; inset: auto; min-height: 100vh; min-height: 100dvh; width: min(100%, 560px); margin: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: max(24px, env(safe-area-inset-top)) 24px max(80px, env(safe-area-inset-bottom)); text-align: center; }
-h1, .apelant { font-size: clamp(28px, 5vw, 40px); line-height: 1.15; font-weight: 700; }
-p { color: var(--text-slab); line-height: 1.5; max-width: 38ch; }
-.buton { min-width: 0; width: 100%; max-width: 360px; padding: 16px 24px; color: var(--alb); background: var(--accent); border: 0; border-radius: var(--raza); }
-.buton.secundar { background: var(--suprafata-2); color: var(--navy); }
-#apel { background: var(--suprafata); justify-content: center; gap: 48px; }
-#apel .sus { margin: 0; display: grid; gap: 16px; }
-.eticheta { color: var(--text-slab); font-size: 14px; letter-spacing: .06em; }
-.butoane { width: 100%; max-width: 360px; margin: 0; display: flex; justify-content: space-around; gap: 24px; }
-.butoane div { display: grid; justify-items: center; gap: 8px; }
-.rotund { width: 76px; height: 76px; border-radius: 50%; border: 0; color: var(--alb); font-size: 30px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+.ecran {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(72px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  text-align: center;
+  background: var(--fundal);
+}
+
+.ecran > * { max-width: 100%; }
+
+.logo {
+  width: 104px;
+  height: 104px;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 24px;
+  background: #FFFFFF;
+}
+
+h1, .apelant {
+  margin: 0;
+  font-size: clamp(24px, 6vw, 34px);
+  line-height: 1.18;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+p {
+  margin: 0;
+  color: var(--text-slab);
+  font-size: 16px;
+  line-height: 1.45;
+  max-width: 34ch;
+}
+
+.buton {
+  min-width: 0;
+  min-height: 52px;
+  width: 100%;
+  max-width: 320px;
+  padding: 14px 24px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 17px;
+  font-weight: 600;
+  color: #FFFFFF;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+.buton.secundar {
+  background: var(--suprafata-2);
+  color: var(--text);
+  border: 1px solid var(--linie);
+}
+
+.punct {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--verde);
+  margin-right: 8px;
+}
+
+.punct.oprit { background: var(--galben); }
+
+#apel {
+  background: var(--suprafata);
+  justify-content: center;
+  gap: 40px;
+}
+
+#apel .sus {
+  margin: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.eticheta {
+  color: var(--text-slab);
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.butoane {
+  width: 100%;
+  max-width: 320px;
+  margin: 0;
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  gap: 20px;
+}
+
+.butoane div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--text-slab);
+}
+
+.rotund {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 0;
+  color: #FFFFFF;
+  font-size: 28px;
+  cursor: pointer;
+}
+
 .respinge, .eticheta-live { background: var(--rosu); }
-.accepta, .punct { background: var(--albastru); animation: none; }
-.punct.oprit { background: var(--rosu); }
-#live { justify-content: center; padding-left: 24px; padding-right: 24px; }
-#live .cadru { width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--raza-mare); background: var(--navy); }
-#live video, #live canvas { width: 100%; height: 100%; object-fit: cover; }
-#live .text { padding: 0; gap: 16px; }
-#test { position: fixed; bottom: max(16px, env(safe-area-inset-bottom)); right: 16px; max-width: calc(100% - 32px); background: var(--alb); border: 1px solid var(--linie); color: var(--navy); border-radius: var(--raza); }
+.accepta { background: var(--verde); }
+
+#live {
+  justify-content: center;
+  gap: 16px;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+#live .cadru {
+  position: relative;
+  width: 100%;
+  max-width: 440px;
+  max-height: 48vh;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--raza-mare);
+  background: #000000;
+  border: 1px solid var(--linie);
+}
+
+#live video, #live canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+#live .text {
+  width: 100%;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+#test {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: calc(100vw - 24px);
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--linie);
+  background: var(--suprafata);
+  color: var(--text-slab);
+  font-size: 14px;
+  cursor: pointer;
+}
