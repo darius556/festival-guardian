@@ -130,3 +130,39 @@ button:disabled {
 .umplere.verde { background: var(--verde); }
 .umplere.galben { background: var(--galben); }
 .umplere.rosu { background: var(--rosu); }
+
+.card-alerta {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--rosu);
+  border-radius: 4px;
+}
+
+.titlu-alerta {
+  font-size: var(--text-mediu);
+  font-weight: 600;
+  color: var(--rosu);
+}
+
+.card-alerta canvas {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  border-radius: 4px;
+}
+
+/* Butoane una sub alta, pe toata latimea: se citesc de la 3 m */
+.card-alerta button {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.card-alerta button.confirma {
+  color: #fff;
+  background: var(--accent);
+}
+
+#jurnal {
+  color: var(--text-slab);
+}

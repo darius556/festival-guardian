@@ -1,18 +1,16 @@
 // dispecerat.js: deseneaza tot ce se vede (harta pe canvas + panoul operatorului).
-// Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, acoperire, timp, meteo.
-// Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza).
+// Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, alerte, acoperire, timp, meteo, jurnal.
+// Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza),
+// alerte[].stare ('confirmat' / 'fals') din butoanele operatorului.
 // Toate scripturile impart aceleasi nume globale: verifica lume.js si risc.js inainte de un const nou.
 
 const CULOARE_TEREN = '#1b2229';   // fundalul hartii, mat, ca sa iasa in evidenta doar alertele
-const CULOARE_GRILA = '#232b33';   // liniile zonelor de 10 x 10 m
-const CULOARE_LOC = '#2a333d';     // scena, baruri, umbra, cort
 const CULOARE_TEXT_HARTA = '#8b96a3';
 const CULOARE_DRONA = '#3b82c4';   // accentul din stil.css
-const CULOARE_PUNCT_OM = '#5c6773'; // un punct = 10 oameni, discret
+const CULOARE_PUNCT_OM = 'rgba(232,236,240,0.7)'; // #e8ecf0, un punct = 10 oameni, lumina discreta
 const CULOARE_CEATA = '#7fb3d9';   // turn care pulverizeaza
-const CULORI_ZONA = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
 const CULOARE_MEDIC = '#e6e9ec';  // echipaj SMURD, deschis la culoare ca sa se vada in multime
-const LATURA_OM = 3;               // px
+const LATURA_OM = 1.5;             // px
 const LATURA_MEDIC = 6;            // px
 const RAZA_DRONA = 6;              // px
 const LATURA_DOC = 10;             // px
@@ -23,20 +21,31 @@ const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge 
 const NUME_MODURI = { doc: 'In doc', decolare: 'Decoleaza', patrula: 'Patrulare', 'spre-tinta': 'Spre alerta',
   asteapta: 'Verifica', far: 'Far', intoarcere: 'Se intoarce' };
 const PRAG_BATERIE_GALBEN = 50;    // % sub care bara e galbena
+const CULOARE_ALERTA = '#d9a33f';  // cerc in jurul unei alerte in asteptare (galben de stare)
+const CULOARE_CONFIRMAT = '#d4483f'; // cerc dupa Confirma (rosu de stare)
+const RAZA_ALERTA = 14;            // px
+const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
+const LINII_JURNAL = 6;            // cate mesaje recente arata panoul
+const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
+let ctxDesen = ctxHarta;           // unde deseneaza functiile hartii: harta mare sau livestream-ul din card
+const carduri = {};                // id alerta -> cardul ei din panou
+let liniiJurnalAfisate = 0;        // rescriem jurnalul doar cand apare un mesaj nou
 
 function construiestePanou() {
   document.getElementById('panou').innerHTML =
     '<h1>Festival Guardian</h1>' +
+    '<div id="carduri"></div>' +
     '<div class="eticheta">Ora</div><div id="ceas" class="valoare-mare"></div>' +
     '<div class="eticheta">Temperatura</div><div id="temperatura" class="valoare-mare"></div>' +
     '<div class="eticheta">Acoperire</div><div id="acoperire" class="valoare-mare"></div>' +
     '<div class="eticheta">Viteza</div><div id="viteze" class="butoane-viteza">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
     '<button id="pauza">Pauza</button></div>' +
-    '<div class="eticheta">Drone</div>' + Festival.drone.map(randDrona).join('');
+    '<div class="eticheta">Drone</div>' + Festival.drone.map(randDrona).join('') +
+    '<div class="eticheta">Jurnal</div><div id="jurnal"></div>';
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
 
@@ -67,100 +76,146 @@ function apasaButonViteza(e) {
   else if (buton.dataset.viteza) Festival.timp.viteza = Number(buton.dataset.viteza);
 }
 
-function deseneazaGrila() {
-  const c = Festival.cfg;
-  const pasPx = c.ZONA * c.PX;
-  ctxHarta.strokeStyle = CULOARE_GRILA;
-  ctxHarta.lineWidth = 1;
-  ctxHarta.beginPath();
-  for (let x = pasPx; x < c.W * c.PX; x += pasPx) {
-    ctxHarta.moveTo(x + 0.5, 0);
-    ctxHarta.lineTo(x + 0.5, c.H * c.PX);
-  }
-  for (let y = pasPx; y < c.H * c.PX; y += pasPx) {
-    ctxHarta.moveTo(0, y + 0.5);
-    ctxHarta.lineTo(c.W * c.PX, y + 0.5);
-  }
-  ctxHarta.stroke();
-}
-
-function deseneazaLocuri() {
-  const px = Festival.cfg.PX;
-  ctxHarta.fillStyle = CULOARE_LOC;
-  Object.keys(Festival.harta).forEach(function (cheie) {
-    const z = Festival.harta[cheie];
-    ctxHarta.fillRect(z.x * px, z.y * px, z.w * px, z.h * px);
-  });
-}
-
-function deseneazaZone() {
-  const latura = Festival.cfg.ZONA * Festival.cfg.PX;
-  Festival.zone.forEach(function (rand, r) {
-    rand.forEach(function (z, c) {
-      ctxHarta.fillStyle = CULORI_ZONA[z.culoare];
-      ctxHarta.fillRect(c * latura, r * latura, latura, latura);
-    });
-  });
-}
-
 function deseneazaTurnuriSiDocuri() {
   const px = Festival.cfg.PX;
-  ctxHarta.strokeStyle = CULOARE_TEXT_HARTA;
+  ctxDesen.strokeStyle = CULOARE_TEXT_HARTA;
   Festival.turnuri.forEach(function (t) {
-    ctxHarta.beginPath();
-    ctxHarta.arc(t.x * px, t.y * px, RAZA_TURN_PX, 0, 2 * Math.PI);
-    ctxHarta.stroke();
+    ctxDesen.beginPath();
+    ctxDesen.arc(t.x * px, t.y * px, RAZA_TURN_PX, 0, 2 * Math.PI);
+    ctxDesen.stroke();
     if (!t.pornit) return;
-    ctxHarta.fillStyle = CULOARE_CEATA;
-    ctxHarta.fill();
+    ctxDesen.fillStyle = CULOARE_CEATA;
+    ctxDesen.fill();
   });
   Festival.docuri.forEach(function (d) {
-    ctxHarta.strokeRect(d.x * px - LATURA_DOC / 2, d.y * px - LATURA_DOC / 2, LATURA_DOC, LATURA_DOC);
+    ctxDesen.strokeRect(d.x * px - LATURA_DOC / 2, d.y * px - LATURA_DOC / 2, LATURA_DOC, LATURA_DOC);
   });
 }
 
 function deseneazaOameni() {
   const px = Festival.cfg.PX;
-  ctxHarta.fillStyle = CULOARE_PUNCT_OM;
+  ctxDesen.fillStyle = CULOARE_PUNCT_OM;
   Festival.oameni.forEach(function (o) {
-    ctxHarta.fillRect(o.x * px - LATURA_OM / 2, o.y * px - LATURA_OM / 2, LATURA_OM, LATURA_OM);
+    const lat = o.culcat ? 2 * LATURA_OM : LATURA_OM; // culcat = pata alungita, vazuta de sus
+    ctxDesen.fillRect(o.x * px - lat / 2, o.y * px - LATURA_OM / 2, lat, LATURA_OM);
   });
 }
 
 function deseneazaMedici() {
   const px = Festival.cfg.PX;
-  ctxHarta.fillStyle = CULOARE_MEDIC;
+  ctxDesen.fillStyle = CULOARE_MEDIC;
   Festival.medici.forEach(function (m) {
-    ctxHarta.fillRect(m.x * px - LATURA_MEDIC / 2, m.y * px - LATURA_MEDIC / 2, LATURA_MEDIC, LATURA_MEDIC);
+    ctxDesen.fillRect(m.x * px - LATURA_MEDIC / 2, m.y * px - LATURA_MEDIC / 2, LATURA_MEDIC, LATURA_MEDIC);
   });
 }
 
 function deseneazaDrone() {
   const px = Festival.cfg.PX;
-  ctxHarta.fillStyle = CULOARE_DRONA;
+  ctxDesen.fillStyle = CULOARE_DRONA;
   Festival.drone.forEach(function (d) {
-    ctxHarta.beginPath();
-    ctxHarta.arc(d.x * px, d.y * px, RAZA_DRONA, 0, 2 * Math.PI);
-    ctxHarta.fill();
+    ctxDesen.beginPath();
+    ctxDesen.arc(d.x * px, d.y * px, RAZA_DRONA, 0, 2 * Math.PI);
+    ctxDesen.fill();
   });
+}
+
+function deseneazaAlerte() {
+  const px = Festival.cfg.PX;
+  ctxDesen.lineWidth = 2;
+  Festival.alerte.forEach(function (a) {
+    if (STARI_ACTIVE.indexOf(a.stare) < 0) return;
+    ctxDesen.strokeStyle = a.stare === 'confirmat' ? CULOARE_CONFIRMAT : CULOARE_ALERTA;
+    ctxDesen.beginPath();
+    ctxDesen.arc(a.x * px, a.y * px, RAZA_ALERTA, 0, 2 * Math.PI);
+    ctxDesen.stroke();
+  });
+  ctxDesen.lineWidth = 1;
+}
+
+// Tot ce e pe teren, fara etichete: folosit si de harta mare, si de livestream
+function deseneazaTeren() {
+  Festival.decor.fundal(ctxDesen);
+  Festival.decor.caldura(ctxDesen);
+  deseneazaTurnuriSiDocuri();
+  deseneazaOameni();
+  deseneazaMedici();
+  deseneazaAlerte();
+  deseneazaDrone();
 }
 
 // Textele vin ultimele, peste zone si oameni, ca sa ramana lizibile pe proiector
 function deseneazaEtichete() {
   const px = Festival.cfg.PX;
-  ctxHarta.font = FONT_HARTA;
-  ctxHarta.textBaseline = 'top';
-  ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
+  ctxDesen.font = FONT_HARTA;
+  ctxDesen.textBaseline = 'top';
+  ctxDesen.fillStyle = CULOARE_TEXT_HARTA;
   Object.keys(NUME_LOCURI).forEach(function (cheie) {
     const z = Festival.harta[cheie];
-    ctxHarta.fillText(NUME_LOCURI[cheie], z.x * px + DECALAJ_TEXT, z.y * px + DECALAJ_TEXT);
+    ctxDesen.fillText(NUME_LOCURI[cheie], z.x * px + DECALAJ_TEXT, z.y * px + DECALAJ_TEXT);
   });
   Festival.turnuri.forEach(function (t) {
-    ctxHarta.fillText(t.pornit ? t.id + ' ceata' : t.id, t.x * px + DECALAJ_TEXT, t.y * px - DECALAJ_TEXT);
+    ctxDesen.fillText(t.pornit ? t.id + ' ceata' : t.id, t.x * px + DECALAJ_TEXT, t.y * px - DECALAJ_TEXT);
   });
   Festival.drone.forEach(function (d) {
-    ctxHarta.fillText(d.id, d.x * px + DECALAJ_TEXT, d.y * px - DECALAJ_TEXT);
+    ctxDesen.fillText(d.id, d.x * px + DECALAJ_TEXT, d.y * px - DECALAJ_TEXT);
   });
+}
+
+function decideAlerta(a, stare) {
+  a.stare = stare;
+  Festival.log(stare === 'confirmat' ? 'Operator: Confirma, echipaj SMURD trimis' : 'Operator: Alarma falsa');
+}
+
+function creeazaCard(a) {
+  const card = document.createElement('div');
+  card.className = 'card-alerta';
+  card.innerHTML = '<div class="titlu-alerta">Persoana cazuta</div>' +
+    '<div class="eticheta">' + a.dronaId + ' deasupra, incredere ' + Math.round(a.incredere * 100) + '%</div>' +
+    '<canvas width="240" height="160"></canvas>' +
+    '<button class="confirma">Confirma</button><button class="fals">Alarma falsa</button>';
+  card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
+  card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
+  document.getElementById('carduri').appendChild(card);
+  return card;
+}
+
+// "Livestream": aceeasi scena, marita in jurul persoanei, cu o cruce de vizare
+function deseneazaLivestream(a, canvas) {
+  const v = canvas.getContext('2d');
+  const px = Festival.cfg.PX;
+  v.fillStyle = CULOARE_TEREN;
+  v.fillRect(0, 0, canvas.width, canvas.height);
+  v.save();
+  v.translate(canvas.width / 2, canvas.height / 2);
+  v.scale(ZOOM_LIVESTREAM, ZOOM_LIVESTREAM);
+  v.translate(-a.x * px, -a.y * px);
+  ctxDesen = v;
+  deseneazaTeren();
+  ctxDesen = ctxHarta;
+  v.restore();
+  v.strokeStyle = CULOARE_ALERTA;
+  v.strokeRect(canvas.width / 2 - RAZA_ALERTA * 2, canvas.height / 2 - RAZA_ALERTA * 2, RAZA_ALERTA * 4, RAZA_ALERTA * 4);
+}
+
+// Un card pentru fiecare alerta 'cazut' in verificare; dispare dupa decizia operatorului
+function actualizeazaCarduri() {
+  Festival.alerte.forEach(function (a) {
+    const deAratat = a.tip === 'cazut' && a.stare === 'verificare';
+    if (deAratat && !carduri[a.id]) carduri[a.id] = creeazaCard(a);
+    if (!deAratat && carduri[a.id]) {
+      carduri[a.id].remove();
+      delete carduri[a.id];
+    }
+    if (carduri[a.id]) deseneazaLivestream(a, carduri[a.id].querySelector('canvas'));
+  });
+}
+
+function actualizeazaJurnal() {
+  if (liniiJurnalAfisate === Festival.jurnal.length) return;
+  liniiJurnalAfisate = Festival.jurnal.length;
+  document.getElementById('jurnal').innerHTML = Festival.jurnal.slice(-LINII_JURNAL).reverse().map(function (linie) {
+    return '<div>' + linie + '</div>';
+  }).join('');
 }
 
 function actualizeazaPanou() {
@@ -174,22 +229,16 @@ function actualizeazaPanou() {
   pauza.disabled = Boolean(document.getElementById('start')); // bucla porneste abia la Start
   pauza.textContent = Festival.timp.pauza && !pauza.disabled ? 'Continua' : 'Pauza';
   actualizeazaDronePanou();
+  actualizeazaCarduri();
+  actualizeazaJurnal();
 }
 
 function deseneazaTot() {
-  const c = Festival.cfg;
-  ctxHarta.fillStyle = CULOARE_TEREN;
-  ctxHarta.fillRect(0, 0, c.W * c.PX, c.H * c.PX);
   Festival.camera.aplica(ctxHarta);
-  deseneazaGrila();
-  deseneazaLocuri();
-  deseneazaZone();
-  deseneazaTurnuriSiDocuri();
-  deseneazaOameni();
-  deseneazaMedici();
-  deseneazaDrone();
+  deseneazaTeren();
   deseneazaEtichete();
   Festival.camera.gata(ctxHarta);
+  Festival.decor.legenda(ctxHarta);
   actualizeazaPanou();
 }
 

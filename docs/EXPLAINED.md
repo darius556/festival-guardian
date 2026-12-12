@@ -101,3 +101,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius wants the map to look like a real festival (Beach, Please! style) and the risk to read at a glance.
 - **Test it:** once B swaps 3 lines in dispecerat.js (see asks in coord/status/A.md): reload, Start, watch the heat build at the stage and the left bar.
 - **Key words:** `Festival.decor.fundal`, `Festival.decor.caldura` (each dot leaves a soft warm spot, coloured by risk), `Festival.decor.legenda`.
+
+## 11:21  B  drona.js + dispecerat.js + stil.css  person down: drone flies there, alert card, Confirma / Alarma falsa
+- **What changed:** when risc.js raises a 'cazut' alert, the nearest patrolling drone flies to the person and hovers ('verificare'). The panel shows a red card "Persoana cazuta" with a zoomed "livestream" of the spot and two big buttons. Confirma: the drone stays as a beacon and lume.js sends medics. Alarma falsa: the drone goes back to its lane. People lying down are drawn as longer marks; active alerts get a ring on the map. The last 6 log lines are shown in the panel. The map now uses Darius's night look (decor.js).
+- **Why:** demo 20-35 s (false alarm, D1) and 60-90 s (real person down, D3, medics): the heart of the pitch. The human decides, the AI only flags.
+- **Test it:** Start, x120. Around 12:36 D1 stops above a person, the card appears: click Alarma falsa, D1 resumes. Around 14:07 D3 stops near the right bar: click Confirma, a white square (medics) walks there, the log says Rezolvat.
+- **Key words:** `trimiteDroneLaAlerte`: picks the nearest drone; `urmeazaAlerta`: hover, then beacon or back to patrol; `decideAlerta`: what the two buttons do; `deseneazaLivestream`: the zoomed view in the card.

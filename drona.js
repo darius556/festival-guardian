@@ -1,7 +1,8 @@
 // drona.js: flota de 3 drone. D1 si D2 decoleaza la Start si patruleaza in benzi (zig-zag)
 // jumatatea stanga / dreapta a hartii; D3 asteapta incarcata in doc. Sub 25% baterie drona se intoarce,
 // iar drona din doc cu cea mai multa baterie ii preia sectorul. In doc se reincarca pana la 95%.
-// Citeste: cfg, docuri, timp. Scrie: drone, docuri[].dronaId, acoperire (%), pasi.
+// La o alerta 'cazut' noua zboara cea mai apropiata drona, sta deasupra si asteapta operatorul.
+// Citeste: cfg, docuri, timp, alerte. Scrie: drone, docuri[].dronaId, acoperire (%), alerte[].dronaId/stare/tGasit, pasi.
 
 const VITEZA_DRONA = 8;                 // m/s, viteza reala de patrulare
 const DISTANTA_BENZI = 20;              // m intre benzi = latimea vazuta de camera termica
@@ -78,6 +79,37 @@ function actualizeazaBaterie(drona, dt) {
   else drona.baterie = Math.max(0, drona.baterie - DESCARCARE_PE_MIN * minuteSim);
 }
 
+// Alertele 'cazut' noi merg la cea mai apropiata drona care patruleaza
+function trimiteDroneLaAlerte() {
+  Festival.alerte.forEach(function (a) {
+    if (a.tip !== 'cazut' || a.stare !== 'nou' || a.dronaId) return;
+    const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula'; });
+    if (!libere.length) return;
+    libere.sort(function (d1, d2) { return Math.hypot(d1.x - a.x, d1.y - a.y) - Math.hypot(d2.x - a.x, d2.y - a.y); });
+    const drona = libere[0];
+    a.dronaId = drona.id;
+    drona.alerta = a;
+    drona.mod = 'spre-tinta';
+    Festival.log(drona.id + ' zboara spre persoana');
+  });
+}
+
+// spre-tinta -> asteapta (deasupra, card la operator) -> far daca e confirmat; inapoi la patrulare la fals / rezolvat
+function urmeazaAlerta(drona, dt) {
+  const a = drona.alerta;
+  if (drona.mod === 'spre-tinta' && zboaraSpre(drona, a, dt)) {
+    drona.mod = 'asteapta';
+    a.stare = 'verificare';
+    a.tGasit = Festival.timp.min;
+    Festival.log(drona.id + ' deasupra persoanei, asteapta operatorul');
+  }
+  if (a.stare === 'confirmat') drona.mod = 'far';
+  if (a.stare === 'fals' || a.stare === 'rezolvat') {
+    drona.alerta = null;
+    drona.mod = 'patrula';
+  }
+}
+
 function actualizeazaDrona(drona, dt) {
   actualizeazaBaterie(drona, dt);
   if (drona.mod === 'doc' && drona.sector !== null) {
@@ -87,6 +119,10 @@ function actualizeazaDrona(drona, dt) {
   if (drona.mod === 'intoarcere') {
     const doc = Festival.docuri.find(function (d) { return d.dronaId === drona.id; });
     if (zboaraSpre(drona, doc, dt)) drona.mod = 'doc';
+    return;
+  }
+  if (drona.alerta) {
+    urmeazaAlerta(drona, dt);
     return;
   }
   if (drona.mod !== 'decolare' && drona.mod !== 'patrula') return;
@@ -112,12 +148,13 @@ Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < SECTOARE.length ? i : null, mod: 'doc', traseu: [], punctCurent: 0
+    sector: i < SECTOARE.length ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null
   };
 });
 Festival.acoperire = 0;
 
 Festival.pasi.push(function (dt) {
+  trimiteDroneLaAlerte();
   Festival.drone.forEach(function (d) { actualizeazaDrona(d, dt); });
   acoperaSectoareLibere();
   calculeazaAcoperire();
