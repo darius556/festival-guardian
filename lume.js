@@ -23,6 +23,7 @@ const VITEZA_OM = 0.6;           // m/s mers lejer (real)
 const SANSA_SCHIMBA_DIRECTIA = 0.02; // pe pas
 const TEMP_START = 28;           // grade C la 12:00
 const TEMP_FINAL = 36;           // grade C la 15:00
+const CULORI_RISC = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
 const CULOARE_OM = '#c8d0d8';
 const CULOARE_HARTA = '#1a2027';
 const CULOARE_ZONA_FIXA = '#2a333d';
@@ -100,6 +101,12 @@ function deseneazaHartaProvizoriu() {
   ctx.fillStyle = CULOARE_ZONA_FIXA;
   [h.scena, h.groapa, h.barStanga, h.barDreapta, h.umbra, h.cort].forEach(function (z) {
     ctx.fillRect(z.x * px, z.y * px, z.w * px, z.h * px);
+  });
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (z, c) {
+      ctx.fillStyle = CULORI_RISC[z.culoare];
+      ctx.fillRect(c * Festival.cfg.ZONA * px, r * Festival.cfg.ZONA * px, Festival.cfg.ZONA * px, Festival.cfg.ZONA * px);
+    });
   });
   ctx.fillStyle = CULOARE_OM;
   Festival.oameni.forEach(function (om) { ctx.fillRect(om.x * px - 1, om.y * px - 1, 2, 2); });

@@ -34,3 +34,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the crowd and the heat are what the drones watch and what the risk map scores.
 - **Test it:** reload, click Start: light dots wander, a cluster stays at the stage, temperature next to the clock rises.
 - **Key words:** `mutaOm`: moves one dot; `pasLume`: runs every step (temperature + all dots).
+
+## 11:20  A  risc.js  risk score per zone
+- **What changed:** new file risc.js. The map is cut into 240 squares of 10 x 10 m; each gets a 0-100 risk score from heat (WBGT, shade/sun/mist), how crowded it is, and how long the crowd has stood there. Green under 40, yellow 40-70, red over 70. index.html now loads risc.js after lume.js.
+- **Why:** the colours tell the drones and the towers where it is dangerous.
+- **Test it:** reload, Start: squares tinted green, turning yellow as it gets hotter. Console: `Festival.zone[1][9]` shows one square's numbers.
+- **Key words:** `calculeazaScorZona`: the 50/30/20 formula; `wbgtDinAer`: heat-stress number from temperature + humidity.

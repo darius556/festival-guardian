@@ -1,0 +1,75 @@
+// risc.js: scorul de risc pe fiecare zona 10 x 10 m (grila 20 x 12).
+// Citeste: oameni, meteo, harta, turnuri, timp. Scrie: Festival.zone[rand][coloana] = { wbgt, densitate, sedere, scor, culoare }.
+// Scor = 50% caldura + 30% densitate + 20% timp petrecut (AGENTS.md sectiunea 7).
+
+const PONDERE_CALDURA = 0.5;
+const PONDERE_DENSITATE = 0.3;
+const PONDERE_SEDERE = 0.2;
+const WBGT_MIN = 20;             // sub asta caldura = 0
+const WBGT_MAX = 32;             // peste asta caldura = 100
+const DENSITATE_MAX = 4;         // oameni/m2 pentru densitate = 100
+const SEDERE_MAX = 120;          // minute sim pentru sedere = 100
+const DENSITATE_SEDERE = 1;      // oameni/m2 de la care zona "sta pe loc"
+const BONUS_SOARE = 2;           // grade WBGT in plin soare
+const BONUS_UMBRA = -3;          // grade WBGT la umbra
+const BONUS_CEATA = -3;          // grade WBGT cand turnul e pornit
+const RAZA_TURN = 30;            // m, cat bate tunul de ceata
+const PRAG_GALBEN = 40;
+const PRAG_ROSU = 70;
+
+function wbgtDinAer(temp, umiditate) {
+  const e = umiditate / 100 * 6.105 * Math.exp(17.27 * temp / (237.7 + temp));
+  return 0.567 * temp + 0.393 * e + 3.94;
+}
+
+function procent(valoare, min, max) {
+  return Math.max(0, Math.min(100, (valoare - min) / (max - min) * 100));
+}
+
+function inDreptunghi(x, y, d) {
+  return x >= d.x && x <= d.x + d.w && y >= d.y && y <= d.y + d.h;
+}
+
+function subCeata(x, y) {
+  return Festival.turnuri.some(function (t) { return t.pornit && Math.hypot(t.x - x, t.y - y) <= RAZA_TURN; });
+}
+
+function numaraOameniPeZone() {
+  const Z = Festival.cfg.ZONA;
+  const numar = [];
+  for (let r = 0; r < Festival.cfg.H / Z; r++) numar.push(new Array(Festival.cfg.W / Z).fill(0));
+  Festival.oameni.forEach(function (om) {
+    const r = Math.min(numar.length - 1, Math.floor(om.y / Z));
+    const c = Math.min(numar[0].length - 1, Math.floor(om.x / Z));
+    numar[r][c]++;
+  });
+  return numar;
+}
+
+function calculeazaScorZona(zona, x, y, puncte, minuteSim, wbgtAer) {
+  const Z = Festival.cfg.ZONA;
+  zona.densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / (Z * Z);
+  zona.wbgt = wbgtAer + (inDreptunghi(x, y, Festival.harta.umbra) ? BONUS_UMBRA : BONUS_SOARE) + (subCeata(x, y) ? BONUS_CEATA : 0);
+  zona.sedere = zona.densitate >= DENSITATE_SEDERE ? zona.sedere + minuteSim : 0;
+  zona.scor = PONDERE_CALDURA * procent(zona.wbgt, WBGT_MIN, WBGT_MAX) +
+    PONDERE_DENSITATE * procent(zona.densitate, 0, DENSITATE_MAX) +
+    PONDERE_SEDERE * procent(zona.sedere, 0, SEDERE_MAX);
+  zona.culoare = zona.scor > PRAG_ROSU ? 'rosu' : zona.scor >= PRAG_GALBEN ? 'galben' : 'verde';
+}
+
+function pasRisc(dt) {
+  const Z = Festival.cfg.ZONA;
+  const numar = numaraOameniPeZone();
+  const minuteSim = dt * Festival.timp.viteza / 60;
+  const wbgtAer = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate);
+  numar.forEach(function (rand, r) {
+    if (!Festival.zone[r]) Festival.zone[r] = [];
+    rand.forEach(function (puncte, c) {
+      if (!Festival.zone[r][c]) Festival.zone[r][c] = { wbgt: 0, densitate: 0, sedere: 0, scor: 0, culoare: 'verde' };
+      calculeazaScorZona(Festival.zone[r][c], c * Z + Z / 2, r * Z + Z / 2, puncte, minuteSim, wbgtAer);
+    });
+  });
+}
+
+pasRisc(0);
+Festival.pasi.push(pasRisc);
