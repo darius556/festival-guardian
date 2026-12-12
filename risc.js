@@ -19,7 +19,7 @@ const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivir
 const STAT_SUSPECT = 180;        // secunde sim nemiscat (3 min) pana la suspect
 const SCOR_SUSPECT = 40;         // doar in zone cel putin galbene
 const INCREDERE_CAZUT = 0.8;     // cat de sigur e AI-ul (doar semnaleaza, omul decide)
-const PRAG_CEATA = 55;           // scor de la care turnurile din raza pornesc (mai multe turnuri cand se incinge)
+const PRAG_CEATA = 60;           // scor de la care turnurile din raza pornesc (mai multe turnuri cand se incinge)
 const DURATA_CULOAR = 15;        // minute sim pana cand culoarul e deschis si multimea se raspandeste
 const CICLU_CEATA = 20;          // minute sim cat pulverizeaza un turn odata pornit (~10 s real)
 const PAUZA_CEATA = 20;          // minute sim de pauza inainte sa poata reporni
@@ -57,7 +57,7 @@ function numaraOameniPeZone() {
 
 function calculeazaScorZona(zona, x, y, puncte, minuteSim, wbgtAer) {
   const Z = Festival.cfg.ZONA;
-  zona.densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / (Z * Z);
+  zona.densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / Math.pow(Z * Festival.cfg.SCARA, 2); // oameni/m2 reali
   zona.wbgt = wbgtAer + (inDreptunghi(x, y, Festival.harta.umbra) ? BONUS_UMBRA : BONUS_SOARE) + (subCeata(x, y) ? BONUS_CEATA : 0);
   zona.sedere = zona.densitate >= DENSITATE_SEDERE ? zona.sedere + minuteSim : 0;
   zona.scor = PONDERE_CALDURA * procent(zona.wbgt, WBGT_MIN, WBGT_MAX) +

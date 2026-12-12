@@ -102,6 +102,14 @@ function potrivesteHarta() {
   document.getElementById('interior-harta').style.width = latime + 'px';
 }
 
+// Straturi doar pentru prezentare: calculul riscului merge oricum, non-stop
+function comutaStrat(e) {
+  if (e.target.id === 'comuta-caldura') Festival.decor.arataCaldura = !Festival.decor.arataCaldura;
+  if (e.target.id === 'comuta-oameni') Festival.decor.arataOameni = !Festival.decor.arataOameni;
+  document.getElementById('comuta-caldura').classList.toggle('activ', Festival.decor.arataCaldura);
+  document.getElementById('comuta-oameni').classList.toggle('activ', Festival.decor.arataOameni);
+}
+
 // Muta canvasul intr-un cadru, cu butoanele de zoom peste coltul din dreapta sus al hartii
 function construiesteButoaneHarta() {
   const harta = document.getElementById('harta');
@@ -115,6 +123,11 @@ function construiesteButoaneHarta() {
   window.addEventListener('resize', potrivesteHarta);
   const butoane = document.createElement('div');
   butoane.className = 'butoane-harta';
+  const comutatoare = document.createElement('div');
+  comutatoare.className = 'comutatoare-harta';
+  comutatoare.innerHTML = '<button id="comuta-caldura" class="activ">Harta de caldura</button><button id="comuta-oameni">Puncte multime</button>';
+  comutatoare.addEventListener('click', comutaStrat);
+  interior.appendChild(comutatoare);
   butoane.innerHTML = '<button data-zoom="1.25" aria-label="Mareste">+</button>' +
     '<button data-zoom="0.8" aria-label="Micsoreaza">-</button><button id="ansamblu" aria-label="Toata harta">&#9635;</button>';
   butoane.addEventListener('click', function (e) {
@@ -361,7 +374,7 @@ function actualizeazaMediciPanou() {
   Festival.medici.forEach(function (m, i) {
     const el = document.getElementById('medic-' + i);
     const inCort = Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT;
-    el.textContent = m.tinta ? 'Spre pacient, ' + Math.round(Math.hypot(m.tinta.x - m.x, m.tinta.y - m.y)) + ' m' : inCort ? 'In cort, gata' : 'La pacient';
+    el.textContent = m.tinta ? 'Spre pacient, ' + Math.round(Math.hypot(m.tinta.x - m.x, m.tinta.y - m.y) * Festival.cfg.SCARA) + ' m' : inCort ? 'In cort, gata' : 'La pacient';
     el.className = 'numar stare-medic ' + (m.tinta ? 'pe-drum' : inCort ? '' : 'ajuns');
   });
 }
@@ -451,7 +464,7 @@ function actualizeazaAntet() {
   document.getElementById('temperatura').textContent = temperatura;
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
   document.getElementById('tel-wbgt').textContent = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate).toFixed(1);
-  document.getElementById('tel-oameni').textContent = (Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
+  document.getElementById('tel-oameni').textContent = Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
   live.textContent = ruleaza ? 'LIVE' : 'PAUZA';
   live.className = 'pastila ' + (ruleaza ? 'verde' : 'galben');
 }

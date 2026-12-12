@@ -197,3 +197,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius could not see the heat map at all on the bright green lawn.
 - **Test it:** Start: at 12:00 the field is yellow-green; by 13:10 it is orange, the left bar is red, the area around T2 goes green while T2 mists.
 - **Key words:** `GRADIENT_CALDURA`, `culoareRisc`, `ZI` colours.
+
+## 14:45  A  real-festival scale + heat toggle
+- **What changed:** the venue now holds 100,000 people. The map is drawn at scale 1 map metre = 3 real metres (`cfg.SCARA`), so each grid cell is 30 x 30 m and density is real people/m2. The crowd is no longer drawn as wandering dots (button "Puncte multime" shows them again); instead each crowded cell (1+ person/m2) shows its density number. "Harta de caldura" (or key H) hides/shows the heat colours for the presentation; the risk calculation keeps running all the time. Mist threshold tuned to 60 so towers start one after another (T2 13:00, T1 13:29).
+- **Why:** Darius: a real festival is about 100,000 people; the drones watch density, not individual dots.
+- **Test it:** Start: header shows 100.000; cells with numbers like 2.4 (left bar) and 7.1 (front pit, "Deschideti culoar"); click "Harta de caldura" to hide/show.
+- **Key words:** `SCARA`, `OAMENI_PE_PUNCT`, `deseneazaDensitati`, `comutaStrat`.

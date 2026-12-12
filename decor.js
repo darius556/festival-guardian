@@ -36,7 +36,7 @@ const CULOARE_TURN_OPRIT = '#5d6b7a';
 const CULOARE_TURN_PORNIT = '#8fd0ff';
 const FEREASTRA_PROTOCOL = 20;                    // minute sim cat ramane afisat un protocol dupa ce a inceput
 const PROTOCOALE = [
-  { cheie: 'caldura', nume: 'Harta de caldura', text: 'Dronele patruleaza pe benzi si masoara caldura si aglomeratia pe fiecare celula de 10 x 10 m' },
+  { cheie: 'caldura', nume: 'Harta de caldura', text: 'Dronele patruleaza pe benzi si masoara caldura si aglomeratia pe fiecare celula de 30 x 30 m' },
   { cheie: 'ceata', nume: 'Turn de ceata', text: 'Zona rosie, densitate sub 3 oameni/m2: turnul cel mai apropiat porneste ceata' },
   { cheie: 'culoar', nume: 'Culoar de evacuare', text: 'Zona rosie prea aglomerata: fara ceata, se cere deschiderea unui culoar' },
   { cheie: 'cazut', nume: 'Persoana cazuta', text: 'Om culcat si nemiscat: drona merge deasupra, operatorul SMURD decide' },
@@ -84,6 +84,8 @@ const LATIME_DUNGA = 8;                           // m, dungi de iarba tunsa
 const NR_COPACI = 140;
 const RAZA_COPAC = 2.2;                           // m
 const GROSIME_RAMA = 6;                           // px
+const DENSITATE_ETICHETA = 1;                     // oameni/m2 de la care celula isi scrie densitatea pe harta
+const FONT_CELULA = '600 11px system-ui';
 const LEGENDA = { x: 18, y: 30, w: 180, h: 8 };  // px, colt stanga sus
 
 const paleta = construiestePaleta();
@@ -300,6 +302,7 @@ function deseneazaOmDetaliat(ctx, om) {
 
 function deseneazaMultime(ctx) {
   const px = Festival.cfg.PX;
+  if (!Festival.decor.arataOameni) return;
   if (zoomCamera() >= ZOOM_DETALIU) { Festival.oameni.forEach(function (om) { deseneazaOmDetaliat(ctx, om); }); return; }
   const l = LATURA_OM_DEPARTE;
   [[CONTUR_OM_DEPARTE, 1.5], [CULOARE_OM_DEPARTE, 0]].forEach(function (strat) {
@@ -427,10 +430,10 @@ function deseneazaTurn(ctx, t) {
   ctx.fill();
 }
 
-// Fiecare celula de 10 x 10 m colorata dupa scorul ei, grila peste, apoi turnurile cu ceata
+// Fiecare celula (30 x 30 m reali) colorata dupa scorul ei, grila peste, apoi turnurile cu ceata
 function deseneazaCaldura(ctx) {
   const L = Festival.cfg.ZONA * Festival.cfg.PX;
-  Festival.zone.forEach(function (rand, r) {
+  if (Festival.decor.arataCaldura) Festival.zone.forEach(function (rand, r) {
     rand.forEach(function (z, c) {
       ctx.fillStyle = culoareRisc(z.scor);
       ctx.fillRect(c * L, r * L, L, L);
@@ -563,15 +566,39 @@ function deseneazaIconite(ctx) {
   deseneazaInsigneDrone(ctx);
 }
 
+// Densitatea (oameni/m2) scrisa in celulele fierbinti; de aproape, in toate
+function deseneazaDensitati(ctx) {
+  if (!Festival.decor.arataCaldura) return;
+  const Z = Festival.cfg.ZONA;
+  const toate = zoomCamera() >= ZOOM_DETALIU;
+  ctx.save();
+  ctx.font = FONT_CELULA;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (z, c) {
+      if (!toate && z.densitate < DENSITATE_ETICHETA) return;
+      const p = peEcran(c * Z + Z / 2, r * Z + Z / 2);
+      const text = z.densitate.toFixed(1);
+      ctx.fillStyle = 'rgba(11,15,20,0.75)';
+      ctx.fillRect(p.x - 14, p.y - 8, 28, 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(text, p.x, p.y);
+    });
+  });
+  ctx.restore();
+}
+
 function deseneazaLegenda(ctx) {
   noteazaAlarmeFalse();
+  deseneazaDensitati(ctx);
   deseneazaRama(ctx);
   deseneazaIconite(ctx);
   const L = LEGENDA;
   ctx.save();
   ctx.translate(L.x, L.y);
   ctx.fillStyle = 'rgba(11,15,20,0.8)';
-  ctx.fillRect(-8, -22, L.w + 16, L.h + 30);
+  ctx.fillRect(-8, -22, L.w + 16, L.h + 46);
   ctx.fillStyle = gradientLiniar(ctx, 0, L.w);
   ctx.fillRect(0, 0, L.w, L.h);
   ctx.fillStyle = '#c8d0d8';
@@ -580,12 +607,16 @@ function deseneazaLegenda(ctx) {
   ctx.fillText('Risc scazut', 0, -4);
   ctx.textAlign = 'right';
   ctx.fillText('Risc ridicat', L.w, -4);
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'top';
+  ctx.fillText('Cifre pe harta: oameni/m2', 0, L.h + 4);
   ctx.restore();
 }
 
-Festival.decor = { noapte: false, protocoale: PROTOCOALE, protocolActiv: protocolActiv, insigna: deseneazaInsigna, fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
+Festival.decor = { noapte: false, arataCaldura: true, arataOameni: false, protocoale: PROTOCOALE, protocolActiv: protocolActiv, insigna: deseneazaInsigna, fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
 
 // Tasta N: noapte / zi
 document.addEventListener('keydown', function (e) {
   if (e.key === 'n' || e.key === 'N') Festival.decor.noapte = !Festival.decor.noapte;
+  if (e.key === 'h' || e.key === 'H') Festival.decor.arataCaldura = !Festival.decor.arataCaldura;
 });
