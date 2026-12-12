@@ -4,7 +4,7 @@
 // alerte[].stare ('confirmat' / 'fals') din butoanele operatorului.
 // Toate scripturile impart aceleasi nume globale: verifica lume.js si risc.js inainte de un const nou.
 
-const CULOARE_TEREN = '#1b2229';   // fundalul hartii, mat, ca sa iasa in evidenta doar alertele
+const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#8b96a3';
 const CULOARE_DRONA = '#3b82c4';   // accentul din stil.css
 const CULOARE_PUNCT_OM = 'rgba(232,236,240,0.7)'; // #e8ecf0, un punct = 10 oameni, lumina discreta
@@ -234,6 +234,9 @@ function actualizeazaPanou() {
 }
 
 function deseneazaTot() {
+  const c = Festival.cfg;
+  ctxHarta.fillStyle = CULOARE_TEREN;
+  ctxHarta.fillRect(0, 0, c.W * c.PX, c.H * c.PX);
   Festival.camera.aplica(ctxHarta);
   deseneazaTeren();
   deseneazaEtichete();
