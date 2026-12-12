@@ -3,6 +3,7 @@
 Festival Guardian este o flota autonoma de drone termice si turnuri de ceata la sol care monitorizeaza in timp real aglomeratia si stresul termic la festivaluri de vara (100.000 de participanti). AI-ul doar semnaleaza persoanele cazute si zonele de risc, iar operatorul SMURD confirma interventia, transformand drona intr-un far aerian rosu/albastru care ghideaza echipajul medical prin multime.
 
 - **Demo live 3D:** https://darius556.github.io/festival-guardian/harta.html
+- **Film demo automat (2 min, fara click-uri):** https://darius556.github.io/festival-guardian/film.html
 - **Pagina de prezentare juriu:** https://darius556.github.io/festival-guardian/prezentare.html
 - **Dimensionare si costuri pentru un festival real (Beach, Please! 2027):** [docs/calcule.md](docs/calcule.md)
 
