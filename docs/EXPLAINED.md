@@ -494,3 +494,9 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~20:00: racirea se vede pe harta
 - Cand porneste un turn de ceata, harta de risc se raceste treptat in raza lui de 30 m (in ~6 minute simulate), iar deasupra turnului apare eticheta "Racire activa T3" cu WBGT inainte / dupa (-3 °C, regula din risc.js) si riscul inainte / dupa. Sub nor, culoarea scade mai mult decat media zonei, fiindca aerul din jetul de ceata e mai rece decat restul zonei.
 - Cardul cu logo are "Protected by" deasupra si "by DMT" mic in coltul de jos.
+
+## A, ~20:30: fixuri din consiliu
+- Investigheaza arata camera termica si cea optica una langa alta, cu acelasi zoom; textul "vine in faza urmatoare" a disparut.
+- Cardul de alerta e compact: titlu, imaginea termica mica si Investigheaza (camerele mari sunt in fereastra).
+- Bara de perspective nu mai are "Tot" (facea acelasi lucru ca Ansamblu).
+- prezentare.html: tema inchisa, "Deschide demo" duce la harta 3D, Disclosure mentioneaza MapLibre.

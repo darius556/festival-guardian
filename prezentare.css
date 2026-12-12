@@ -359,3 +359,23 @@ h1, h2, h3, p, a, li, th, td { overflow-wrap: anywhere; }
   .antet-interior, .continut { padding: 16px; }
   .card, .hero { padding: 24px; }
 }
+
+/* Pe ecran: tema inchisa, ca harta 3D si raportul (consiliu: un singur stil vizual); la print ramane luminoasa */
+@media screen {
+  :root {
+    --navy: #F5F5F7;
+    --fundal: #0B0D10;
+    --suprafata: #16181C;
+    --suprafata-2: #1F2227;
+    --linie: rgba(255, 255, 255, 0.1);
+    --text-slab: #A1A1A6;
+    --accent: #0A84FF;
+    --accent-hover: #409CFF;
+    --rosu: #FF453A;
+    color-scheme: dark;
+  }
+}
+@media screen {
+  .antet { background: rgba(11, 13, 16, 0.85); }
+  .avatar.verde { background: #30D158; }
+}

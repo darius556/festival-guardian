@@ -72,8 +72,7 @@ const ICON_AVERTIZARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="n
 const OPACITATE_ZONA_DENSA = 0.28;
 const DECALAJ_ETICHETA = [0, -70];    // px: eticheta "Estimare multime" sta deasupra zonei dense, legata cu o linie
 
-const PERSPECTIVE = [                // butoanele de perspectiva: zona (m harta) + unghi; 'tot' = vederea generala
-  { nume: 'Tot', tot: true },
+const PERSPECTIVE = [                // butoanele de perspectiva: zona (m harta) + unghi; vederea generala e butonul Ansamblu (consiliu: fara duplicat 'Tot')
   { nume: 'Scena A', x: 100, y: 25, pitch: 62, bearing: 162, zoomPlus: 1.4 },
   { nume: 'Scena B', x: 140, y: 80, pitch: 62, bearing: 100, zoomPlus: 1.6 },
   { nume: 'Scena C', x: 26, y: 24, pitch: 62, bearing: 200, zoomPlus: 1.6 },

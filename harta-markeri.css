@@ -108,3 +108,13 @@ body.harta-3d #start { inset: 0; width: 100%; height: 100%; border-radius: inher
 .eticheta-racire b { color: #5EF2E0; font-size: 12px; font-weight: 600; }
 .eticheta-racire span { color: rgba(235, 235, 245, 0.75); }
 .eticheta-racire::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 70px; background: rgba(94, 242, 224, 0.7); }
+
+/* Investigheaza: termic si optic unul langa altul (investigatie.js); comutatorul Termic/Optic din camera.js nu mai e nevoie */
+.investigatie-imagine .camere { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; }
+.investigatie-imagine .camera { position: relative; min-width: 0; overflow: hidden; border-radius: 10px; background: #000; }
+.investigatie-imagine .camera button { display: none; }
+.eticheta-camera { position: absolute; top: 10px; left: 10px; padding: 3px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.55); color: #fff; font: 600 11px system-ui, sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+.zoom-comenzi { z-index: 3; }
+
+/* Card de alerta compact (consiliu): titlu, imaginea termica mica si Investigheaza; camerele mari stau in fereastra Investigheaza */
+body.harta-3d .apel .camera-optica, body.harta-3d .apel .indiciu-incident { display: none; }
