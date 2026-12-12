@@ -137,3 +137,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** demo 75-90 s: the beacon is what medics walk to, and what the jury remembers. Darius's visibility asks.
 - **Test it:** Start, x120, at 14:07 click Confirma: D3 flashes red/blue and beeps (sound on) until "Rezolvat" in the log. Pauza stops the beep.
 - **Key words:** `deseneazaFar`: the flashing light; `suna` / `beep`: one short 880 Hz tone per second (Web Audio).
+
+## 13:10  A  decor.js  map badges
+- **What changed:** badge icons (rounded square, thick outline, pastel fill, black symbol) over the stage (headphones), both bars (cocktail glass), the shade (umbrella) and the medical tent (cross, red outline because it matters most). Same size on screen at any zoom. Our own drawings, styled like modern game maps.
+- **Why:** the jury reads the map in one glance.
+- **Test it:** reload, the 5 badges sit on the places; zoom with the wheel, they stay the same size and follow.
+- **Key words:** `ICONITE`, `GLIFE`, `peEcran` (where a map point lands on screen after the camera).

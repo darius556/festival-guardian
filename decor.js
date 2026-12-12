@@ -56,6 +56,18 @@ const RAZA_ROTOR = 0.7;                           // m
 const RAZA_VEDERE_DRONA = 10;                     // m, jumatate din latimea benzii vazute de camera
 const CULOARE_DRONA_CORP = '#e8ecf0';
 const CULOARE_DRONA_ACCENT = '#3b82c4';
+const LATURA_ICON = 34;                           // px pe ecran, la orice zoom
+const RAZA_COLT_ICON = 8;
+const CONTUR_ICON = '#3a3d42';
+const CONTUR_ICON_IMPORTANT = '#e05a5a';
+const CULOARE_GLIF = '#16181b';
+const ICONITE = [                                 // stil insigna: patrat rotunjit, contur gros, fond pastel, glif negru
+  { loc: 'scena', fond: '#efe6e6', glif: 'casti' },
+  { loc: 'barStanga', fond: '#dfe6f5', glif: 'cocktail' },
+  { loc: 'barDreapta', fond: '#dfe6f5', glif: 'cocktail' },
+  { loc: 'umbra', fond: '#dfeadf', glif: 'umbrela' },
+  { loc: 'cort', fond: '#f3e3e3', glif: 'cruce', important: true }
+];
 const LEGENDA = { x: 16, y: 560, w: 180, h: 8 }; // px, colt stanga jos
 
 const paleta = construiestePaleta();
@@ -374,7 +386,68 @@ function deseneazaBanner(ctx) {
   ctx.restore();
 }
 
+// Unde ajunge un punct de pe harta pe ecran, dupa camera (zoom, rotire, pozitie)
+function peEcran(x, y) {
+  const a = Festival.camera.acum;
+  const px = Festival.cfg.PX;
+  const dx = (x - a.x) * a.zoom * px, dy = (y - a.y) * a.zoom * px;
+  const c = Math.cos(-a.unghi), s = Math.sin(-a.unghi);
+  return { x: Festival.cfg.W * px / 2 + dx * c - dy * s, y: Festival.cfg.H * px / 2 + dx * s + dy * c };
+}
+
+function patratRotunjit(ctx, x, y, l, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + l, y, x + l, y + l, r);
+  ctx.arcTo(x + l, y + l, x, y + l, r);
+  ctx.arcTo(x, y + l, x, y, r);
+  ctx.arcTo(x, y, x + l, y, r);
+  ctx.closePath();
+}
+
+// Glifele, desenate pe un patrat de 20 x 20 centrat in 0,0
+const GLIFE = {
+  casti: function (ctx) {
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.arc(0, 2, 8, Math.PI, 0); ctx.stroke();
+    ctx.fillRect(-10, 1, 5, 9); ctx.fillRect(5, 1, 5, 9);
+  },
+  cocktail: function (ctx) {
+    ctx.beginPath(); ctx.moveTo(-9, -8); ctx.lineTo(9, -8); ctx.lineTo(0, 2); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-1.5, 1, 3, 7); ctx.fillRect(-6, 7, 12, 3);
+  },
+  umbrela: function (ctx) {
+    ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI, 0); ctx.closePath(); ctx.fill();
+    ctx.fillRect(-1.5, 0, 3, 10);
+  },
+  cruce: function (ctx) {
+    ctx.fillRect(-3, -9, 6, 18); ctx.fillRect(-9, -3, 18, 6);
+  }
+};
+
+function deseneazaIconite(ctx) {
+  const h = Festival.harta;
+  ICONITE.forEach(function (ic) {
+    const z = h[ic.loc];
+    const p = peEcran(z.x + z.w / 2, z.y + z.h / 2);
+    const l = LATURA_ICON;
+    ctx.save();
+    patratRotunjit(ctx, p.x - l / 2, p.y - l / 2, l, RAZA_COLT_ICON);
+    ctx.fillStyle = ic.fond;
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = ic.important ? CONTUR_ICON_IMPORTANT : CONTUR_ICON;
+    ctx.stroke();
+    ctx.translate(p.x, p.y);
+    ctx.fillStyle = CULOARE_GLIF;
+    ctx.strokeStyle = CULOARE_GLIF;
+    GLIFE[ic.glif](ctx);
+    ctx.restore();
+  });
+}
+
 function deseneazaLegenda(ctx) {
+  deseneazaIconite(ctx);
   deseneazaBanner(ctx);
   const L = LEGENDA;
   ctx.save();
