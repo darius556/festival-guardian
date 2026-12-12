@@ -75,16 +75,18 @@ body.harta-3d svg { flex: none; }
 
 /* ---- Flota, sus stanga */
 #ui-flota { top: var(--margine); left: var(--margine); width: 300px; max-height: calc(100vh - 3 * var(--margine) - var(--jos-stanga, 140px)); /* --jos-stanga: harta-ui.js */ overflow-y: auto; scrollbar-width: none; }
-#ui-flota h2 { margin: 0; }
-.antet-flota { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 16px); height: 32px; margin: 0 -8px 8px; padding: 0 8px;
-  border: 0; border-radius: var(--raza-buton); background: transparent; color: var(--text-2); cursor: pointer; transition: background-color var(--miscare), margin var(--miscare-lunga); }
-.antet-flota:hover { background: rgba(255, 255, 255, 0.04); }
-.antet-flota svg { transition: transform var(--miscare); }
-#ui-flota.strans .antet-flota { margin-bottom: 0; }
-#ui-flota.strans .antet-flota svg { transform: rotate(-90deg); }
-/* lista dronelor se strange lin (ca Analiza): inaltimea si opacitatea trec impreuna */
-#ui-flota-corp { max-height: 420px; overflow: hidden; transition: max-height var(--miscare-lunga), opacity var(--miscare); }
-#ui-flota.strans #ui-flota-corp { max-height: 0; opacity: 0; }
+#ui-flota h2 { margin-bottom: 8px; }
+/* Meniul Flota se retrage in stanga: cardul aluneca afara din ecran, manerul (sageata) aluneca odata cu el si ramane la margine */
+body.harta-3d { --latime-flota: 300px; }
+body.flota-retrasa #ui-flota { transform: translateX(calc(-100% - var(--margine) - 8px)); }
+#ui-flota-maner { position: fixed; top: calc(var(--margine) + 24px); left: calc(var(--margine) + var(--latime-flota) - 1px); z-index: 5; /* lipit de marginea cardului, ca o fila */
+  display: grid; place-items: center; width: 26px; height: 52px; padding: 0; border-radius: 0 12px 12px 0; color: var(--text-2); cursor: pointer;
+  transition: transform var(--miscare-lunga), color var(--miscare), background-color var(--miscare), opacity var(--miscare), visibility 0s; }
+#ui-flota-maner:hover { color: var(--text); background-color: rgba(255, 255, 255, 0.08); }
+#ui-flota-maner svg { transform: rotate(90deg); transition: transform var(--miscare-lunga); } /* chevron-ul in jos devine sageata spre stanga */
+body.flota-retrasa #ui-flota-maner { transform: translateX(calc(-1 * (var(--margine) + var(--latime-flota) - 1px))); }
+body.flota-retrasa #ui-flota-maner svg { transform: rotate(-90deg); }
+#ui-flota-maner.ascuns { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity var(--miscare), visibility 0s linear 240ms; }
 .lista-flota { display: flex; flex-direction: column; }
 .rand-drona {
   display: grid;
@@ -150,7 +152,7 @@ body.prezentare #ui-echipaj { display: none; }
   transition: max-height var(--miscare-lunga), opacity var(--miscare), padding var(--miscare-lunga); }
 #ui-analiza.strans #ui-analiza-corp { max-height: 0; opacity: 0; padding-bottom: 0; }
 /* Flota iese lin cand se deschide Analiza: se estompeaza si urca putin; visibility abia la final, ca sa nu mai poata fi apasata */
-#ui-flota { transition: opacity var(--miscare), transform var(--miscare), visibility 0s; }
+#ui-flota { transition: opacity var(--miscare), transform var(--miscare-lunga), visibility 0s; }
 #ui-flota.ascuns { opacity: 0; transform: translateY(-12px) scale(0.98); visibility: hidden; pointer-events: none;
   transition: opacity var(--miscare), transform var(--miscare), visibility 0s linear 240ms; }
 .legenda { display: flex; align-items: center; gap: 8px; }
@@ -291,6 +293,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 /* ---- laptop (1280-1400 px): Flota, Echipaj si alerta mai inguste, ca statusul de sus sa nu le atinga */
 @media (max-width: 1400px) {
   #ui-flota { width: 280px; }
+  body.harta-3d { --latime-flota: 280px; }
   #ui-jos-stanga { width: 280px; }
   body.harta-3d .apel, #ui-echipaj { width: 340px; }
   .marca-ui { display: none; }
@@ -301,6 +304,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 /* ---- tableta (sub 1180 px): statusul ramane sus pe un rand, Flota si Echipaj coboara sub el; Analiza (fara jurnal) jos-stanga deasupra barelor, vederile doar cu iconite */
 @media (max-width: 1180px) {
   #ui-flota, #ui-echipaj { top: 72px; }
+  #ui-flota-maner { top: 96px; }
   #ui-flota { max-height: calc(100vh - 72px - 128px - var(--jos-stanga, 40px) - 16px); }
   #ui-jos-stanga { bottom: 128px; } /* deasupra vederilor si perspectivelor (~124 px) */
   #ui-jurnal { display: none; }
@@ -317,7 +321,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
   .pastila-status { left: var(--margine); right: var(--margine); transform: none; justify-content: space-between; gap: 8px; padding: 8px 12px; }
   .pastila-status > :nth-child(4) { display: none; } /* WBGT: nu incape pe un rand; ramane in Analiza pe ecranele mari */
   .pastila-status .mare { font-size: var(--t-corp); }
-  #ui-flota, body.harta-3d .maplibregl-ctrl-bottom-left { display: none; }
+  #ui-flota, #ui-flota-maner, body.harta-3d .maplibregl-ctrl-bottom-left { display: none; }
   #ui-echipaj { top: 60px; left: var(--margine); right: var(--margine); width: auto; padding: 12px; gap: 8px; }
   body.harta-3d .apel { left: var(--margine); right: var(--margine); width: auto; }
   body.harta-3d .apel { --rest-apel: 330px; }
@@ -341,7 +345,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 body.harta-3d #start:active, body.harta-3d .apel .investigheaza:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
-  #ui-analiza-corp, #ui-flota, #ui-flota.ascuns, #ui-flota-corp, .antet-flota, .antet-flota svg, .segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj { transition: none; }
+  #ui-analiza-corp, #ui-flota, #ui-flota.ascuns, #ui-flota-maner, #ui-flota-maner svg, .segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj { transition: none; }
   body.harta-3d .apel, .toast { animation: none; transition: none; }
   .bara span, .antet-analiza svg { transition: none; }
 }

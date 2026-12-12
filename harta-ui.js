@@ -98,18 +98,30 @@
   }
 
   function construiesteFlota() {
-    const el = card('ui-flota', '', '<button class="antet-flota" aria-expanded="true" aria-controls="ui-flota-corp"><h2 class="eticheta-ui">Flota</h2>' + icon('chevron', 16) + '</button>' +
-      '<div id="ui-flota-corp"><div class="lista-flota">' + Festival.drone.map(randFlota).join('') + '</div>' +
-      '<div class="rand-turnuri">' + icon('droplets', 16) + '<span>Turnuri</span><span id="ui-turnuri" class="cifra"></span></div></div>');
-    el.querySelector('.antet-flota').addEventListener('click', function () { // strange / desface lista dronelor (animatia e in harta.css)
-      const strans = el.classList.toggle('strans');
-      this.setAttribute('aria-expanded', String(!strans));
-    });
+    const el = card('ui-flota', '', '<h2 class="eticheta-ui">Flota</h2>' +
+      '<div class="lista-flota">' + Festival.drone.map(randFlota).join('') + '</div>' +
+      '<div class="rand-turnuri">' + icon('droplets', 16) + '<span>Turnuri</span><span id="ui-turnuri" class="cifra"></span></div>');
+    // maner langa card: tot meniul aluneca spre stanga, manerul ramane lipit de margine ca sa il aduci inapoi (animatia in harta.css)
+    const maner = document.createElement('button');
+    maner.id = 'ui-flota-maner';
+    maner.className = 'card-ui';
+    maner.innerHTML = icon('chevron', 16);
+    document.getElementById('aplicatie').appendChild(maner);
+    maner.addEventListener('click', function () { retrageFlota(!document.body.classList.contains('flota-retrasa')); });
+    retrageFlota(false);
     el.querySelector('.lista-flota').addEventListener('click', function (e) {
       const rand = e.target.closest('.rand-drona');
       if (rand) Harta.urmareste(rand.dataset.id);
     });
     el.appendChild(document.getElementById('monitorizare')); // cardurile pacientilor (dispecerat.js le actualizeaza dupa id)
+  }
+
+  function retrageFlota(retrasa) {
+    document.body.classList.toggle('flota-retrasa', retrasa);
+    const maner = document.getElementById('ui-flota-maner');
+    maner.setAttribute('aria-expanded', String(!retrasa));
+    maner.setAttribute('aria-label', retrasa ? 'Arata meniul Flota' : 'Ascunde meniul Flota');
+    maner.title = retrasa ? 'Arata Flota' : 'Ascunde Flota';
   }
 
   function metrica(id, nume) {
@@ -134,6 +146,7 @@
     document.getElementById('ui-analiza').classList.toggle('strans', strans);
     document.querySelector('.antet-analiza').setAttribute('aria-expanded', String(!strans));
     document.getElementById('ui-flota').classList.toggle('ascuns', !strans); // cat e deschisa Analiza, cardul Flota face loc (cu animatie, harta.css)
+    document.getElementById('ui-flota-maner').classList.toggle('ascuns', !strans);
     if (!strans) deseneazaTrend();
   }
 
