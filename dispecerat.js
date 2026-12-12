@@ -140,12 +140,18 @@ function indicator(nume, id) {
 function construiesteAntet() {
   const antet = document.createElement('header');
   antet.id = 'antet';
-  antet.innerHTML = '<div class="marca"><img class="logo" src="assets/logo.webp" alt=""><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
-    indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') + indicator('WBGT', 'tel-wbgt') +
-    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') + indicator('Zbor', 'vreme') +
-    '<div id="viteze" class="segmente">' +
+  antet.innerHTML = '<div class="bara-antet"><div class="marca"><img class="logo" src="assets/logo.webp" alt="">' +
+    '<div><h1 class="titlu">Festival Guardian</h1><span class="eticheta">Centru de comanda SMURD</span></div></div>' +
+    '<nav aria-label="Aplicatii conectate"><a href="ecran.html" target="_blank" class="link-antet">Ecran scena</a>' +
+    '<a href="telefon.html" target="_blank" class="link-antet">Telefon</a><a href="echipaj.html" target="_blank" class="link-antet">Echipaj</a>' +
+    '<a href="raport.html" target="_blank" class="link-antet">Raport</a></nav>' +
+    '<div class="context-antet"><span id="vreme" class="numar"></span><time id="ceas" class="numar"></time><span id="live" class="pastila"></span></div></div>' +
+    '<div class="bara-indicatori"><div class="indicatori" aria-label="Indicatori festival">' +
+    indicator('Oameni la festival', 'tel-oameni') + indicator('Acoperire drone', 'acoperire') + indicator('Temperatura', 'temperatura') +
+    indicator('Indice termic WBGT', 'tel-wbgt') + indicator('Acoperire ceata', 'acoperire-ceata') + '</div>' +
+    '<div class="control-timp"><span class="eticheta">Viteza simularii</span><div id="viteze" class="segmente">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div><a href="ecran.html" target="_blank" class="link-antet">Ecran scena</a><a href="telefon.html" target="_blank" class="link-antet">Telefon</a><a href="echipaj.html" target="_blank" class="link-antet">Echipaj</a><a href="raport.html" target="_blank" class="link-antet">Raport</a><span id="live" class="pastila"></span>';
+    '<button id="pauza">Pauza</button></div></div></div>';
   document.body.prepend(antet);
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
