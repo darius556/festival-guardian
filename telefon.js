@@ -62,6 +62,7 @@ function primesteAlerta(a) {
   alertaCurenta = a;
   document.getElementById('apelant').textContent = 'Drona ' + (a.dronaId || '');
   document.getElementById('motiv').textContent = 'Persoana cazuta, confirmata de operator';
+  arataCoordonate(a);
   arata('apel');
   sunaOData();
   sonerie = setInterval(sunaOData, PERIOADA_SONERIE_MS);
@@ -86,6 +87,17 @@ function asculta() {
     const text = stare === 'test' ? 'Mod test local - fara dispecerat' :
       conectat ? 'Conectat, asteptam alerta' : 'Fara conexiune la distanta. Canal local activ; reincercam...';
     seteazaStare(text, conectat || stare === 'test');
+  });
+}
+
+// Coordonatele dronei (lat, lng) pe ecranul de apel si, dupa Accepta, ca link spre harti
+function arataCoordonate(a) {
+  const are = typeof a.lat === 'number' && typeof a.lng === 'number';
+  document.querySelectorAll('.coordonate').forEach(function (el) {
+    el.hidden = !are;
+    if (!are) return;
+    el.textContent = 'Drona la ' + a.lat.toFixed(5) + ' N, ' + a.lng.toFixed(5) + ' E';
+    if (el.tagName === 'A') el.href = 'https://www.google.com/maps?q=' + a.lat + ',' + a.lng;
   });
 }
 

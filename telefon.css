@@ -225,3 +225,8 @@ p {
   font-size: 14px;
   cursor: pointer;
 }
+
+/* coordonatele dronei din alerta: cifre aliniate; dupa Accepta sunt link spre harti */
+.coordonate { color: var(--text); font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+a.coordonate { color: var(--accent); text-decoration: none; padding: 8px 0; }
+.coordonate[hidden] { display: none; }

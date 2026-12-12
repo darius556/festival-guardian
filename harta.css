@@ -139,7 +139,7 @@ body.prezentare #ui-echipaj { display: none; }
 #ui-analiza.strans #ui-analiza-corp { display: none; }
 #ui-analiza-corp { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
 .legenda { display: flex; align-items: center; gap: 8px; }
-.rampa { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #1E6BFF, #00D2FF 30%, #00E676 50%, #FFEB3B 70%, #FF9100 85%, #FF1744); } /* singurul gradient: legenda rampei termice din harta.js */
+.rampa { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #5A96A0, #D7BE73 40%, #E69655 65%, #E1694A 85%, #CD413A); } /* singurul gradient: legenda rampei termice din harta.js */
 .detaliu { font-size: var(--t-mic); color: var(--text-2); }
 .metrici { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .metrica { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--linie); border-radius: var(--raza-buton); }

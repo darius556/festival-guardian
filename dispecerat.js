@@ -60,6 +60,7 @@ const PRAG_TENDINTA = 0.1;         // oameni/m2: sub asta schimbarea e "stabil"
 const SUBIECT_NTFY = 'https://ntfy.envs.net/festival-guardian-hs26-k7q9'; // acelasi server ca comun.js // acelasi subiect ca telefon.html si echipaj.html (date simulate)
 const SUBIECT_ECHIPAJ = SUBIECT_NTFY; // aplicatia echipajului (echipaj.html): misiune catre ei, raspunsuri de la ei
 const RASPUNSURI_ECHIPAJ = { 'echipaj:accept': 'a acceptat misiunea', 'echipaj:ajuns': 'a ajuns la pacient', 'echipaj:preluat': 'a preluat pacientul' };
+const ZECIMALE_GPS = 5;                // ~1 m precizie la coordonatele trimise pe telefon
 const INCERCARI_SEMNAL = 5;            // incercari spre ntfy pentru un semnal (alerta telefon, misiune)
 const PAUZA_REINCERCARE_MS = 3000;     // ms intre incercari
 const CANAL_LOCAL = 'festival-guardian'; // BroadcastChannel: telefonul/ecranul deschise pe acelasi calculator
@@ -729,6 +730,14 @@ function zonaCeaMaiFierbinte() {
   return ZONE_URMARITE[stat.reduce(function (iMax, s, i) { return s.risc > stat[iMax].risc ? i : iMax; }, 0)].nume;
 }
 
+// Coordonatele GPS ale dronei de deasupra persoanei (doar pe harta 3D, unde exista window.Harta), pentru dispeceratul de pe telefon
+function coordonateDrona(a) {
+  const d = Festival.drone.find(function (x) { return x.id === a.dronaId; }) || a;
+  if (!window.Harta) return {};
+  const p = window.Harta.metriInLngLat(d.x, d.y);
+  return { lat: Number(p[1].toFixed(ZECIMALE_GPS)), lng: Number(p[0].toFixed(ZECIMALE_GPS)) };
+}
+
 function trimiteSemnale() {
   if (Festival.turnuri.some(function (t) { return t.pornit; })) { const zona = zonaCeaMaiFierbinte(); trimiteSemnal('caldura-' + zona, 'caldura:' + zona); }
   Festival.alerte.forEach(function (a) {
@@ -736,7 +745,7 @@ function trimiteSemnale() {
     if (a.tip === 'cazut' && a.stare === 'confirmat' && !document.getElementById('start')) ascultaEchipaj();
     if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('misiune-' + a.id, 'misiune:' + zonaLanga(a.x, a.y) + ':' + Math.round(a.x) + ':' + Math.round(a.y), SUBIECT_ECHIPAJ);
     // telefonul suna abia dupa ce operatorul a confirmat
-    if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('cazut-' + a.id, JSON.stringify({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }));
+    if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('cazut-' + a.id, JSON.stringify(Object.assign({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }, coordonateDrona(a))));
   });
 }
 

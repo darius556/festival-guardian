@@ -26,10 +26,10 @@ const PUNCTE_CURBA = 24;              // puncte pe o alee Bezier
 const SUBCELULE = 3;                  // fiecare zona risc.js -> 3 x 3 cercuri (spec 6b)
 const SCOR_MIN_VIZIBIL = 20;          // celule goale sub acest scor nu se deseneaza
 const GREUTATE_FARA_OAMENI = 0.3;     // o celula fara oameni conteaza mai putin in harta termica
-const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare, ca o camera termica reala (albastru rece -> rosu fierbinte)
-  0, 'rgba(0,0,255,0)', 0.08, 'rgba(30,60,255,0.55)', 0.25, '#1E6BFF', 0.4, '#00D2FF', 0.55, '#00E676',
-  0.7, '#FFEB3B', 0.85, '#FF9100', 1, '#FF1744'];
-const OPACITATE_TERMICA = 0.78;
+const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare: racoros abia se vede, cald chihlimbar, fierbinte rosu stins (calm, nu curcubeu)
+  0, 'rgba(0,0,0,0)', 0.12, 'rgba(70,120,150,0.14)', 0.3, 'rgba(90,150,160,0.3)', 0.5, 'rgba(215,190,115,0.5)',
+  0.7, 'rgba(230,150,85,0.66)', 0.85, 'rgba(225,105,70,0.76)', 1, 'rgba(205,65,58,0.84)'];
+const OPACITATE_TERMICA = 0.9;
 const MINUTE_RACIRE = 6;             // min sim: cat dureaza pana se vede toata racirea pe harta (~3 s real la x120)
 const SCADERE_VIZUALA_CEATA = 0.55;   // sub nor caldura de pe harta scade cu pana la 55%: aerul din jetul de ceata e mult mai rece decat media zonei
 const SCOR_ZERO_HARTA = 25;          // sub acest scor de risc zona ramane transparenta / albastra
