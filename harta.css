@@ -196,6 +196,20 @@ body.harta-3d #start {
 body.harta-3d #start::before { content: none; }
 body.harta-3d #start:hover { background: #0A74E0; }
 
+/* ---- controalele hartii din harta.js: perspectivele deasupra vederilor (jos centru), busola deasupra vitezelor (jos dreapta) */
+body.harta-3d .maplibregl-ctrl-bottom-left { left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; }
+body.harta-3d .perspective {
+  margin: 0;
+  background: var(--material);
+  -webkit-backdrop-filter: var(--sticla);
+  backdrop-filter: var(--sticla);
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+}
+body.harta-3d .perspective button { border-radius: 999px; font: 450 var(--t-mic)/1 inherit; font-family: inherit; }
+body.harta-3d .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group { position: fixed; right: var(--margine); bottom: 72px; margin: 0;
+  -webkit-backdrop-filter: var(--sticla); backdrop-filter: var(--sticla); }
+
 /* ---- card alerta (dispecerat.js .apel), dreapta, intra in 240 ms */
 body.harta-3d .apel {
   position: fixed;

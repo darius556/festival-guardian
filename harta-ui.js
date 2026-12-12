@@ -8,6 +8,7 @@
 
   const LINII_JURNAL_UI = 3;            // spec 5: jurnal jos stanga, max 3 linii
   const DURATA_TOAST = 4000;            // ms cat ramane un toast pe ecran
+  const DURATA_DISPARITIE = 400;        // ms: toast-ul se estompeaza, apoi iese din pagina
   const PRAG_GALBEN_BATERIE = 50;       // % sub care bara e galbena (spec 2)
   const PRAG_ROSU_BATERIE = 25;         // % sub care bara e rosie (pragul de intoarcere din drona.js)
   const VEDERI_UI = [                   // segmented control jos centru: cheie Festival.camera.vedere / termic
@@ -181,7 +182,7 @@
     });
     const pornite = Festival.turnuri.filter(function (t) { return t.pornit; }).length;
     document.getElementById('ui-turnuri').textContent = pornite + '/' + Festival.turnuri.length + ' pornite';
-    if (pornite > turnuriPornitePrecedent) arataToast('droplets', 'Turn de racire pornit', 'ceata');
+    if (pornite > turnuriPornitePrecedent) arataToast('droplets', 'Turnuri de racire pornite: ' + pornite + '/' + Festival.turnuri.length, 'ceata');
     turnuriPornitePrecedent = pornite;
   }
 
@@ -263,16 +264,25 @@
     ctx.stroke();
   }
 
+  // Un toast pe tip: daca acelasi tip e deja pe ecran, doar ii schimbam textul si ii prelungim viata
   function arataToast(numeIcon, text, clasa) {
     let zona = document.getElementById('ui-toasturi');
     if (!zona) { zona = document.createElement('div'); zona.id = 'ui-toasturi'; zona.setAttribute('role', 'status'); document.body.appendChild(zona); }
-    const toast = document.createElement('div');
-    toast.className = 'card-ui toast ' + clasa;
-    toast.innerHTML = icon(numeIcon, 16) + '<span></span>';
+    let toast = zona.querySelector('[data-cheie="' + numeIcon + clasa + '"]');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'card-ui toast ' + clasa;
+      toast.dataset.cheie = numeIcon + clasa;
+      toast.innerHTML = icon(numeIcon, 16) + '<span></span>';
+      zona.appendChild(toast);
+    }
     toast.querySelector('span').textContent = text;
-    zona.appendChild(toast);
-    setTimeout(function () { toast.classList.add('pleaca'); }, DURATA_TOAST);
-    setTimeout(function () { toast.remove(); }, DURATA_TOAST + 400);
+    clearTimeout(toast.temporizator);
+    toast.classList.remove('pleaca');
+    toast.temporizator = setTimeout(function () {
+      toast.classList.add('pleaca');
+      toast.temporizator = setTimeout(function () { toast.remove(); }, DURATA_DISPARITIE);
+    }, DURATA_TOAST);
   }
 
   function verificaAlerte() {
