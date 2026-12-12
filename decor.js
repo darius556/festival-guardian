@@ -41,7 +41,6 @@ const PROTOCOALE = [
   { cheie: 'fals', nume: 'Alarma falsa', text: 'Operatorul a vazut in livestream ca omul doar se odihneste: drona revine la patrulare' },
   { cheie: 'rotatie', nume: 'Rotatie drone', text: 'Baterie sub 25%: drona se intoarce in doc, alta preia sectorul, acoperirea ramane 100%' }
 ];
-const BANNER = { y: 536, h: 52, latimeChip: 128 }; // px, jos pe mijloc (sus e scena)
 const ZOOM_DETALIU = 2;                            // de la acest zoom desenam oameni, drone si turnuri in detaliu
 const NR_SMOCURI = 1400;                          // smocuri de iarba vizibile doar de aproape
 const CULOARE_SMOC = 'rgba(120,150,110,0.18)';
@@ -454,36 +453,6 @@ function noteazaAlarmeFalse() {
   Festival.alerte.forEach(function (x) { if (x.stare === 'fals' && x.tFals === undefined) x.tFals = Festival.timp.min; });
 }
 
-function deseneazaBanner(ctx) {
-  noteazaAlarmeFalse();
-  const activ = protocolActiv();
-  const p = PROTOCOALE.find(function (x) { return x.cheie === activ; });
-  const W = Festival.cfg.W * Festival.cfg.PX;
-  const latime = BANNER.latimeChip * PROTOCOALE.length;
-  const x0 = (W - latime) / 2;
-  ctx.save();
-  ctx.fillStyle = 'rgba(11,15,20,0.88)';
-  ctx.fillRect(x0, BANNER.y, latime, BANNER.h);
-  ctx.strokeStyle = 'rgba(200,215,230,0.25)';
-  ctx.strokeRect(x0 + 0.5, BANNER.y + 0.5, latime, BANNER.h);
-  ctx.textBaseline = 'top';
-  ctx.fillStyle = '#e8ecf0';
-  ctx.font = '600 14px system-ui';
-  ctx.fillText('Protocol activ: ' + p.nume, x0 + 10, BANNER.y + 7);
-  const latimeTitlu = ctx.measureText('Protocol activ: ' + p.nume).width;
-  ctx.fillStyle = '#9aa6b2';
-  ctx.font = '12px system-ui';
-  ctx.fillText(p.text, x0 + 22 + latimeTitlu, BANNER.y + 9);
-  PROTOCOALE.forEach(function (q, i) {
-    const x = x0 + i * BANNER.latimeChip;
-    ctx.fillStyle = q.cheie === activ ? '#3b82c4' : 'rgba(200,215,230,0.10)';
-    ctx.fillRect(x + 4, BANNER.y + 28, BANNER.latimeChip - 8, 18);
-    ctx.fillStyle = q.cheie === activ ? '#ffffff' : '#9aa6b2';
-    ctx.fillText((i + 1) + '. ' + q.nume, x + 10, BANNER.y + 31);
-  });
-  ctx.restore();
-}
-
 // Unde ajunge un punct de pe harta pe ecran, dupa camera (zoom, rotire, pozitie)
 function peEcran(x, y) {
   const a = Festival.camera.acum;
@@ -588,9 +557,9 @@ function deseneazaIconite(ctx) {
 }
 
 function deseneazaLegenda(ctx) {
+  noteazaAlarmeFalse();
   deseneazaRama(ctx);
   deseneazaIconite(ctx);
-  deseneazaBanner(ctx);
   const L = LEGENDA;
   ctx.save();
   ctx.translate(L.x, L.y);
@@ -607,7 +576,7 @@ function deseneazaLegenda(ctx) {
   ctx.restore();
 }
 
-Festival.decor = { noapte: false, fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
+Festival.decor = { noapte: false, protocoale: PROTOCOALE, protocolActiv: protocolActiv, insigna: deseneazaInsigna, fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
 
 // Tasta N: noapte / zi
 document.addEventListener('keydown', function (e) {

@@ -173,3 +173,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** auto mode is for recording the video; the denser crowd makes the map readable as a festival.
 - **Test it:** open index.html?auto=1, Start, do not click anything: the false alarm and the confirm happen alone.
 - **Key words:** `operatorAuto`, `NR_PUNCTE`, `OAMENI_PE_PUNCT`.
+
+## 13:55  A  stil.css + dispecerat.js + decor.js  clean dispatch-console layout
+- **What changed:** A took over the UI (DECISIONS 11:50). One header bar (title, clock, temperature, WBGT, people, coverage, speed buttons, LIVE). The map fills all free space and keeps its shape; zoom buttons sit on its top-right corner. One right panel, top to bottom: the demo protocol steps (active one in blue + one-line explanation), the alert card (livestream + Confirma / Alarma falsa side by side), the drone fleet, the SMURD crews (in tent / on the way, X m / at the patient), the log. Removed: duplicate labels, telemetry block, the protocol banner over the map. SMURD crews now show on the map as a red-cross badge "SMURD 1" with a dashed red route line to the patient.
+- **Why:** Darius: the old UI was cluttered and you could not see the medics.
+- **Test it:** reload, Start; at ~60 s confirm the alert: SMURD 1 walks with a red dashed line to the drone beacon, the panel says "Spre pacient, 40 m".
+- **Key words:** `construiestePanou`, `potrivesteHarta`, `actualizeazaMediciPanou`, `deseneazaMedici`.

@@ -9,9 +9,10 @@
 
 const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#8b96a3';
-const CULOARE_MEDIC = '#e6e9ec';  // echipaj SMURD, deschis la culoare ca sa se vada in multime
-const LATURA_MEDIC = 6;            // px
-const RAZA_DRONA = 10;             // px
+const CULOARE_TRASEU_MEDIC = 'rgba(212,72,63,0.9)'; // linia punctata de la echipaj la pacient
+const LINIE_TRASEU = [8, 6];      // px
+const FOND_MEDIC = '#f3e3e3';      // insigna echipajului SMURD (stil iconite decor.js)
+const DISTANTA_IN_CORT = 5;       // m: mai aproape de cort = echipaj in asteptare
 const CULOARE_FUNDAL_ETICHETA = 'rgba(11,15,20,0.8)'; // fundal inchis sub numele dronelor
 const CULORI_FAR = ['#d4483f', '#3b82c4']; // rosu / albastru, ca la girofar
 const RAZA_FAR = 24;               // px, lumina farului in jurul dronei
@@ -43,9 +44,8 @@ const CULOARE_ALERTA = '#d9a33f';  // cerc in jurul unei alerte in asteptare (ga
 const CULOARE_CONFIRMAT = '#d4483f'; // cerc dupa Confirma (rosu de stare)
 const RAZA_ALERTA = 14;            // px
 const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
-const LINII_JURNAL = 6;            // cate mesaje recente arata panoul
+const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
-const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
 let ultimulBeep = 0;               // ms, ora ultimului beep al farului
@@ -62,17 +62,16 @@ function randValoare(nume, id) {
   return '<div class="rand"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></div>';
 }
 
+// Panoul: ce protocol ruleaza, alerta de decis, flota, echipajele, jurnal. Nimic altceva.
 function construiestePanou() {
   document.getElementById('panou').innerHTML =
-    sectiune('Alerte', '<div id="carduri"></div><div id="fara-alerte" class="eticheta">Nicio alerta in verificare</div>') +
+    sectiune('Protocol activ', '<ol id="pasi" class="pasi">' +
+      Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
+      '</ol><div id="descriere-pas" class="descriere-pas"></div>') +
+    sectiune('Alerta', '<div id="carduri"></div><div id="fara-alerte" class="eticheta">Nicio alerta. Dronele patruleaza.</div>') +
     sectiune('Flota drone', Festival.drone.map(randDrona).join('')) +
-    sectiune('Telemetrie', randValoare('Temperatura aer', 'tel-temp') + randValoare('WBGT (stres termic)', 'tel-wbgt') +
-      randValoare('Oameni pe teren', 'tel-oameni')) +
-    sectiune('Simulare', '<div id="viteze" class="butoane-viteza">' +
-      VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-      '<button id="pauza">Pauza</button></div>') +
+    sectiune('Echipaje SMURD', Festival.medici.map(function (m, i) { return randValoare(m.id, 'medic-' + i); }).join('')) +
     sectiune('Jurnal', '<div id="jurnal"></div>');
-  document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
 
 function indicator(nume, id) {
@@ -82,28 +81,43 @@ function indicator(nume, id) {
 function construiesteAntet() {
   const antet = document.createElement('header');
   antet.id = 'antet';
-  antet.innerHTML = '<div><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
-    '<div class="indicatori">' + indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') +
-    indicator('Acoperire', 'acoperire') + '<span id="live" class="pastila"></span></div>';
+  antet.innerHTML = '<div class="marca"><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
+    indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') + indicator('WBGT', 'tel-wbgt') +
+    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') +
+    '<div id="viteze" class="segmente">' +
+    VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
+    '<button id="pauza">Pauza</button></div><span id="live" class="pastila"></span>';
   document.body.prepend(antet);
+  document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
 
-// Muta canvasul intr-un cadru, ca butoanele de zoom sa stea peste coltul din dreapta jos al hartii
+// Harta cat mai mare in spatiul liber, cu proportia 1000x600 pastrata
+function potrivesteHarta() {
+  const cadru = document.getElementById('cadru-harta');
+  const latime = Math.min(cadru.clientWidth, cadru.clientHeight * Festival.cfg.W / Festival.cfg.H);
+  document.getElementById('interior-harta').style.width = latime + 'px';
+}
+
+// Muta canvasul intr-un cadru, cu butoanele de zoom peste coltul din dreapta sus al hartii
 function construiesteButoaneHarta() {
   const harta = document.getElementById('harta');
   const cadru = document.createElement('div');
   cadru.id = 'cadru-harta';
+  const interior = document.createElement('div');
+  interior.id = 'interior-harta';
   harta.parentNode.insertBefore(cadru, harta);
-  cadru.appendChild(harta);
+  cadru.appendChild(interior);
+  interior.appendChild(harta);
+  window.addEventListener('resize', potrivesteHarta);
   const butoane = document.createElement('div');
   butoane.className = 'butoane-harta';
   butoane.innerHTML = '<button data-zoom="1.25" aria-label="Mareste">+</button>' +
-    '<button data-zoom="0.8" aria-label="Micsoreaza">-</button><button id="ansamblu">Ansamblu</button>';
+    '<button data-zoom="0.8" aria-label="Micsoreaza">-</button><button id="ansamblu" aria-label="Toata harta">&#9635;</button>';
   butoane.addEventListener('click', function (e) {
     if (e.target.id === 'ansamblu') Festival.camera.reseteaza();
     else if (e.target.dataset.zoom) Festival.camera.mareste(Number(e.target.dataset.zoom));
   });
-  cadru.appendChild(butoane);
+  interior.appendChild(butoane);
 }
 
 function randDrona(d) {
@@ -178,12 +192,21 @@ function deseneazaDirectii() {
   ctxDesen.lineWidth = 1;
 }
 
+// Traseul echipajului: linie punctata rosie pana la pacient (insigna o pune deseneazaEtichete)
 function deseneazaMedici() {
   const px = Festival.cfg.PX;
-  ctxDesen.fillStyle = CULOARE_MEDIC;
+  ctxDesen.strokeStyle = CULOARE_TRASEU_MEDIC;
+  ctxDesen.lineWidth = 3;
+  ctxDesen.setLineDash(LINIE_TRASEU);
   Festival.medici.forEach(function (m) {
-    ctxDesen.fillRect(m.x * px - LATURA_MEDIC / 2, m.y * px - LATURA_MEDIC / 2, LATURA_MEDIC, LATURA_MEDIC);
+    if (!m.tinta) return;
+    ctxDesen.beginPath();
+    ctxDesen.moveTo(m.x * px, m.y * px);
+    ctxDesen.lineTo(m.tinta.x * px, m.tinta.y * px);
+    ctxDesen.stroke();
   });
+  ctxDesen.setLineDash([]);
+  ctxDesen.lineWidth = 1;
 }
 
 function cerc(x, y, raza) {
@@ -285,31 +308,46 @@ function deseneazaTeren() {
 // Dupa camera.gata: textele raman la 16 px si drepte in orice vedere. vedere = transformarea camerei.
 function deseneazaEtichete(vedere) {
   const px = Festival.cfg.PX;
-  function scrie(text, xMetri, yMetri, dx, dy) {
-    const p = vedere.transformPoint({ x: xMetri * px, y: yMetri * px });
-    ctxHarta.fillText(text, p.x + dx, p.y + dy);
-  }
   ctxHarta.font = FONT_HARTA;
   ctxHarta.textBaseline = 'top';
   ctxHarta.textAlign = 'left';
   ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-  Object.keys(NUME_LOCURI).forEach(function (cheie) {
-    const z = Festival.harta[cheie];
-    scrie(NUME_LOCURI[cheie], z.x, z.y, DECALAJ_TEXT, DECALAJ_TEXT);
+  Festival.turnuri.forEach(function (t) { eticheta(t.id, vedere.transformPoint({ x: t.x * px, y: t.y * px }), DECALAJ_TEXT * 1.5, -DECALAJ_TEXT); });
+  Festival.medici.forEach(function (m, i) {
+    if (!m.tinta && Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT) return;
+    const p = vedere.transformPoint({ x: m.x * px, y: m.y * px });
+    Festival.decor.insigna(ctxHarta, p, FOND_MEDIC, 'cruce', true);
+    eticheta('SMURD ' + (i + 1), p, -28, 22);
   });
-  Festival.turnuri.forEach(function (t) { scrie(t.id, t.x, t.y, DECALAJ_TEXT, -DECALAJ_TEXT); });
-  Festival.drone.forEach(function (d) {
-    // In doc dronele stau la 5 m una de alta: eticheta centrata sub doc, ca sa nu se incalece
-    const inDoc = d.mod === 'doc';
-    const p = vedere.transformPoint({ x: d.x * px, y: d.y * px });
-    const latime = ctxHarta.measureText(d.id).width;
-    const x = inDoc ? p.x - latime / 2 : p.x + RAZA_DRONA + DECALAJ_TEXT / 2;
-    const y = inDoc ? p.y + RAZA_DRONA + DECALAJ_TEXT / 2 : p.y - RAZA_DRONA - DECALAJ_TEXT * 2;
-    ctxHarta.fillStyle = CULOARE_FUNDAL_ETICHETA;
-    ctxHarta.fillRect(x - DECALAJ_TEXT / 2, y - DECALAJ_TEXT / 4, latime + DECALAJ_TEXT, DECALAJ_TEXT * 2.5);
-    ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
-    ctxHarta.fillText(d.id, x, y);
+}
+
+// Text cu fundal inchis, ca sa se citeasca pe iarba
+function eticheta(text, p, dx, dy) {
+  const latime = ctxHarta.measureText(text).width;
+  ctxHarta.fillStyle = CULOARE_FUNDAL_ETICHETA;
+  ctxHarta.fillRect(p.x + dx - 4, p.y + dy - 2, latime + 8, 20);
+  ctxHarta.fillStyle = '#e6e9ec';
+  ctxHarta.fillText(text, p.x + dx, p.y + dy);
+}
+
+function centruCort() {
+  const c = Festival.harta.cort;
+  return { x: c.x + c.w / 2, y: c.y + c.h / 2 };
+}
+
+function actualizeazaMediciPanou() {
+  Festival.medici.forEach(function (m, i) {
+    const el = document.getElementById('medic-' + i);
+    const inCort = Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT;
+    el.textContent = m.tinta ? 'Spre pacient, ' + Math.round(Math.hypot(m.tinta.x - m.x, m.tinta.y - m.y)) + ' m' : inCort ? 'In cort, gata' : 'La pacient';
+    el.className = 'numar stare-medic ' + (m.tinta ? 'pe-drum' : inCort ? '' : 'ajuns');
   });
+}
+
+function actualizeazaProtocol() {
+  const activ = Festival.decor.protocolActiv();
+  document.querySelectorAll('#pasi li').forEach(function (li) { li.classList.toggle('activ', li.dataset.cheie === activ); });
+  document.getElementById('descriere-pas').textContent = Festival.decor.protocoale.find(function (p) { return p.cheie === activ; }).text;
 }
 
 function decideAlerta(a, stare) {
@@ -322,8 +360,8 @@ function creeazaCard(a) {
   card.className = 'card-alerta';
   card.innerHTML = '<div class="titlu-alerta">Persoana cazuta</div>' +
     '<div class="eticheta">' + a.dronaId + ' deasupra, incredere AI ' + Math.round(a.incredere * 100) + '%. Decide operatorul.</div>' +
-    '<canvas width="240" height="160"></canvas>' +
-    '<button class="confirma">Confirma</button><button class="fals">Alarma falsa</button>';
+    '<canvas width="320" height="170"></canvas>' +
+    '<div class="butoane-decizie"><button class="confirma">Confirma</button><button class="fals">Alarma falsa</button></div>';
   card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
   card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
   document.getElementById('carduri').appendChild(card);
@@ -376,7 +414,6 @@ function actualizeazaAntet() {
   document.getElementById('ceas').textContent = ceasText();
   document.getElementById('temperatura').textContent = temperatura;
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
-  document.getElementById('tel-temp').textContent = temperatura;
   document.getElementById('tel-wbgt').textContent = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate).toFixed(1);
   document.getElementById('tel-oameni').textContent = (Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
   live.textContent = ruleaza ? 'LIVE' : 'PAUZA';
@@ -396,6 +433,8 @@ function actualizeazaPanou() {
   actualizeazaAntet();
   actualizeazaViteze();
   actualizeazaDronePanou();
+  actualizeazaMediciPanou();
+  actualizeazaProtocol();
   actualizeazaCarduri();
   document.getElementById('fara-alerte').hidden = Object.keys(carduri).length > 0;
   actualizeazaJurnal();
@@ -419,5 +458,6 @@ function deseneazaTot() {
 construiesteAntet();
 construiesteButoaneHarta();
 construiestePanou();
+potrivesteHarta();
 Festival.deseneaza = deseneazaTot;
 deseneazaTot();

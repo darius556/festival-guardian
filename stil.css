@@ -1,9 +1,10 @@
-/* stil.css: consola de dispecerat SMURD (AGENTS.md sectiunea 11, paleta "PRO UI" a lui Darius).
-   Bara de sus pe toata latimea, harta in stanga, panoul pe sectiuni in dreapta. Fara umbre, fara gradiente. */
+/* stil.css: consola de dispecerat SMURD. O bara sus, harta cat mai mare in stanga, un singur panou in dreapta.
+   Totul pe o grila de 8 px; fara umbre, fara gradiente; culorile de stare doar pentru stare. */
 
 :root {
   --fundal: #0f1419;
-  --suprafata: #141a21;
+  --suprafata: #151b22;
+  --suprafata-2: #1b232c;
   --linie: #263039;
   --text: #e6e9ec;
   --text-slab: #8b96a3;
@@ -13,56 +14,49 @@
   --rosu: #d4483f;
   --text-mic: 12px;
   --text-normal: 14px;
-  --text-mare: 22px;
-  --raza: 4px;
+  --text-mare: 20px;
+  --raza: 6px;
+  --antet: 56px;
+  --panou: 360px;
 }
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
 
 body {
   margin: 0;
+  overflow: hidden;
   background: var(--fundal);
   color: var(--text);
   font: var(--text-normal) / 1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
-.eticheta {
-  color: var(--text-slab);
-}
+.eticheta { color: var(--text-slab); }
+.numar { font-variant-numeric: tabular-nums; }
 
-.numar {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Bara de sus */
+/* Bara de sus: titlu stanga, indicatori + viteza dreapta */
 #antet {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  gap: 24px;
+  height: var(--antet);
+  padding: 0 16px;
   background: var(--suprafata);
   border-bottom: 1px solid var(--linie);
 }
 
-#antet .titlu {
-  margin-right: 12px;
-  font-size: var(--text-mare);
-  font-weight: 600;
-}
+#antet .marca { display: flex; align-items: baseline; gap: 12px; margin-right: auto; }
+#antet .titlu { font-size: var(--text-mare); font-weight: 600; }
 
-.indicatori {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-
-.indicator .numar {
-  margin-left: 8px;
-  font-size: var(--text-mare);
-}
+.indicator { display: flex; flex-direction: column; line-height: 1.2; }
+.indicator .eticheta { font-size: var(--text-mic); }
+.indicator .numar { font-size: var(--text-mare); font-weight: 600; }
 
 .pastila {
-  padding: 2px 8px;
+  padding: 4px 10px;
   font-size: var(--text-mic);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   border: 1px solid currentColor;
   border-radius: var(--raza);
@@ -71,63 +65,66 @@ body {
 .pastila.verde { color: var(--verde); }
 .pastila.galben { color: var(--galben); }
 
+/* Comutator de viteza: un singur rand de butoane lipite */
+.segmente { display: flex; border: 1px solid var(--linie); border-radius: var(--raza); overflow: hidden; }
+.segmente button { padding: 6px 10px; border-radius: 0; background: transparent; border-right: 1px solid var(--linie); }
+.segmente button:last-child { border-right: none; }
+
 /* Harta + panou */
 #aplicatie {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--panou);
   gap: 16px;
+  height: calc(100% - var(--antet));
   padding: 16px;
-  align-items: flex-start;
 }
 
 #cadru-harta {
   position: relative;
-  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  max-width: 1000px;
+  min-height: 0;
 }
 
-/* height: auto pastreaza proportia 1000x600 a canvasului */
-#harta {
-  display: block;
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--linie);
-  border-radius: var(--raza);
-}
+/* Latimea interiorului o pune dispecerat.js (potrivesteHarta), canvasul il umple */
+#interior-harta { position: relative; }
+#harta { display: block; width: 100%; height: auto; border-radius: var(--raza); }
 
 .butoane-harta {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  top: 44px;
+  right: 16px;
   display: flex;
+  flex-direction: column;
   gap: 4px;
 }
 
 .butoane-harta button {
-  min-width: 36px;
-  padding: 6px 10px;
-  background: var(--suprafata);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  font-size: var(--text-mare);
+  background: rgba(21, 27, 34, 0.92);
   border: 1px solid var(--linie);
 }
 
 #panou {
-  flex: 0 0 300px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   background: var(--suprafata);
   border: 1px solid var(--linie);
   border-radius: var(--raza);
 }
 
-#panou section {
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--linie);
-}
-
-#panou section:last-child {
-  border-bottom: none;
-}
+#panou section { padding: 16px; border-bottom: 1px solid var(--linie); }
+#panou section:last-child { border-bottom: none; flex: 1; }
 
 #panou h2 {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
   font-size: var(--text-mic);
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -135,11 +132,23 @@ body {
   color: var(--text-slab);
 }
 
-.rand {
+.rand { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.rand + .rand, .rand + .bara + .rand { margin-top: 12px; }
+
+/* Pasii demo-ului: cel activ e evidentiat */
+.pasi { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; padding: 0; list-style: none; counter-reset: pas; }
+.pasi li {
   display: flex;
-  justify-content: space-between;
-  margin-top: 6px;
+  gap: 10px;
+  padding: 6px 8px;
+  color: var(--text-slab);
+  border-radius: var(--raza);
+  counter-increment: pas;
 }
+.pasi li::before { content: counter(pas); width: 16px; color: var(--text-slab); font-variant-numeric: tabular-nums; }
+.pasi li.activ { color: #fff; background: var(--accent); }
+.pasi li.activ::before { color: #fff; }
+.descriere-pas { margin-top: 8px; font-size: var(--text-mic); color: var(--text-slab); }
 
 /* Butoane */
 button {
@@ -152,17 +161,9 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
+button:disabled { opacity: 0.4; cursor: default; }
 
-/* Butonul ales si butonul Start: singurele cu accent */
-button.activ,
-#start {
-  color: #fff;
-  background: var(--accent);
-}
+button.activ, #start { color: #fff; background: var(--accent); }
 
 #start {
   position: fixed;
@@ -173,70 +174,24 @@ button.activ,
   font-size: var(--text-mare);
 }
 
-.butoane-viteza {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-}
-
-#pauza {
-  grid-column: 1 / -1;
-}
-
 /* Baterie */
-.bara {
-  height: 6px;
-  margin-top: 4px;
-  background: var(--linie);
-  border-radius: var(--raza);
-  overflow: hidden;
-}
-
-.umplere {
-  height: 100%;
-}
-
+.bara { height: 6px; margin-top: 6px; background: var(--linie); border-radius: var(--raza); overflow: hidden; }
+.umplere { height: 100%; }
 .umplere.verde { background: var(--verde); }
 .umplere.galben { background: var(--galben); }
 .umplere.rosu { background: var(--rosu); }
 
 /* Card de alerta: singurul loc rosu din panou */
-.card-alerta {
-  margin-bottom: 8px;
-  padding: 12px;
-  border: 1px solid var(--rosu);
-  border-radius: var(--raza);
-}
+.card-alerta { padding: 12px; background: var(--suprafata-2); border: 1px solid var(--rosu); border-radius: var(--raza); }
+.card-alerta + .card-alerta { margin-top: 8px; }
+.titlu-alerta { font-size: var(--text-mare); font-weight: 600; color: var(--rosu); }
+.card-alerta canvas { display: block; width: 100%; margin: 12px 0; border-radius: var(--raza); }
+.butoane-decizie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.butoane-decizie button { padding: 14px 8px; font-size: var(--text-normal); font-weight: 600; }
+.butoane-decizie .confirma { color: #fff; background: var(--rosu); }
 
-.titlu-alerta {
-  font-size: var(--text-mare);
-  font-weight: 600;
-  color: var(--rosu);
-}
+.stare-medic.pe-drum { color: var(--galben); }
+.stare-medic.ajuns { color: var(--verde); }
 
-.card-alerta canvas {
-  display: block;
-  width: 100%;
-  margin: 8px 0;
-  border-radius: var(--raza);
-}
-
-/* Butoanele operatorului: mari, una sub alta, se citesc de la 3 m */
-.card-alerta button {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 12px;
-  font-size: var(--text-mare);
-}
-
-.card-alerta button.confirma {
-  color: #fff;
-  background: var(--accent);
-}
-
-#jurnal {
-  font-size: var(--text-mic);
-  color: var(--text-slab);
-  font-variant-numeric: tabular-nums;
-}
+#jurnal { font-size: var(--text-mic); color: var(--text-slab); font-variant-numeric: tabular-nums; }
+#jurnal div + div { margin-top: 4px; }
