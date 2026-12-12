@@ -152,6 +152,7 @@ function deseneazaTot() {
   const c = Festival.cfg;
   ctxHarta.fillStyle = CULOARE_TEREN;
   ctxHarta.fillRect(0, 0, c.W * c.PX, c.H * c.PX);
+  Festival.camera.aplica(ctxHarta);
   deseneazaGrila();
   deseneazaLocuri();
   deseneazaZone();
@@ -160,6 +161,7 @@ function deseneazaTot() {
   deseneazaMedici();
   deseneazaDrone();
   deseneazaEtichete();
+  Festival.camera.gata(ctxHarta);
   actualizeazaPanou();
 }
 

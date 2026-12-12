@@ -81,4 +81,5 @@ Format (English, Romanian if the human prefers):
 - **What changed:** the panel has buttons x1 / x30 / x60 / x120 (how fast the day clock runs; the chosen one is blue) and Pauza / Continua, which freezes everything. The two SMURD crews are drawn as small white squares by the medical tent.
 - **Why:** the presenter can slow down the important moments and pause to explain; medics walking to the beacon end the demo.
 - **Test it:** Start, click x30: the clock slows to half a minute per second; x120: fast again. Pauza: everything stops and the button says Continua. White squares sit in the Cort medical.
+- **Camera:** dispecerat.js now calls A's camera (`Festival.camera.aplica` before the map, `gata` after), so keys 1 / 2 / 3 / T change the view.
 - **Key words:** `apasaButonViteza`: changes `Festival.timp.viteza` or `Festival.timp.pauza`; `deseneazaMedici`.
