@@ -23,4 +23,4 @@ Claude Code: `claude mcp add --scope user --header "Authorization: Bearer YOUR_K
 `.gemini/settings.json` uses `{"context":{"fileName":["AGENTS.md","GEMINI.md"]}}` and GEMINI.md imports `@./AGENTS.md`.
 
 ## Optional extra: 5-agent orchestration
-Runner + Mission Control (hackstage-tools repo) and the old 5-agent prompts in `docs/optional/` are extras. MASTERMIND itself is core now: see AGENTS.md 5a. Use them only if the A/B pair is ahead at the 15:00 gate.
+Runner + Mission Control (hackstage-tools repo) and the old 5-agent prompts in `proces/optional/` are extras. MASTERMIND itself is core now: see AGENTS.md 5a. Use them only if the A/B pair is ahead at the 15:00 gate.

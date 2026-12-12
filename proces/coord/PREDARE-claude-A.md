@@ -1,6 +1,6 @@
 # Predare Claude A (Darius) → Claude Martin + agy (12 dec, seara)
 
-Claude A nu mai are usage. Tot ce urmeaza merge prin Claude-ul lui Martin (B) si agy (Gemini). Fisierele lui A (harta.html, harta.js, harta-markeri.css, investigatie.js, lume.js, risc.js, decor.js, tests/) pot fi editate acum de B si agy; notati in coord/status/.
+Claude A nu mai are usage. Tot ce urmeaza merge prin Claude-ul lui Martin (B) si agy (Gemini). Fisierele lui A (harta.html, harta.js, harta-markeri.css, investigatie.js, lume.js, risc.js, decor.js, tests/) pot fi editate acum de B si agy; notati in proces/coord/status/.
 
 ## Build final 1
 - Tag git: `build-final-1` (commitul de mai jos). Live: https://darius556.github.io/festival-guardian/harta.html
@@ -20,5 +20,5 @@ Claude A nu mai are usage. Tot ce urmeaza merge prin Claude-ul lui Martin (B) si
 2. telefon.html centrat pe 390 px (B), daca nu e facut.
 3. qr.html pasul 2: "Apasa Activeaza" (acum scrie "Apasa Start").
 4. slides.html: scoate "20 spitalizati" (fara sursa).
-5. Pitch: docs/pozitionare.md + docs/calcule.md. De verificat: Hajj e in Arabia Saudita (nu Dubai); exemple de companii RO cu drone/AI.
+5. Pitch: proces/pozitionare.md + docs/calcule.md. De verificat: Hajj e in Arabia Saudita (nu Dubai); exemple de companii RO cu drone/AI.
 6. 19:30 freeze, inregistrare demo. Duminica 09:15: repo public (e deja), README cu link live, `/security-review`.

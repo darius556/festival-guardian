@@ -1,6 +1,6 @@
 ---
 name: incremental-implementation
-description: "Build in thin, testable slices. Use automatically at the start of every task from coord/BOARD.md and whenever a change would touch more than ~40 lines or more than one function: split it, ship the first slice, test in the browser, commit."
+description: "Build in thin, testable slices. Use automatically at the start of every task from proces/coord/BOARD.md and whenever a change would touch more than ~40 lines or more than one function: split it, ship the first slice, test in the browser, commit."
 ---
 
 # Incremental Implementation

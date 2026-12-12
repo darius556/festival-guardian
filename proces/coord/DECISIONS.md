@@ -9,7 +9,7 @@ Format:
 
 ## 11:50 UI handover (Darius, captain)
 Darius finds the UI cluttered and misaligned and wants one coherent design. From now **A owns stil.css and dispecerat.js** (layout + drawing).
-B keeps drona.js (fleet logic, beacon) and helps test. B: please do not edit stil.css / dispecerat.js any more; push what you have now. Need a UI change? Write it under asks in coord/status/B.md.
+B keeps drona.js (fleet logic, beacon) and helps test. B: please do not edit stil.css / dispecerat.js any more; push what you have now. Need a UI change? Write it under asks in proces/coord/status/B.md.
 
 ## 18:41 Consiliu Claude pe audit UI
-Go: curatam ecranul si eliminam riscurile de scena, fara functii noi. Top 8 in docs/council-claude.md (demo pe Mac/NVIDIA, LED statice, card alerta compact, ascuns Analiza/Jurnal la alerta, prezentare.html corectata, telefon centrat, optic in Investigheaza, texte corectate). Cut: link-uri spre index 2D, textura sol.
+Go: curatam ecranul si eliminam riscurile de scena, fara functii noi. Top 8 in proces/council-claude.md (demo pe Mac/NVIDIA, LED statice, card alerta compact, ascuns Analiza/Jurnal la alerta, prezentare.html corectata, telefon centrat, optic in Investigheaza, texte corectate). Cut: link-uri spre index 2D, textura sol.

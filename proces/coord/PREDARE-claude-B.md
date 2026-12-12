@@ -21,8 +21,8 @@ Pe Mac, fisierul e copiat in `~/hack/CLAUDE.md`, deci Claude din terminal il cit
 - Dupa fiecare bucata: commit, apoi `git pull --rebase`, apoi `git push`. Daca push-ul e respins pentru ca a pus cineva intre timp, mai faci o data pull --rebase si push.
 - Mesajele de commit incep cu `B: ...` si se termina cu linia:
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
-- Planul valabil e `AGENTS.md` (sectiunea 5b: stilul codului). `CLAUDE.md` din repo inca zice ca B are `dispecerat.js` + `stil.css`. **E depasit:** de la 11:50 (`coord/DECISIONS.md`) A are `stil.css` + `dispecerat.js`.
-- Statusul lui B se tine in `coord/status/B.md`:
+- Planul valabil e `AGENTS.md` (sectiunea 5b: stilul codului). `CLAUDE.md` din repo inca zice ca B are `dispecerat.js` + `stil.css`. **E depasit:** de la 11:50 (`proces/coord/DECISIONS.md`) A are `stil.css` + `dispecerat.js`.
+- Statusul lui B se tine in `proces/coord/status/B.md`:
   - `doing:` ce faci acum;
   - `done:` cele mai noi intai, cu ora;
   - `asks (for A):` ce trebuie sa faca Darius.
@@ -31,7 +31,7 @@ Pe Mac, fisierul e copiat in `~/hack/CLAUDE.md`, deci Claude din terminal il cit
 - `drona.js`: flota, sectoare, alerte, siguranta zborului.
 - `camera.js`: primit de la A azi dupa-amiaza. Contine vederile hartii si livestream-ul dronei.
 - `telefon.html`, `telefon.js`, `telefon.css`: pagina telefonului juriului.
-- `coord/status/B.md`.
+- `proces/coord/status/B.md`.
 
 Ale lui A: `lume.js`, `risc.js`, `decor.js`, `dispecerat.js`, `stil.css`, `index.html`, `raport.*`, `ecran.*`, `prezentare.*`.
 Excepție: Martin a cerut o data explicit o linie in `lume.js` (P0 #8, viteza medicilor). Fa asa ceva doar cand o cere el.
@@ -114,7 +114,7 @@ Darius (A + agy) a mai pus intre timp:
 
 ## 5. Ce e deschis
 
-Cereri pentru A, scrise in `coord/status/B.md`, care la 17:45 nu erau facute:
+Cereri pentru A, scrise in `proces/coord/status/B.md`, care la 17:45 nu erau facute:
 - `dispecerat.js` sa arate alertele in starea `'de verificat'`. Acum `STARI_ACTIVE` nu o contine, deci pana ajunge drona nu apare cerc pe harta.
 - HUD-ul din `dispecerat.js` sa citeasca `drone[].altitudine`. Acum foloseste constantele lui (40 m / 15 m); farul e de fapt la 8 m.
 - Lista de drone sa arate `drone[].status` („La sol - vant/ploaie”). Antetul arata deja vremea.
@@ -131,5 +131,5 @@ Riscuri si lucruri neverificate:
 ## 6. Cum incepi
 
 1. `cd ~/hack/drone-b && git pull --rebase`.
-2. Citeste `coord/status/A.md`, `coord/status/B.md` si `coord/BOARD.md`.
+2. Citeste `proces/coord/status/A.md`, `proces/coord/status/B.md` si `proces/coord/BOARD.md`.
 3. Intreaba-l pe Martin ce vrea acum. Ce iti cere el are prioritate fata de lista de mai sus.

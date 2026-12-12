@@ -18,6 +18,6 @@
 4. Quality pass: header comment, constants block, no magic numbers, functions <= 30 lines (AGENTS.md 5b).
 
 ## Exact prompts for agy
-- "Read AGENTS.md and coord/HANDOFF.md. Do next step 1 only. Use only Festival.rand, no libraries, classic scripts. Grep all .js files before adding any top-level name. Append an entry to docs/EXPLAINED.md. Commit 'A: sectors on map' and push."
+- "Read AGENTS.md and proces/coord/HANDOFF.md. Do next step 1 only. Use only Festival.rand, no libraries, classic scripts. Grep all .js files before adding any top-level name. Append an entry to docs/EXPLAINED.md. Commit 'A: sectors on map' and push."
 - Same prompt for step 2, 3, 4, replacing the step number and commit message.
 - Test each step: double-click index.html, Start, x120, F12 console must be clean.

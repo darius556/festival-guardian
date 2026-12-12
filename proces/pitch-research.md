@@ -52,7 +52,7 @@ Toate faptele sunt marcate explicit: **[VERIFICAT]** = confirmat in sursa public
 
 ## 4. Pozitionare: "Siguranta suprema la festival"
 
-**Ideea centrala (din `docs/pozitionare.md`):** un parinte al carui copil de 15 ani vrea sa mearga la Beach, Please! nu cumpara tehnologie - cumpara **liniste**. Linistea ca, pe langa SMURD, politie si zonele de siguranta ale organizatorului (ex. *The Safe Zone* de la Beach, Please! - **[VERIFICAT]**, [beach-please.ro/news/the-safe-zone](https://beach-please.ro/news/the-safe-zone)), exista un sistem care vede din aer cand cuiva i se face rau si aduce medicii direct la el.
+**Ideea centrala (din `proces/pozitionare.md`):** un parinte al carui copil de 15 ani vrea sa mearga la Beach, Please! nu cumpara tehnologie - cumpara **liniste**. Linistea ca, pe langa SMURD, politie si zonele de siguranta ale organizatorului (ex. *The Safe Zone* de la Beach, Please! - **[VERIFICAT]**, [beach-please.ro/news/the-safe-zone](https://beach-please.ro/news/the-safe-zone)), exista un sistem care vede din aer cand cuiva i se face rau si aduce medicii direct la el.
 
 ### 3 fraze de marketing scurte
 1. **"Siguranta suprema la festival: fiecare om vazut din aer, niciun lesin pierdut in multime."**

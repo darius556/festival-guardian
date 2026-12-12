@@ -57,7 +57,7 @@ const ZONE_URMARITE = [             // zonele din fila Zone: loc din Festival.ha
 ];
 const PERIOADA_TENDINTA = 10;      // minute sim intre doua masuratori pentru sageata de tendinta
 const PRAG_TENDINTA = 0.1;         // oameni/m2: sub asta schimbarea e "stabil"
-const SUBIECT_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9'; // acelasi subiect ca telefon.html si ecran.html (date simulate)
+const SUBIECT_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9'; // acelasi subiect ca telefon.html si echipaj.html (date simulate)
 const SUBIECT_ECHIPAJ = SUBIECT_NTFY; // aplicatia echipajului (echipaj.html): misiune catre ei, raspunsuri de la ei
 const RASPUNSURI_ECHIPAJ = { 'echipaj:accept': 'a acceptat misiunea', 'echipaj:ajuns': 'a ajuns la pacient', 'echipaj:preluat': 'a preluat pacientul' };
 const CANAL_LOCAL = 'festival-guardian'; // BroadcastChannel: telefonul/ecranul deschise pe acelasi calculator

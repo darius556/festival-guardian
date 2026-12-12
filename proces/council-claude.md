@@ -1,7 +1,7 @@
-# Consiliul Claude pe docs/audit-ui.md (12 dec, ~20:10)
+# Consiliul Claude pe proces/audit-ui.md (12 dec, ~20:10)
 
 Skill: `.claude/skills/council` (rubrica: Impact 30, Functionalitate 25, Originalitate 20, Aplicabilitate 15, Prezentare 10).
-Scris fara sa citesc verdictul Gemini (docs/council-verdict.md).
+Scris fara sa citesc verdictul Gemini (proces/council-verdict.md).
 
 ## 1. Judecatorul: cum se schimba scorul
 

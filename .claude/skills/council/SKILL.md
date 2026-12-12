@@ -20,4 +20,4 @@ Score against the official rubric: Impact 30, Functionality 25, Originality 20, 
 **Do:** 1-3 concrete board changes (task, owner, deadline).
 **Cut:** what gets dropped.
 
-Then append the decision to coord/DECISIONS.md.
+Then append the decision to proces/coord/DECISIONS.md.

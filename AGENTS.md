@@ -1,7 +1,7 @@
 # AGENTS.md: the one brief every AI on this team reads first
 
 Claude Code reads this via CLAUDE.md, Gemini/Antigravity via GEMINI.md + .gemini/settings.json, Codex natively.
-Chat apps (ChatGPT, Gemini app) get `BRIEF-pentru-chat.md` pasted in.
+Chat apps (ChatGPT, Gemini app) get `proces/BRIEF-pentru-chat.md` pasted in.
 
 **The humans are coding beginners.** Explain every change in 2-3 simple sentences, say exactly how to test it in the browser,
 and ask for the console output (Chrome: F12 → Console; Safari: Develop → Show JavaScript Console) when something breaks.
@@ -56,14 +56,14 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 | `stil.css` | **B** | look: calm dispatch-console style (section 11), big buttons readable from 3 m |
 | `README.md`, `docs/`, `media/` | anyone, via Codex (friend's MacBook, own folder `drone-codex`) | disclosure, pitch, video |
 
-**Never edit a file you don't own.** Need something from the other file? Write it in `coord/status/<A|B>.md` under "asks" and tell your human.
+**Never edit a file you don't own.** Need something from the other file? Write it in `proces/coord/status/<A|B>.md` under "asks" and tell your human.
 
 ## 5. How we work (every task)
 
 1. `git pull --rebase` before you start.
 2. One small change per request. Smallest change that makes the demo better. No refactors, no "for later".
 3. Say how to test it. Human reloads the page, checks it works and the console has no red errors.
-4. `git add <your files> coord/status/<you>.md` → `git commit -m "A: zones coloured"` → `git pull --rebase` → `git push`.
+4. `git add <your files> proces/coord/status/<you>.md` → `git commit -m "A: zones coloured"` → `git pull --rebase` → `git push`.
 5. If a pull conflicts in a file you don't own: stop and tell your human.
 6. Stuck 15 min? Write the error in your status file, tell your human, try the smaller version.
 7. If it isn't visible in the 90-second demo, don't build it.
@@ -73,8 +73,8 @@ Built at HACKSTAGE, Bucharest, 12-13 Dec 2026, track Live & Festivals.
 
 ## 5a. The master Claude (MASTERMIND)
 
-- A 2nd Claude Code window on Darius's laptop, folder `drone-mastermind`, prompt in `docs/mastermind-prompt.md`. It plans and reviews, never writes .js/.css/.html.
-- **Both humans steer it**: write a goal in `coord/GOALS.md` (or Mission Control "Send goal"), or type to it. It turns goals into the `- A:` / `- B:` NOW lines in BOARD.md.
+- A 2nd Claude Code window on Darius's laptop, folder `drone-mastermind`, prompt in `proces/mastermind-prompt.md`. It plans and reviews, never writes .js/.css/.html.
+- **Both humans steer it**: write a goal in `proces/coord/GOALS.md` (or Mission Control "Send goal"), or type to it. It turns goals into the `- A:` / `- B:` NOW lines in BOARD.md.
 - **Darius is captain**: on disagreement Mastermind writes both options + a recommendation in DECISIONS.md, Darius decides.
 - It runs only when a human says "review" and at each gate (it shares Darius's Claude Pro with builder A, so no timers).
 

@@ -1,6 +1,6 @@
 ---
 name: planner
-description: "Planning specialist for MASTERMIND. Use proactively when turning a goal from coord/GOALS.md into tasks for A and B, or when a feature spans both builders. Read-only: returns a short step plan with file owners, risks and a done-when line per step."
+description: "Planning specialist for MASTERMIND. Use proactively when turning a goal from proces/coord/GOALS.md into tasks for A and B, or when a feature spans both builders. Read-only: returns a short step plan with file owners, risks and a done-when line per step."
 tools: Read, Grep, Glob
 model: inherit
 ---

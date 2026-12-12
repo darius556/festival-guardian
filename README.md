@@ -41,6 +41,15 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 
 ---
 
+## Structura repo
+
+- Radacina: produsul (pagini HTML + scripturi clasice, fara build). Pornesti cu `harta.html`.
+- `assets/`: logo, font Inter, MapLibre si generatorul QR (locale, fara CDN), capturi.
+- `docs/`: documentatie pentru juriu (cum functioneaza, calcule, securitate, pitch, demo).
+- `tests/run.html`: verificari automate (3 rulari identice, seed 42).
+- `tools/`: scriptul care cripteaza datele aplicatiei SMURD.
+- `proces/`: cum am lucrat cu agentii AI (coordonare, review-uri); nu e necesar pentru demo.
+
 ## Cum rulezi local
 
 Nu necesita instalare, npm, bundler sau server.
@@ -72,7 +81,7 @@ Cifre de referinta reale folosite in calibrare: **DJI Dock 3 + Matrice 4TD** (54
 Conform regulamentului HACKSTAGE, declaram transparent toate uneltele AI folosite in realizarea prototipului (codul produsului a fost scris in timpul hackathonului):
 
 - **Claude (Claude Code):** implementarea simularii (`lume.js`, `risc.js`, `drona.js`, `camera.js`, `decor.js`, `dispecerat.js`), harta 3D (`harta.js`, `scena3d.js`, `harta-ui.js`, `harta.css`), paginile mobile (`telefon.html`, `echipaj.*`) si planificare.
-- **Gemini / Antigravity (agy):** modelele 3D (`modele3d.js`), modul film 3D (`film.html`, `film.js`), afisul printabil (`qr.html`), paginile auxiliare (`raport.*`, `ecran.*`, `prezentare.*`), suita de teste (`tests/run.html`), review de cod si documentatie (`README.md`, `docs/demo-script.md`).
+- **Gemini / Antigravity (agy):** modelele 3D (`modele3d.js`), modul film 3D (`film.html`, `film.js`), afisul printabil (`qr.html`), paginile auxiliare (`raport.*`, `prezentare.*`), suita de teste (`tests/run.html`), review de cod si documentatie (`README.md`, `docs/demo-script.md`).
 - **Codex:** revizuire UI, rafinare tipografie si documentatie.
 - **ChatGPT:** brainstorming initial de produs, structurarea argumentelor pentru juriu si verificare text.
 - **Media generata cu AI:** eventualele clipuri video b-roll generate cu Veo sunt etichetate vizibil **"Generat cu AI (Veo)"**; capturile de mai sus si demonstratia produsului sunt inregistrari reale din browser, fara fete, voci sau date personale reale.

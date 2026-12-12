@@ -1,6 +1,6 @@
 # Consiliu final: Claude vs Gemini (12 dec, ~20:20)
 
-Surse: `docs/council-claude.md` (Claude, pe audit-ui.md) si `docs/council-verdict.md` (Gemini, pe site-ul live `?v=1945`, inainte de auditul scris).
+Surse: `proces/council-claude.md` (Claude, pe audit-ui.md) si `proces/council-verdict.md` (Gemini, pe site-ul live `?v=1945`, inainte de auditul scris).
 Nota: Gemini a vazut site-ul inainte de fixurile de la ~19:40-20:00, deci butonul Porneste demo descentrat e deja reparat.
 
 ## Unde suntem de acord

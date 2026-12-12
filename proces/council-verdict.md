@@ -1,13 +1,13 @@
 # Council Verdict: Audit UI & Site Live (Festival Guardian)
 
-**Obiect evaluat:** `docs/audit-ui.md` (12 dec, ~20:00) + inspectie directa in Chrome pe site-ul live `https://darius556.github.io/festival-guardian/harta.html` (versiune live `?v=2110`, testat la `1440x900`, `1280x800` si `telefon.html` la `390x844`, 0 erori in consola, 0 redesenari MapLibre in 2,5 s pe pauza), plus paginile `telefon.html`, `qr.html`, `prezentare.html`, `slides.html`, `raport.html` si `index.html`.
+**Obiect evaluat:** `proces/audit-ui.md` (12 dec, ~20:00) + inspectie directa in Chrome pe site-ul live `https://darius556.github.io/festival-guardian/harta.html` (versiune live `?v=2110`, testat la `1440x900`, `1280x800` si `telefon.html` la `390x844`, 0 erori in consola, 0 redesenari MapLibre in 2,5 s pe pauza), plus paginile `telefon.html`, `qr.html`, `prezentare.html`, `slides.html`, `raport.html` si `index.html`.
 **Metoda:** `.claude/skills/council` (rubrica HACKSTAGE: Impact 30, Functionalitate 25, Originalitate 20, Aplicabilitate 15, Prezentare 10; total 100) + cei 5 consilieri ceruti (**UX**, **Design vizual**, **Jurat hackathon**, **Operator SMURD**, **CEO festival**).
 
 ---
 
-## 0. Delta fata de docs/audit-ui.md: ce e deja reparat live vs. ce e inca rupt live
+## 0. Delta fata de proces/audit-ui.md: ce e deja reparat live vs. ce e inca rupt live
 
-Inspectia pe site-ul live (`?v=2110`) arata ca o parte importanta din problemele din `docs/audit-ui.md` au fost deja rezolvate si publicate, dar au aparut si **3 defecte vizuale majore noi** vizibile direct pe ecran in timpul simularii:
+Inspectia pe site-ul live (`?v=2110`) arata ca o parte importanta din problemele din `proces/audit-ui.md` au fost deja rezolvate si publicate, dar au aparut si **3 defecte vizuale majore noi** vizibile direct pe ecran in timpul simularii:
 
 - **Deja reparat live:** LED-uri scena statice (`0` redesenari MapLibre pe pauza); buton `Porneste demo` centrat; buton `Deschide aplicatia echipajului` retrogradat in secundar cu contur; modal `Investigheaza` cu **TERMIC + OPTIC side-by-side** si zoom; card alerta compact (o singura imagine); drone in doc afisate ca puncte albastre curate fara 8 etichete suprapuse; chip `Tot` eliminat; `prezentare.html` trecut pe tema inchisa `ui-spec` cu link `harta.html?prezentare=1` si Disclosure corect; `telefon.html` centrat impecabil pe `390x844` (`scrollW = 390`).
 - **Inca rupt / nou descoperit live (critic):**
