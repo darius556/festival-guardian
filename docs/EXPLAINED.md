@@ -149,3 +149,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius's DETAIL ask; one look for the whole map.
 - **Test it:** scroll to zoom in on a drone: arms and rotors. Confirma an alert: the beacon still flashes and beeps.
 - **Key words:** `deseneazaFaruri`: beacon light for drones in 'far' mode.
+
+## 11:36  B  dispecerat.js + stil.css  professional dispatch-console look
+- **What changed:** a header bar across the top: "Festival Guardian - Centru de comanda SMURD", live clock, temperature, coverage and a green LIVE pill (amber PAUZA when paused). The right panel is split into titled sections: ALERTE, FLOTA DRONE, TELEMETRIE (air temperature, WBGT heat-stress, 6.000 people), SIMULARE (speeds), JURNAL. Darius's exact palette, 3 text sizes (12/14/22), numbers in fixed-width digits. Buttons + / - / Ansamblu sit on the bottom-right of the map.
+- **Why:** Darius's PRO UI ask: it should look like real control-room software when the jury sees it.
+- **Test it:** reload: header on top, sections on the right. Click + and - on the map (zoom), Ansamblu (back to the whole map). Pause: the pill turns amber.
+- **Key words:** `construiesteAntet`, `construiesteButoaneHarta`, `sectiune`: builds one titled block of the panel.

@@ -1,8 +1,9 @@
 // dispecerat.js: deseneaza tot ce se vede (harta pe canvas + panoul operatorului).
+// Construieste si bara de sus (antet) si butoanele de zoom peste harta, fara sa schimbe index.html.
 // Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, alerte, acoperire, timp, meteo, jurnal.
 // Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza),
 // alerte[].stare ('confirmat' / 'fals') din butoanele operatorului.
-// Foloseste din alte fisiere: ceasText() (lume.js), PRAG_INTOARCERE (drona.js), Festival.camera (camera.js),
+// Foloseste din alte fisiere: ceasText() (lume.js), wbgtDinAer() (risc.js), PRAG_INTOARCERE (drona.js), Festival.camera (camera.js),
 // Festival.decor (decor.js); de aceea dispecerat.js se incarca ultimul.
 // Toate scripturile impart aceleasi nume globale: verifica celelalte fisiere inainte de un const nou.
 
@@ -20,7 +21,7 @@ const FRECVENTA_BEEP = 880;        // Hz
 const DURATA_BEEP = 0.15;          // s
 const VOLUM_BEEP = 0.1;            // 0..1
 const LATURA_DOC = 10;             // px
-const FONT_HARTA = '16px system-ui'; // aceeasi marime ca --text-mic din stil.css
+const FONT_HARTA = '14px system-ui'; // aceeasi marime ca --text-normal din stil.css
 const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
 const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge ceasul zilei
 const NUME_MODURI = { doc: 'In doc', decolare: 'Decoleaza', patrula: 'Patrulare', 'spre-tinta': 'Spre alerta',
@@ -40,24 +41,61 @@ let ctxDesen = ctxHarta;           // unde deseneaza functiile hartii: harta mar
 const carduri = {};                // id alerta -> cardul ei din panou
 let liniiJurnalAfisate = 0;        // rescriem jurnalul doar cand apare un mesaj nou
 
+function sectiune(titlu, continut) {
+  return '<section><h2>' + titlu + '</h2>' + continut + '</section>';
+}
+
+function randValoare(nume, id) {
+  return '<div class="rand"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></div>';
+}
+
 function construiestePanou() {
   document.getElementById('panou').innerHTML =
-    '<h1>Festival Guardian</h1>' +
-    '<div id="carduri"></div>' +
-    '<div class="eticheta">Ora</div><div id="ceas" class="valoare-mare"></div>' +
-    '<div class="eticheta">Temperatura</div><div id="temperatura" class="valoare-mare"></div>' +
-    '<div class="eticheta">Acoperire</div><div id="acoperire" class="valoare-mare"></div>' +
-    '<div class="eticheta">Viteza</div><div id="viteze" class="butoane-viteza">' +
-    VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div>' +
-    '<div class="eticheta">Drone</div>' + Festival.drone.map(randDrona).join('') +
-    '<div class="eticheta">Jurnal</div><div id="jurnal"></div>';
+    sectiune('Alerte', '<div id="carduri"></div><div id="fara-alerte" class="eticheta">Nicio alerta in verificare</div>') +
+    sectiune('Flota drone', Festival.drone.map(randDrona).join('')) +
+    sectiune('Telemetrie', randValoare('Temperatura aer', 'tel-temp') + randValoare('WBGT (stres termic)', 'tel-wbgt') +
+      randValoare('Oameni pe teren', 'tel-oameni')) +
+    sectiune('Simulare', '<div id="viteze" class="butoane-viteza">' +
+      VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
+      '<button id="pauza">Pauza</button></div>') +
+    sectiune('Jurnal', '<div id="jurnal"></div>');
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
 
+function indicator(nume, id) {
+  return '<span class="indicator"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></span>';
+}
+
+function construiesteAntet() {
+  const antet = document.createElement('header');
+  antet.id = 'antet';
+  antet.innerHTML = '<div><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
+    '<div class="indicatori">' + indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') +
+    indicator('Acoperire', 'acoperire') + '<span id="live" class="pastila"></span></div>';
+  document.body.prepend(antet);
+}
+
+// Muta canvasul intr-un cadru, ca butoanele de zoom sa stea peste coltul din dreapta jos al hartii
+function construiesteButoaneHarta() {
+  const harta = document.getElementById('harta');
+  const cadru = document.createElement('div');
+  cadru.id = 'cadru-harta';
+  harta.parentNode.insertBefore(cadru, harta);
+  cadru.appendChild(harta);
+  const butoane = document.createElement('div');
+  butoane.className = 'butoane-harta';
+  butoane.innerHTML = '<button data-zoom="1.25" aria-label="Mareste">+</button>' +
+    '<button data-zoom="0.8" aria-label="Micsoreaza">-</button><button id="ansamblu">Ansamblu</button>';
+  butoane.addEventListener('click', function (e) {
+    if (e.target.id === 'ansamblu') Festival.camera.reseteaza();
+    else if (e.target.dataset.zoom) Festival.camera.mareste(Number(e.target.dataset.zoom));
+  });
+  cadru.appendChild(butoane);
+}
+
 function randDrona(d) {
-  return '<div class="rand-drona"><span>' + d.id + '</span><span id="mod-' + d.id + '" class="eticheta"></span>' +
-    '<span id="baterie-' + d.id + '"></span></div>' +
+  return '<div class="rand"><span>' + d.id + ' <span id="mod-' + d.id + '" class="eticheta"></span></span>' +
+    '<span id="baterie-' + d.id + '" class="numar"></span></div>' +
     '<div class="bara"><div id="umplere-' + d.id + '" class="umplere"></div></div>';
 }
 
@@ -206,7 +244,7 @@ function creeazaCard(a) {
   const card = document.createElement('div');
   card.className = 'card-alerta';
   card.innerHTML = '<div class="titlu-alerta">Persoana cazuta</div>' +
-    '<div class="eticheta">' + a.dronaId + ' deasupra, incredere ' + Math.round(a.incredere * 100) + '%</div>' +
+    '<div class="eticheta">' + a.dronaId + ' deasupra, incredere AI ' + Math.round(a.incredere * 100) + '%. Decide operatorul.</div>' +
     '<canvas width="240" height="160"></canvas>' +
     '<button class="confirma">Confirma</button><button class="fals">Alarma falsa</button>';
   card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
@@ -254,18 +292,35 @@ function actualizeazaJurnal() {
   }).join('');
 }
 
-function actualizeazaPanou() {
+function actualizeazaAntet() {
+  const temperatura = Festival.meteo.temp.toFixed(1) + ' °C';
+  const ruleaza = !Festival.timp.pauza;
+  const live = document.getElementById('live');
   document.getElementById('ceas').textContent = ceasText();
-  document.getElementById('temperatura').textContent = Festival.meteo.temp.toFixed(1) + ' °C';
+  document.getElementById('temperatura').textContent = temperatura;
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
+  document.getElementById('tel-temp').textContent = temperatura;
+  document.getElementById('tel-wbgt').textContent = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate).toFixed(1);
+  document.getElementById('tel-oameni').textContent = (Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
+  live.textContent = ruleaza ? 'LIVE' : 'PAUZA';
+  live.className = 'pastila ' + (ruleaza ? 'verde' : 'galben');
+}
+
+function actualizeazaViteze() {
   document.querySelectorAll('#viteze [data-viteza]').forEach(function (b) {
     b.classList.toggle('activ', Number(b.dataset.viteza) === Festival.timp.viteza);
   });
   const pauza = document.getElementById('pauza');
   pauza.disabled = Boolean(document.getElementById('start')); // bucla porneste abia la Start
   pauza.textContent = Festival.timp.pauza && !pauza.disabled ? 'Continua' : 'Pauza';
+}
+
+function actualizeazaPanou() {
+  actualizeazaAntet();
+  actualizeazaViteze();
   actualizeazaDronePanou();
   actualizeazaCarduri();
+  document.getElementById('fara-alerte').hidden = Object.keys(carduri).length > 0;
   actualizeazaJurnal();
 }
 
@@ -283,6 +338,8 @@ function deseneazaTot() {
   actualizeazaPanou();
 }
 
+construiesteAntet();
+construiesteButoaneHarta();
 construiestePanou();
 Festival.deseneaza = deseneazaTot;
 deseneazaTot();

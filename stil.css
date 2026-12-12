@@ -1,28 +1,77 @@
-/* stil.css: aspect de consola de dispecerat (AGENTS.md sectiunea 11).
-   Harta in stanga, panoul operatorului in dreapta, butoane mari lizibile de la 3 m. */
+/* stil.css: consola de dispecerat SMURD (AGENTS.md sectiunea 11, paleta "PRO UI" a lui Darius).
+   Bara de sus pe toata latimea, harta in stanga, panoul pe sectiuni in dreapta. Fara umbre, fara gradiente. */
 
 :root {
   --fundal: #0f1419;
-  --suprafata: #161c23;
-  --linie: #2a323c;
-  --text: #d8dee4;
+  --suprafata: #141a21;
+  --linie: #263039;
+  --text: #e6e9ec;
   --text-slab: #8b96a3;
   --accent: #3b82c4;
-  --verde: #3fa66b;
+  --verde: #3fa36b;
   --galben: #d9a33f;
   --rosu: #d4483f;
-  --text-mic: 16px;
-  --text-mediu: 20px;
-  --text-mare: 28px;
+  --text-mic: 12px;
+  --text-normal: 14px;
+  --text-mare: 22px;
+  --raza: 4px;
 }
 
 body {
   margin: 0;
   background: var(--fundal);
   color: var(--text);
-  font: var(--text-mic) / 1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: var(--text-normal) / 1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
+.eticheta {
+  color: var(--text-slab);
+}
+
+.numar {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Bara de sus */
+#antet {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: var(--suprafata);
+  border-bottom: 1px solid var(--linie);
+}
+
+#antet .titlu {
+  margin-right: 12px;
+  font-size: var(--text-mare);
+  font-weight: 600;
+}
+
+.indicatori {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.indicator .numar {
+  margin-left: 8px;
+  font-size: var(--text-mare);
+}
+
+.pastila {
+  padding: 2px 8px;
+  font-size: var(--text-mic);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  border: 1px solid currentColor;
+  border-radius: var(--raza);
+}
+
+.pastila.verde { color: var(--verde); }
+.pastila.galben { color: var(--galben); }
+
+/* Harta + panou */
 #aplicatie {
   display: flex;
   gap: 16px;
@@ -30,48 +79,82 @@ body {
   align-items: flex-start;
 }
 
-/* Harta ia tot locul ramas langa panou; height: auto pastreaza proportia 1000x600 */
-#harta {
+#cadru-harta {
+  position: relative;
   flex: 1;
   min-width: 0;
   max-width: 1000px;
+}
+
+/* height: auto pastreaza proportia 1000x600 a canvasului */
+#harta {
+  display: block;
+  width: 100%;
   height: auto;
   border: 1px solid var(--linie);
-  border-radius: 4px;
+  border-radius: var(--raza);
+}
+
+.butoane-harta {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  gap: 4px;
+}
+
+.butoane-harta button {
+  min-width: 36px;
+  padding: 6px 10px;
+  background: var(--suprafata);
+  border: 1px solid var(--linie);
 }
 
 #panou {
-  flex: 0 0 280px;
-  padding: 16px;
+  flex: 0 0 300px;
   background: var(--suprafata);
   border: 1px solid var(--linie);
-  border-radius: 4px;
+  border-radius: var(--raza);
 }
 
-#panou h1 {
-  margin: 0 0 16px;
-  font-size: var(--text-mediu);
+#panou section {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--linie);
+}
+
+#panou section:last-child {
+  border-bottom: none;
+}
+
+#panou h2 {
+  margin: 0 0 8px;
+  font-size: var(--text-mic);
   font-weight: 600;
-}
-
-.valoare-mare {
-  font-size: var(--text-mare);
-  font-variant-numeric: tabular-nums;
-}
-
-.eticheta {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--text-slab);
 }
 
+.rand {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+
+/* Butoane */
 button {
   font: inherit;
-  font-size: var(--text-mediu);
-  padding: 12px 24px;
+  padding: 8px 12px;
   color: var(--text);
   background: var(--linie);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--raza);
   cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
 }
 
 /* Butonul ales si butonul Start: singurele cu accent */
@@ -81,45 +164,31 @@ button.activ,
   background: var(--accent);
 }
 
+#start {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 16px 48px;
+  font-size: var(--text-mare);
+}
+
 .butoane-viteza {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 8px;
-  margin-top: 4px;
-}
-
-.butoane-viteza button {
-  padding: 12px 0;
 }
 
 #pauza {
   grid-column: 1 / -1;
 }
 
-button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-
-#start {
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: var(--text-mare);
-  padding: 16px 48px;
-}
-
-.rand-drona {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 8px;
-}
-
+/* Baterie */
 .bara {
-  height: 8px;
+  height: 6px;
+  margin-top: 4px;
   background: var(--linie);
-  border-radius: 4px;
+  border-radius: var(--raza);
   overflow: hidden;
 }
 
@@ -131,15 +200,16 @@ button:disabled {
 .umplere.galben { background: var(--galben); }
 .umplere.rosu { background: var(--rosu); }
 
+/* Card de alerta: singurul loc rosu din panou */
 .card-alerta {
-  margin-bottom: 16px;
+  margin-bottom: 8px;
   padding: 12px;
   border: 1px solid var(--rosu);
-  border-radius: 4px;
+  border-radius: var(--raza);
 }
 
 .titlu-alerta {
-  font-size: var(--text-mediu);
+  font-size: var(--text-mare);
   font-weight: 600;
   color: var(--rosu);
 }
@@ -148,14 +218,16 @@ button:disabled {
   display: block;
   width: 100%;
   margin: 8px 0;
-  border-radius: 4px;
+  border-radius: var(--raza);
 }
 
-/* Butoane una sub alta, pe toata latimea: se citesc de la 3 m */
+/* Butoanele operatorului: mari, una sub alta, se citesc de la 3 m */
 .card-alerta button {
   display: block;
   width: 100%;
   margin-top: 8px;
+  padding: 12px;
+  font-size: var(--text-mare);
 }
 
 .card-alerta button.confirma {
@@ -164,5 +236,7 @@ button:disabled {
 }
 
 #jurnal {
+  font-size: var(--text-mic);
   color: var(--text-slab);
+  font-variant-numeric: tabular-nums;
 }
