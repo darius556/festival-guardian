@@ -19,6 +19,8 @@ const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivir
 const STAT_SUSPECT = 180;        // secunde sim nemiscat (3 min) pana la suspect
 const SCOR_SUSPECT = 40;         // doar in zone cel putin galbene
 const INCREDERE_CAZUT = 0.8;     // cat de sigur e AI-ul (doar semnaleaza, omul decide)
+const PRAG_CEATA = 55;           // scor de la care turnurile din raza pornesc (mai multe turnuri cand se incinge)
+const DURATA_CULOAR = 15;        // minute sim pana cand culoarul e deschis si multimea se raspandeste
 const CICLU_CEATA = 20;          // minute sim cat pulverizeaza un turn odata pornit (~10 s real)
 const PAUZA_CEATA = 20;          // minute sim de pauza inainte sa poata reporni
 const PRAG_GALBEN = 40;
@@ -65,7 +67,9 @@ function calculeazaScorZona(zona, x, y, puncte, minuteSim, wbgtAer) {
 }
 
 function adaugaAlertaDensitate(x, y) {
-  const exista = Festival.alerte.some(function (a) { return a.tip === 'densitate' && a.x === x && a.y === y && a.stare !== 'rezolvat'; });
+  const exista = Festival.alerte.some(function (a) {
+    return a.tip === 'densitate' && (a.stare !== 'rezolvat' || Festival.timp.min - a.tAjuns < DURATA_CULOAR);
+  });
   if (exista) return;
   Festival.alerte.push({ id: 'A' + (Festival.alerte.length + 1), tip: 'densitate', x: x, y: y, incredere: 1, dronaId: null, stare: 'nou', tNou: Festival.timp.min });
   Festival.log('Zona prea aglomerata: Deschideti culoar');
@@ -92,15 +96,30 @@ function actualizeazaTurnuri() {
   Festival.turnuri.forEach(function (t) { t.deRacit = false; });
   Festival.zone.forEach(function (rand, r) {
     rand.forEach(function (z, c) {
-      if (z.culoare !== 'rosu') return;
+      if (z.scor < PRAG_CEATA) return;
       const x = c * Z + Z / 2;
       const y = r * Z + Z / 2;
-      if (z.densitate > DENSITATE_FARA_CEATA) { adaugaAlertaDensitate(x, y); return; }
+      if (z.densitate > DENSITATE_FARA_CEATA) { if (z.culoare === 'rosu') adaugaAlertaDensitate(x, y); return; }
       Festival.turnuri.forEach(function (t) { if (Math.hypot(t.x - x, t.y - y) <= RAZA_TURN) t.deRacit = true; });
     });
   });
   Festival.turnuri.forEach(function (t) {
     actualizeazaCicluTurn(t);
+  });
+  deschideCulare();
+}
+
+// Dupa DURATA_CULOAR culoarul e deschis: alerta se rezolva, oamenii din patratul acela pleaca liber
+function deschideCulare() {
+  const Z = Festival.cfg.ZONA;
+  Festival.alerte.forEach(function (a) {
+    if (a.tip !== 'densitate' || a.stare !== 'nou' || Festival.timp.min - a.tNou < DURATA_CULOAR) return;
+    a.stare = 'rezolvat';
+    a.tAjuns = Festival.timp.min;
+    Festival.oameni.forEach(function (om) {
+      if (Math.abs(om.x - a.x) <= Z / 2 && Math.abs(om.y - a.y) <= Z / 2) om.zonaFixa = null;
+    });
+    Festival.log('Culoar deschis: multimea se raspandeste');
   });
 }
 

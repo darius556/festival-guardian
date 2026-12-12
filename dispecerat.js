@@ -43,6 +43,10 @@ const PRAG_BATERIE_GALBEN = 50;    // % sub care bara e galbena
 const CULOARE_ALERTA = '#d9a33f';  // cerc in jurul unei alerte in asteptare (galben de stare)
 const CULOARE_CONFIRMAT = '#d4483f'; // cerc dupa Confirma (rosu de stare)
 const RAZA_ALERTA = 14;            // px
+const PERIOADA_PULS_MS = 1200;     // alerta de densitate pulseaza o data pe secunda si ceva
+const RAZA_PULS = 12;              // m, cat creste inelul alertei de densitate
+const VIDEO_LIVE = 'video/drona-live.mp4'; // clip Veo pus de echipa, folosit doar cu ?video=1 (altfel livestream din canvas)
+const CU_VIDEO = new URLSearchParams(location.search).get('video') === '1';
 const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
@@ -283,12 +287,27 @@ function deseneazaAlerte() {
   ctxDesen.lineWidth = 2;
   Festival.alerte.forEach(function (a) {
     if (STARI_ACTIVE.indexOf(a.stare) < 0) return;
+    if (a.tip === 'densitate') { deseneazaPulsDensitate(a); return; }
     ctxDesen.strokeStyle = a.stare === 'confirmat' ? CULOARE_CONFIRMAT : CULOARE_ALERTA;
     ctxDesen.beginPath();
     ctxDesen.arc(a.x * px, a.y * px, RAZA_ALERTA, 0, 2 * Math.PI);
     ctxDesen.stroke();
   });
   ctxDesen.lineWidth = 1;
+}
+
+// Inel rosu care creste si se stinge: aici trebuie deschis un culoar
+function deseneazaPulsDensitate(a) {
+  const px = Festival.cfg.PX;
+  const faza = (Date.now() % PERIOADA_PULS_MS) / PERIOADA_PULS_MS;
+  ctxDesen.strokeStyle = CULOARE_CONFIRMAT;
+  ctxDesen.globalAlpha = 1 - faza;
+  ctxDesen.lineWidth = 3;
+  ctxDesen.beginPath();
+  ctxDesen.arc(a.x * px, a.y * px, (4 + faza * RAZA_PULS) * px, 0, 2 * Math.PI);
+  ctxDesen.stroke();
+  ctxDesen.globalAlpha = 1;
+  ctxDesen.lineWidth = 2;
 }
 
 // Tot ce e pe teren, fara etichete: folosit si de harta mare, si de livestream
@@ -313,6 +332,9 @@ function deseneazaEtichete(vedere) {
   ctxHarta.textAlign = 'left';
   ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
   Festival.turnuri.forEach(function (t) { eticheta(t.id, vedere.transformPoint({ x: t.x * px, y: t.y * px }), DECALAJ_TEXT * 1.5, -DECALAJ_TEXT); });
+  Festival.alerte.forEach(function (a) {
+    if (a.tip === 'densitate' && a.stare === 'nou') eticheta('Deschideti culoar', vedere.transformPoint({ x: a.x * px, y: a.y * px }), 40, -10);
+  });
   Festival.medici.forEach(function (m, i) {
     if (!m.tinta && Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT) return;
     const p = vedere.transformPoint({ x: m.x * px, y: m.y * px });
@@ -360,12 +382,25 @@ function creeazaCard(a) {
   card.className = 'card-alerta';
   card.innerHTML = '<div class="titlu-alerta">Persoana cazuta</div>' +
     '<div class="eticheta">' + a.dronaId + ' deasupra, incredere AI ' + Math.round(a.incredere * 100) + '%. Decide operatorul.</div>' +
-    '<canvas width="320" height="170"></canvas>' +
+    '<div class="live">' + (CU_VIDEO ? '<video src="' + VIDEO_LIVE + '" muted loop autoplay playsinline hidden></video>' : '') + '<canvas width="320" height="170"></canvas>' +
+    '<span class="eticheta-live">LIVE ' + a.dronaId + '</span></div>' +
     '<div class="butoane-decizie"><button class="confirma">Confirma</button><button class="fals">Alarma falsa</button></div>';
   card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
   card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
+  arataVideoDacaExista(card);
   document.getElementById('carduri').appendChild(card);
   return card;
+}
+
+// Daca echipa a pus un clip Veo in video/, il aratam in locul livestream-ului desenat (etichetat AI)
+function arataVideoDacaExista(card) {
+  const video = card.querySelector('video');
+  if (!video) return;
+  video.addEventListener('loadeddata', function () {
+    video.hidden = false;
+    card.querySelector('canvas').hidden = true;
+    card.querySelector('.eticheta-live').textContent = 'Generat cu AI (Veo)';
+  });
 }
 
 // "Livestream": aceeasi scena, marita in jurul persoanei, cu o cruce de vizare
@@ -395,7 +430,8 @@ function actualizeazaCarduri() {
       carduri[a.id].remove();
       delete carduri[a.id];
     }
-    if (carduri[a.id]) deseneazaLivestream(a, carduri[a.id].querySelector('canvas'));
+    const panza = carduri[a.id] && carduri[a.id].querySelector('canvas');
+    if (panza && !panza.hidden) deseneazaLivestream(a, panza);
   });
 }
 

@@ -179,3 +179,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius: the old UI was cluttered and you could not see the medics.
 - **Test it:** reload, Start; at ~60 s confirm the alert: SMURD 1 walks with a red dashed line to the drone beacon, the panel says "Spre pacient, 40 m".
 - **Key words:** `construiestePanou`, `potrivesteHarta`, `actualizeazaMediciPanou`, `deseneazaMedici`.
+
+## 14:10  A  colours, sprinklers, corridor, Veo slot
+- **What changed:** people are light cream dots with a dark outline (high contrast on grass and on hot zones). The heat map uses a warm ramp only (yellow -> orange -> red, transparent below score 45), stretched over 45-80 where the differences are, so hot spots stand out. Towers now start from score 55 (not only red), so several towers mist when it gets hot (T3 + T5 at ~14:04). The front-pit crush shows a pulsing red ring with "Deschideti culoar"; after 15 sim-minutes the corridor is open, the crowd there spreads out and the alert clears. With `?video=1` the alert card plays `video/drona-live.mp4` (Veo clip, labelled "Generat cu AI (Veo)") instead of the drawn livestream.
+- **Why:** Darius: people were invisible, heat map unreadable, the red square at the stage did nothing, one sprinkler was not enough; and the Veo footage should appear in the live demo.
+- **Test it:** Start: dots clearly visible; at ~45 s the pulsing ring at the stage, gone at ~52 s; at ~65 s T3 and T5 mist too. Drop a clip in video/ and open index.html?video=1.
+- **Key words:** `culoareRisc`, `PRAG_CEATA`, `deschideCulare`, `deseneazaPulsDensitate`, `arataVideoDacaExista`.

@@ -17,13 +17,15 @@ const ROATA = { x: 189, y: 28, r: 8 };           // roata panoramica, m
 const LUMINA_ROATA = 'rgba(180,120,255,0.55)';
 const SPITE_ROATA = 12;
 const RAZA_CEATA = 30;                          // m, ca in risc.js
-const SCOR_INVIZIBIL = 30;                        // sub acest scor celula ramane noaptea curata
-const OPACITATE_CELULA = 0.6;                     // opacitatea unei celule cu scor 100
+const SCOR_INVIZIBIL = 45;                        // sub acest scor celula ramane curata
+const SCOR_MAXIM_CULOARE = 80;                    // de aici in sus: rosu plin (intindem culorile pe 45-80, unde e diferenta)
+const OPACITATE_MIN = 0.18;
+const OPACITATE_CELULA = 0.72;                    // opacitatea unei celule la SCOR_MAXIM_CULOARE
 const CULOARE_GRILA_FINA = 'rgba(200,215,230,0.10)';
 const CULOARE_GRILA_GROASA = 'rgba(200,215,230,0.22)';
 const CELULE_PE_SECTOR = 5;                       // linie mai groasa la fiecare 50 m
-// aliniat cu pragurile din risc.js: sub 40 verde, 40-70 galben, peste 70 rosu
-const GRADIENT_CALDURA = [[0, '#1e3cff'], [0.2, '#8a2be2'], [0.38, '#22c55e'], [0.55, '#facc15'], [0.72, '#ef4444'], [1, '#ef4444']];
+// rampa calda (galben -> portocaliu -> rosu): iese in evidenta pe iarba verde, fara verde/albastru care s-ar pierde
+const GRADIENT_CALDURA = [[0, '#fde047'], [0.5, '#fb923c'], [1, '#dc2626']];
 const PICATURI_PE_INEL = 28;                      // picaturi pe un inel de ceata
 const INELE_CEATA = 3;                            // inele care pleaca din turn, unul dupa altul
 const VITEZA_CEATA = 0.6;                         // cat de repede se extind inelele (pe minut sim)
@@ -46,8 +48,9 @@ const NR_SMOCURI = 1400;                          // smocuri de iarba vizibile d
 const CULOARE_SMOC = 'rgba(120,150,110,0.18)';
 const CULORI_TRICOURI = ['#d9d4c7', '#c96a5a', '#5a8fc9', '#d1b45a', '#8f6ac9', '#5ab39a', '#e0e0e0', '#c98a5a'];
 const CULOARE_PIELE = '#d8b49a';
-const CULOARE_OM_DEPARTE = 'rgba(22,24,30,0.85)';  // puncte inchise pe iarba (ziua)
-const LATURA_OM_DEPARTE = 2.5;                    // px
+const CULOARE_OM_DEPARTE = '#fff4dc';            // crem deschis: contrast mare pe iarba si pe zonele calde
+const CONTUR_OM_DEPARTE = 'rgba(15,18,22,0.85)'; // contur inchis, ca punctul sa nu se piarda pe galben
+const LATURA_OM_DEPARTE = 3.5;                    // px
 const RAZA_CAP = 0.2;                             // m (marit putin, sa se vada pe proiector)
 const LATIME_UMERI = 0.8;                         // m
 const BRAT_DRONA = 1.4;                           // m de la centru la rotor
@@ -70,8 +73,8 @@ const ICONITE = [                                 // stil insigna: patrat rotunj
 ];
 // Harta ilustrata de zi (stil harta oficiala de festival, desenata de noi, amplasare fictiva)
 const ZI = {
-  iarba: '#43a047', dunga: 'rgba(255,255,255,0.05)', alee: '#efe3c4', margineAlee: '#d6c49a',
-  copac: '#2e7d32', luminaCopac: '#66bb6a', umbraCopac: 'rgba(0,0,0,0.22)',
+  iarba: '#4f8a4b', dunga: 'rgba(255,255,255,0.05)', alee: '#efe3c4', margineAlee: '#d6c49a',
+  copac: '#2c5a28', luminaCopac: '#4f8f48', umbraCopac: 'rgba(0,0,0,0.22)',
   scena: '#a21caf', acoperisScena: '#6b21a8', ecran: '#f0abfc',
   bar: '#7e22ce', dungaBar: '#e9d5ff', pergola: '#b08968', cort: '#f5f5f4',
   rama: '#f08a3c'
@@ -298,10 +301,13 @@ function deseneazaOmDetaliat(ctx, om) {
 function deseneazaMultime(ctx) {
   const px = Festival.cfg.PX;
   if (zoomCamera() >= ZOOM_DETALIU) { Festival.oameni.forEach(function (om) { deseneazaOmDetaliat(ctx, om); }); return; }
-  ctx.fillStyle = CULOARE_OM_DEPARTE;
-  Festival.oameni.forEach(function (om) {
-    const lat = om.culcat ? 2 * LATURA_OM_DEPARTE : LATURA_OM_DEPARTE;
-    ctx.fillRect(om.x * px - lat / 2, om.y * px - LATURA_OM_DEPARTE / 2, lat, LATURA_OM_DEPARTE);
+  const l = LATURA_OM_DEPARTE;
+  [[CONTUR_OM_DEPARTE, 1.5], [CULOARE_OM_DEPARTE, 0]].forEach(function (strat) {
+    ctx.fillStyle = strat[0];
+    Festival.oameni.forEach(function (om) {
+      const lat = om.culcat ? 2 * l : l;
+      ctx.fillRect(om.x * px - lat / 2 - strat[1] / 2, om.y * px - l / 2 - strat[1] / 2, lat + strat[1], l + strat[1]);
+    });
   });
 }
 
@@ -345,8 +351,9 @@ function deseneazaFlota(ctx) {
 }
 
 function culoareRisc(scor) {
-  const i = Math.round(Math.max(0, Math.min(1, scor / 100)) * 255) * 4;
-  const alfa = Math.max(0, Math.min(1, (scor - SCOR_INVIZIBIL) / (100 - SCOR_INVIZIBIL))) * OPACITATE_CELULA;
+  const t = Math.max(0, Math.min(1, (scor - SCOR_INVIZIBIL) / (SCOR_MAXIM_CULOARE - SCOR_INVIZIBIL)));
+  const i = Math.round(t * 255) * 4;
+  const alfa = scor < SCOR_INVIZIBIL ? 0 : OPACITATE_MIN + t * (OPACITATE_CELULA - OPACITATE_MIN);
   return 'rgba(' + paleta[i] + ',' + paleta[i + 1] + ',' + paleta[i + 2] + ',' + alfa + ')';
 }
 

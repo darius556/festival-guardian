@@ -185,7 +185,20 @@ button.activ, #start { color: #fff; background: var(--accent); }
 .card-alerta { padding: 12px; background: var(--suprafata-2); border: 1px solid var(--rosu); border-radius: var(--raza); }
 .card-alerta + .card-alerta { margin-top: 8px; }
 .titlu-alerta { font-size: var(--text-mare); font-weight: 600; color: var(--rosu); }
-.card-alerta canvas { display: block; width: 100%; margin: 12px 0; border-radius: var(--raza); }
+.live { position: relative; margin: 12px 0; }
+.live canvas, .live video { display: block; width: 100%; border-radius: var(--raza); }
+.live [hidden] { display: none; }
+.eticheta-live {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 2px 6px;
+  font-size: var(--text-mic);
+  font-weight: 600;
+  color: #fff;
+  background: rgba(212, 72, 63, 0.9);
+  border-radius: var(--raza);
+}
 .butoane-decizie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .butoane-decizie button { padding: 14px 8px; font-size: var(--text-normal); font-weight: 600; }
 .butoane-decizie .confirma { color: #fff; background: var(--rosu); }
