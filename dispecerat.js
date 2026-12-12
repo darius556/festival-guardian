@@ -156,11 +156,25 @@ function construiesteAntet() {
     '<div class="context-antet"><span id="vreme" class="numar"></span><time id="ceas" class="numar"></time><span id="live" class="pastila"></span></div></div>' +
     '<div class="bara-indicatori"><div class="indicatori" aria-label="Indicatori festival">' +
     indicator('Oameni la festival', 'tel-oameni') + indicator('Acoperire drone', 'acoperire') + indicator('Temperatura', 'temperatura') +
-    indicator('Indice termic WBGT', 'tel-wbgt') + indicator('Acoperire ceata', 'acoperire-ceata') + '</div>' +
-    '<div class="control-timp"><span class="eticheta">Viteza simularii</span><div id="viteze" class="segmente">' +
-    VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div></div></div>';
+    indicator('Indice termic WBGT', 'tel-wbgt') + indicator('Acoperire ceata', 'acoperire-ceata') + '</div></div>';
   document.body.prepend(antet);
+  construiesteComenziDemo();
+}
+
+// Comenzile simularii au propriul loc; mutam butonul existent, pastrand evenimentul din lume.js.
+function construiesteComenziDemo() {
+  const demo = document.createElement('footer');
+  demo.id = 'demo';
+  demo.setAttribute('aria-label', 'Comenzi demonstratie');
+  demo.innerHTML = '<div class="demo-titlu"><strong>DEMO</strong><div><b>Simulare festival</b>' +
+    '<span class="eticheta">Date fictive · control pentru prezentare</span></div></div>' +
+    '<div class="demo-comenzi"><div id="viteze" aria-label="Viteza simularii">' +
+    VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
+    '<button id="pauza">Pauza</button></div></div>';
+  document.body.appendChild(demo);
+  const start = document.getElementById('start');
+  start.textContent = 'Porneste demo';
+  demo.querySelector('.demo-comenzi').appendChild(start);
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
 

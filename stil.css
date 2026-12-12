@@ -351,3 +351,26 @@ body.prezentare .link-antet { display: none; }
   #panou { order: 1; max-height: 560px; }
   .apel { top: 0; padding: 16px; }
 }
+
+/* Comenzile demonstratiei ocupa o zona rezervata, separat de operatiuni. */
+:root { --demo: 88px; }
+#aplicatie { height: calc(100% - var(--antet) - var(--demo)); }
+#demo { height: var(--demo); display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 16px 24px; border-top: 1px solid var(--linie); background: var(--suprafata); }
+.demo-titlu { display: flex; align-items: center; gap: 16px; }
+.demo-titlu > strong { padding: 8px 12px; border: 1px solid var(--linie); border-radius: 8px; letter-spacing: 0.1em; font-size: 12px; }
+.demo-titlu b, .demo-titlu .eticheta { display: block; }
+.demo-titlu .eticheta { margin-top: 4px; font-size: 12px; }
+.demo-comenzi { position: relative; flex-shrink: 0; }
+#viteze { display: grid; grid-template-columns: repeat(4, 44px) 156px; gap: 8px; }
+#viteze button { height: 44px; padding: 0; }
+#start { position: absolute; inset: 0 0 auto auto; width: 156px; height: 44px; transform: none; padding: 0; font-size: 14px; border-radius: var(--raza); box-shadow: none; }
+#pauza:disabled { visibility: hidden; }
+.apel { bottom: var(--demo); }
+@media (max-width: 800px) {
+  #aplicatie { height: auto; }
+  #demo { height: auto; flex-wrap: wrap; }
+  .demo-comenzi { max-width: 100%; }
+  #viteze { grid-template-columns: repeat(4, minmax(32px, 44px)) 132px; gap: 4px; }
+  #start { width: 132px; }
+  .apel { bottom: 0; }
+}
