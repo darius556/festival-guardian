@@ -171,12 +171,13 @@ function construiesteComenziDemo() {
     scenariuDemo() +
     '<div class="demo-comenzi"><div id="viteze" aria-label="Viteza simularii">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div></div>';
+    '<button id="pauza">Pauza</button><button id="reporneste" title="Reporneste demo-ul de la 12:00">Restart</button></div></div>';
   document.body.appendChild(demo);
   const start = document.getElementById('start');
   start.textContent = 'Porneste demo';
   demo.querySelector('.demo-comenzi').appendChild(start);
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
+  document.getElementById('reporneste').addEventListener('click', function () { location.reload(); }); // aceeasi seed: demo-ul identic de la capat
 }
 
 // Harta cat mai mare in spatiul liber, cu proportia 1000x600 pastrata
@@ -649,6 +650,7 @@ function actualizeazaViteze() {
   });
   const pauza = document.getElementById('pauza');
   pauza.disabled = Boolean(document.getElementById('start')); // bucla porneste abia la Start
+  document.getElementById('reporneste').disabled = pauza.disabled;
   pauza.textContent = Festival.timp.pauza && !pauza.disabled ? 'Continua' : 'Pauza';
 }
 

@@ -547,3 +547,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## 23:30  B  harta-ui.js, echipaj.*  fara pozitii live ale echipajelor
 - **What changed:** Harta nu mai trimite pozitiile echipajelor (umpleau canalul ntfy.sh si blocau apelul spre telefon). Fila Echipaje din aplicatia SMURD arata acum lista celor 4 echipaje cu postul lor, fara harta live. Pe ntfy raman doar semnalele rare: apelul spre telefon dupa Confirma si misiunea echipajului.
 - **Test it:** echipaj.html → cheia → fila Echipaje: 4 echipaje cu posturile; harta → Confirma → telefonul suna.
+
+## 23:45  B  dispecerat.js + harta.css + stil.css  buton Restart langa Pauza
+- **What changed:** In pastila din dreapta-jos, langa Pauza/Continua, e acum butonul Restart. Reincarca pagina: demo-ul porneste din nou de la 12:00 (aceeasi seed, deci identic), cu butonul Porneste demo.
+- **Test it:** harta.html → Porneste demo → dupa cateva secunde Restart → revii la Porneste demo, ora 12:00.

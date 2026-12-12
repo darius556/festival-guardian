@@ -138,7 +138,7 @@ h1, h2, p { margin: 0; }
 #viteze button { height: 40px; padding: 0; border-radius: 8px; }
 #viteze button.activ { color: #D9E9FF; border-color: #3B6CA9; background: #22487A; }
 #viteze #pauza { margin-left: 8px; width: 148px; background: var(--accent); color: #fff; }
-#pauza:disabled { visibility: hidden; }
+#pauza:disabled, #reporneste:disabled { visibility: hidden; }
 #start { position: absolute; inset: 0 0 auto auto; width: 148px; height: 40px; background: var(--accent); border-radius: 8px; padding: 0; }
 #start::before { content: '\25B6'; margin-right: 8px; font-size: 10px; }
 #start:hover, #viteze #pauza:hover, .butoane-apel .confirma:hover { background: #236DD1; }
