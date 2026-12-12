@@ -62,6 +62,8 @@ const ZONE_URMARITE = [             // zonele din fila Zone: loc din Festival.ha
 const PERIOADA_TENDINTA = 10;      // minute sim intre doua masuratori pentru sageata de tendinta
 const PRAG_TENDINTA = 0.1;         // oameni/m2: sub asta schimbarea e "stabil"
 const SUBIECT_NTFY = 'https://ntfy.sh/festival-guardian-hs26-k7q9'; // acelasi subiect ca telefon.html si ecran.html (date simulate)
+const SUBIECT_ECHIPAJ = 'https://ntfy.sh/fg-smurd-7x4k9m'; // aplicatia echipajului (echipaj.html): misiune catre ei, raspunsuri de la ei
+const RASPUNSURI_ECHIPAJ = { 'echipaj:accept': 'a acceptat misiunea', 'echipaj:ajuns': 'a ajuns la pacient', 'echipaj:preluat': 'a preluat pacientul' };
 const CANAL_LOCAL = 'festival-guardian'; // BroadcastChannel: telefonul/ecranul deschise pe acelasi calculator
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
@@ -74,7 +76,8 @@ const carduri = {};                // id alerta -> cardul ei din panou
 let ultimaSonerie = 0;            // ms, ora ultimului tril al apelului
 let liniiJurnalAfisate = 0;
 const canalLocal = window.BroadcastChannel ? new BroadcastChannel(CANAL_LOCAL) : null;
-const semnaleTrimise = {};          // cheie -> true: fiecare semnal pleaca o singura data
+const semnaleTrimise = {};
+let raspunsEchipaj = '';             // ultimul mesaj de la telefonul echipajului          // cheie -> true: fiecare semnal pleaca o singura data
 const masuratoareZone = { min: -Infinity, densitati: [] }; // ultima masuratoare pentru tendinta        // rescriem jurnalul doar cand apare un mesaj nou
 
 function sectiune(titlu, continut) {
@@ -129,10 +132,10 @@ function construiesteAntet() {
   antet.id = 'antet';
   antet.innerHTML = '<div class="marca"><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
     indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') + indicator('WBGT', 'tel-wbgt') +
-    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') +
+    indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') + indicator('Zbor', 'vreme') +
     '<div id="viteze" class="segmente">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div><a href="ecran.html" target="_blank" class="link-antet">Ecran scena</a><a href="telefon.html" target="_blank" class="link-antet">Telefon</a><a href="raport.html" target="_blank" class="link-antet">Raport</a><span id="live" class="pastila"></span>';
+    '<button id="pauza">Pauza</button></div><a href="ecran.html" target="_blank" class="link-antet">Ecran scena</a><a href="telefon.html" target="_blank" class="link-antet">Telefon</a><a href="echipaj.html" target="_blank" class="link-antet">Echipaj</a><a href="raport.html" target="_blank" class="link-antet">Raport</a><span id="live" class="pastila"></span>';
   document.body.prepend(antet);
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }
@@ -482,7 +485,7 @@ function actualizeazaMonitorizare() {
   document.getElementById('monitorizare').innerHTML = pacienti.map(function (a) {
     const medic = Festival.medici.find(function (m) { return m.tinta === a; });
     const minute = Math.round((a.tAjuns || Festival.timp.min) - a.tNou);
-    const stare = a.stare === 'rezolvat' ? 'Preluat de SMURD' : medic ? 'Echipaj la ' + Math.round(Math.hypot(medic.x - a.x, medic.y - a.y) * Festival.cfg.SCARA) + ' m' : 'Asteapta echipaj';
+    const stare = a.stare === 'rezolvat' ? 'Preluat de SMURD' : raspunsEchipaj ? raspunsEchipaj : medic ? 'Echipaj la ' + Math.round(Math.hypot(medic.x - a.x, medic.y - a.y) * Festival.cfg.SCARA) + ' m' : 'Asteapta echipaj';
     return '<div class="pacient ' + a.stare + '"><div class="rand"><span>Pacient ' + a.id + '</span><span class="numar">' + minute + ' min</span></div>' +
       '<div class="rand"><span class="eticheta">Drona ' + a.dronaId + (a.stare === 'rezolvat' ? '' : ' far deasupra') + '</span><span class="stare-pacient">' + stare + '</span></div></div>';
   }).join('');
@@ -549,10 +552,21 @@ function actualizeazaAntet() {
   document.getElementById('temperatura').textContent = temperatura;
   document.getElementById('acoperire').textContent = Festival.acoperire + '%';
   document.getElementById('acoperire-ceata').textContent = Festival.acoperireCeata + '%';
+  actualizeazaVreme();
   document.getElementById('tel-wbgt').textContent = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate).toFixed(1);
   document.getElementById('tel-oameni').textContent = Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
   live.textContent = ruleaza ? 'LIVE' : 'PAUZA';
   live.className = 'pastila ' + (ruleaza ? 'verde' : 'galben');
+}
+
+// Siguranta zborului din drona.js: vant peste prag sau ploaie -> dronele stau la sol
+function actualizeazaVreme() {
+  const v = Festival.vreme;
+  const el = document.getElementById('vreme');
+  if (!v) return;
+  const laSol = (v.ploaie && OPRIRE_LA_PLOAIE) || v.vantMs > VANT_MAXIM;
+  el.textContent = (v.ploaie ? 'Ploaie' : 'Vant ' + v.vantMs + ' m/s') + (laSol ? ' · la sol' : '');
+  el.className = 'numar' + (laSol ? ' risc-rosu' : '');
 }
 
 function actualizeazaViteze() {
@@ -597,11 +611,34 @@ function actualizeazaZone() {
 }
 
 // Trimite un semnal spre telefonul juriului si ecranul scenei; fara net, demo-ul merge mai departe
-function trimiteSemnal(cheie, mesaj) {
+function trimiteSemnal(cheie, mesaj, subiect) {
   if (semnaleTrimise[cheie] || document.getElementById('start')) return; // dupa Start, o singura data
   semnaleTrimise[cheie] = true;
   if (canalLocal) canalLocal.postMessage(mesaj);
-  fetch(SUBIECT_NTFY, { method: 'POST', body: mesaj }).catch(function () {});
+  fetch(subiect || SUBIECT_NTFY, { method: 'POST', body: mesaj }).catch(function () {});
+}
+
+function zonaLanga(x, y) {
+  const aproape = ZONE_URMARITE.map(function (z) {
+    const d = Festival.harta[z.loc];
+    return { nume: z.nume, dist: Math.hypot(d.x + d.w / 2 - x, d.y + d.h / 2 - y) };
+  }).sort(function (a, b) { return a.dist - b.dist; })[0];
+  return aproape.nume;
+}
+
+// Raspunsurile echipajului (accept / ajuns / preluat) ajung in jurnal si in Monitorizare
+let ascultaDeja = false;
+function ascultaEchipaj() {
+  if (ascultaDeja || !window.EventSource) return;
+  ascultaDeja = true; // conexiunea porneste abia la prima misiune
+  new EventSource(SUBIECT_ECHIPAJ + '/sse').onmessage = function (e) {
+    let date = null;
+    try { date = JSON.parse(e.data); } catch (err) { return; }
+    const text = date && date.event === 'message' && RASPUNSURI_ECHIPAJ[date.message];
+    if (!text) return;
+    raspunsEchipaj = 'SMURD 1 ' + text;
+    Festival.log(raspunsEchipaj + ' (telefon)');
+  };
 }
 
 function zonaCeaMaiFierbinte() {
@@ -613,6 +650,8 @@ function trimiteSemnale() {
   if (Festival.turnuri.some(function (t) { return t.pornit; })) { const zona = zonaCeaMaiFierbinte(); trimiteSemnal('caldura-' + zona, 'caldura:' + zona); }
   Festival.alerte.forEach(function (a) {
     if (a.tip === 'densitate' && a.stare === 'nou') trimiteSemnal('culoar-' + a.id, 'culoar');
+    if (a.tip === 'cazut' && a.stare === 'confirmat' && !document.getElementById('start')) ascultaEchipaj();
+    if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('misiune-' + a.id, 'misiune:' + zonaLanga(a.x, a.y) + ':' + Math.round(a.x) + ':' + Math.round(a.y), SUBIECT_ECHIPAJ);
     if (a.tip === 'cazut' && a.stare === 'verificare') trimiteSemnal('cazut-' + a.id, JSON.stringify({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }));
   });
 }

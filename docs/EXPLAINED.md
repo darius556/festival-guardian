@@ -338,3 +338,7 @@ Ghid rapid pentru echipa si juriu: ce face fiecare fisier in 3 propozitii simple
 ## A, ~14:20: P0 din docs/review.md
 - Ce: ?auto=1 numara cele 3 s doar fara pauza si noteaza ora Confirma; camera auto se muta o singura data pe alerta; tastele nu misca harta cat suna apelul; beep si sonerie tac dupa 15:00; garda pe tinta dronei si pe locul turnului; livestream cu try/finally; semnalele spre ecran/telefon pe un singur BroadcastChannel, cu chei per zona/alerta. P1: antet incape pe 1366 px, legenda stanga jos, sectoarele arata cine zboara acum peste ele. tests/run.html: 8/8 PASS.
 - Test: deschide tests/run.html: trebuie sa scrie PASS 8 / 8.
+
+## A, ~14:40: legatura cu aplicatia echipajului + vremea
+- Ce: la Confirma, dashboard-ul trimite echipajului (echipaj.html, ntfy fg-smurd) "misiune:<zona>:<x>:<y>" o singura data, apoi asculta raspunsurile (a acceptat / a ajuns / a preluat), care apar in jurnal si in Monitorizare. In antet: "Zbor" arata vantul (sau ploaia) si "la sol" peste 12 m/s; link Echipaj.
+- Test: deschide Echipaj pe telefon, Start, Confirma la 14:03: telefonul primeste misiunea; apasa Accept pe telefon: jurnalul scrie "SMURD 1 a acceptat misiunea". index.html?vant=13 arata "la sol".
