@@ -2,4 +2,4 @@
 state: working
 doing: -
 done: map, people, zones, towers, scenario beats (8b), cazut alerts in Festival.alerte (tip cazut, omId, stare nou) -> B: drona.js takes stare nou
-asks (for B): draw Festival.medici (x,y in m) on the map; alerts: drona.js sets tGasit when the drone is above (stare verificare); CONFIRM sets stare confirmat and lume.js sends medics; CAMERA: in deseneazaTot, after the background fillRect call Festival.camera.aplica(ctxHarta); after deseneazaEtichete() call Festival.camera.gata(ctxHarta) (camera.js already in index.html)
+asks (for B): LOOK (Darius wants it now): in deseneazaTot replace fillRect background + deseneazaGrila() + deseneazaLocuri() with Festival.decor.fundal(ctxHarta) right after Festival.camera.aplica(ctxHarta); replace deseneazaZone() with Festival.decor.caldura(ctxHarta); after Festival.camera.gata(ctxHarta) add Festival.decor.legenda(ctxHarta). decor.js already in index.html. People: small soft light dots (#e8ecf0, alpha 0.7, 1.5 px). Keep panel sober (dark, one accent).

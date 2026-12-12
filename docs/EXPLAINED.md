@@ -95,3 +95,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Codex's review: coverage could get stuck at 50%; Pauza before Start did nothing.
 - **Test it:** same as step 4: at 13:46 D2 goes home, D3 takes over, Acoperire stays 100%. Before Start, Pauza is grey.
 - **Key words:** `acoperaSectoareLibere`: every step, gives any uncovered half to the fullest ready drone.
+
+## 12:20  A  decor.js  night festival look + smooth heat map
+- **What changed:** new file decor.js. The map now looks like a festival at night seen from above: dark ground, stage with moving spotlights, warm-lit bars, red-lit medical tent, a ferris wheel, blue mist circles around towers that are on. The square risk tiles are replaced by a smooth heat map (blue -> purple -> green -> yellow -> red) with a legend.
+- **Why:** Darius wants the map to look like a real festival (Beach, Please! style) and the risk to read at a glance.
+- **Test it:** once B swaps 3 lines in dispecerat.js (see asks in coord/status/A.md): reload, Start, watch the heat build at the stage and the left bar.
+- **Key words:** `Festival.decor.fundal`, `Festival.decor.caldura` (each dot leaves a soft warm spot, coloured by risk), `Festival.decor.legenda`.
