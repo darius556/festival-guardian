@@ -1,0 +1,38 @@
+/* Interfata mobila luminoasa, cu zone tactile mari si margini pentru iPhone.
+   Nu citeste si nu modifica Festival. */
+:root { color-scheme: light; font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; color: #172338; background: #f2f4f7; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 520px; min-height: 100vh; min-height: 100dvh; margin: auto; padding: max(20px, env(safe-area-inset-top)) 18px max(20px, env(safe-area-inset-bottom)); }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.marca { font-weight: 700; }
+.insigna { color: #a42b32; background: #fce8e9; border-radius: 20px; padding: 8px 12px; font-size: 13px; font-weight: 700; white-space: nowrap; }
+h1 { font-size: clamp(26px, 7vw, 32px); line-height: 1.16; letter-spacing: -.7px; margin: 18px 0; overflow-wrap: anywhere; }
+p { color: #596575; font-size: 16px; line-height: 1.5; }
+#conexiune { font-size: 14px; min-height: 21px; }
+.card { background: white; border: 1px solid #e4e8ed; border-radius: 28px; padding: 26px 22px; }
+.simbol { display: grid; place-items: center; width: 68px; height: 68px; background: #fae7e8; color: #ce353d; border-radius: 22px; font-size: 48px; font-weight: 600; }
+button { width: 100%; min-height: 60px; padding: 16px; border: 0; border-radius: 18px; font: 600 18px system-ui, sans-serif; background: #eaf0f6; color: #163758; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button:focus-visible { outline: 3px solid #287be0; outline-offset: 3px; }
+button:disabled { opacity: .48; cursor: default; }
+button.principal { background: #16834a; color: #fff; }
+.comutator { display: flex; gap: 6px; background: #f2f4f7; padding: 5px; border-radius: 22px; margin-top: 26px; }
+.comutator button { padding: 14px 6px; font-size: 16px; background: transparent; color: #596575; }
+#disponibil[aria-pressed="true"] { background: #dff3e8; color: #116738; }
+#ocupat[aria-pressed="true"] { background: #ffecd2; color: #85500b; }
+.misiune { min-height: calc(100vh - 130px); min-height: calc(100dvh - 130px); display: flex; flex-direction: column; }
+.eticheta { color: #b52e36; font-size: 14px; font-weight: 700; margin: 0; }
+.valori { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 20px 0; }
+.valori span { display: block; font-size: 13px; color: #596575; }
+.valori strong { display: block; font-size: 30px; font-variant-numeric: tabular-nums; margin-top: 6px; }
+#harta { width: 100%; height: auto; display: block; border-radius: 18px; background: #edf2e9; }
+.far { color: #a42b32; font-weight: 600; font-size: 14px; }
+.far span { display: inline-block; background: #e5484d; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+.legenda, .nota, footer { font-size: 13px; color: #596575; line-height: 1.5; }
+.actiuni { display: grid; gap: 12px; margin-top: auto; padding-top: 18px; }
+#eroare { background: #fff0ef; color: #9e2630; border-radius: 16px; padding: 16px; }
+#rezultat:empty { display: none; }
+#test { margin-top: 16px; }
+footer { margin-top: 24px; text-align: center; }
+[hidden] { display: none !important; }
+@media (max-width: 350px) { main { padding-left: 12px; padding-right: 12px; } .card { padding: 20px 16px; } }

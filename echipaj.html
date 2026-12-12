@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!-- Telefonul echipajului SMURD 1. Incarca numai echipaj.css si echipaj.js.
+     Nu citeste si nu modifica obiectul Festival al dashboard-ului. -->
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f4f7">
+  <title>Echipaj SMURD 1 - Festival Guardian</title>
+  <link rel="stylesheet" href="echipaj.css">
+  <script src="echipaj.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><span class="marca">Festival Guardian</span><span class="insigna">SMURD 1</span></header>
+    <p id="conexiune" role="status">Conectare la dispecerat...</p>
+    <section id="asteptare" class="card">
+      <div class="simbol" aria-hidden="true">+</div>
+      <h1 id="titlu-stare">Echipaj SMURD 1 - Disponibil</h1>
+      <p>La fata locului. Pregatit pentru urmatoarea interventie.</p>
+      <div class="comutator" role="group" aria-label="Disponibilitatea echipajului">
+        <button id="disponibil" aria-pressed="true">Disponibil</button>
+        <button id="ocupat" aria-pressed="false">Ocupat</button>
+      </div>
+      <p id="nota-stare">Asteptam misiunea de la dispecerat.</p>
+    </section>
+    <section id="misiune" class="card misiune" aria-labelledby="titlu-misiune" hidden>
+      <p class="eticheta" id="etapa">Misiune noua</p>
+      <h1 id="titlu-misiune" tabindex="-1">Persoana cazuta</h1>
+      <div class="valori">
+        <div><span>Distanta ramasa</span><strong id="distanta">0 m</strong></div>
+        <div><span>Timp estimat</span><strong id="eta">0:00</strong></div>
+      </div>
+      <div id="navigatie" hidden>
+        <canvas id="harta" width="1000" height="600" role="img" aria-label="Harta festivalului: traseul echipajului spre pacient"></canvas>
+        <p class="far"><span aria-hidden="true"></span>Drona D6 - girofar activ</p>
+        <p class="legenda">Albastru: echipaj · Rosu: pacient</p>
+      </div>
+      <p class="nota">Pozitie si traseu simulate pe harta festivalului. Pastreaza pagina deschisa.</p>
+      <div class="actiuni">
+        <button id="accept" class="principal">Accept misiunea</button>
+        <button id="ajuns" class="principal" hidden>Am ajuns</button>
+        <button id="preluat" hidden disabled>Pacient preluat</button>
+      </div>
+    </section>
+    <p id="rezultat" role="status" aria-live="polite"></p>
+    <p id="eroare" role="alert" hidden></p>
+    <button id="test" hidden>Repeta misiunea de test</button>
+    <footer>Echipaj la fata locului · Date simulate</footer>
+  </main>
+</body>
+</html>
