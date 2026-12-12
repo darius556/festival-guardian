@@ -19,6 +19,8 @@ const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivir
 const STAT_SUSPECT = 180;        // secunde sim nemiscat (3 min) pana la suspect
 const SCOR_SUSPECT = 40;         // doar in zone cel putin galbene
 const INCREDERE_CAZUT = 0.8;     // cat de sigur e AI-ul (doar semnaleaza, omul decide)
+const CICLU_CEATA = 20;          // minute sim cat pulverizeaza un turn odata pornit (~10 s real)
+const PAUZA_CEATA = 20;          // minute sim de pauza inainte sa poata reporni
 const PRAG_GALBEN = 40;
 const PRAG_ROSU = 70;
 
@@ -69,6 +71,22 @@ function adaugaAlertaDensitate(x, y) {
   Festival.log('Zona prea aglomerata: Deschideti culoar');
 }
 
+// Turnul merge un ciclu, apoi se opreste si asteapta; reporneste doar daca zona e tot rosie
+function actualizeazaCicluTurn(t) {
+  const acum = Festival.timp.min;
+  if (t.pornit && acum - t.tPornit >= CICLU_CEATA) {
+    t.pornit = false;
+    t.tOprit = acum;
+    Festival.log('Turn de racire ' + t.id + ' oprit');
+  }
+  const odihnit = t.tOprit === undefined || acum - t.tOprit >= PAUZA_CEATA;
+  if (t.deRacit && !t.pornit && odihnit) {
+    t.pornit = true;
+    t.tPornit = acum;
+    Festival.log('Turn de racire ' + t.id + ' pornit');
+  }
+}
+
 function actualizeazaTurnuri() {
   const Z = Festival.cfg.ZONA;
   Festival.turnuri.forEach(function (t) { t.deRacit = false; });
@@ -82,8 +100,7 @@ function actualizeazaTurnuri() {
     });
   });
   Festival.turnuri.forEach(function (t) {
-    if (t.deRacit && !t.pornit) { Festival.log('Turn de racire ' + t.id + ' pornit'); t.tPornit = Festival.timp.min; }
-    t.pornit = t.pornit || t.deRacit;
+    actualizeazaCicluTurn(t);
   });
 }
 

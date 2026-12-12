@@ -119,3 +119,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** reviewer B's 5 points on commit 90b1825 (the 30 m mist glow around a tower was already drawn by decor.js).
 - **Test it:** press 3 (Drone view): names stay small and straight. Before Start: D1 D2 D3 readable under the docks; click x30, it turns blue.
 - **Key words:** `deseneazaEtichete(vedere)`: places text using the camera's position without zooming it.
+
+## 12:50  A  risc.js  tower no longer stuck on
+- **What changed:** a misting tower now sprays for one cycle (20 sim-minutes, ~10 s), switches off, rests 20 sim-minutes, and only restarts if its zone is still red.
+- **Why:** before, a tower that switched on never switched off (Darius saw the sprinkler stuck forever).
+- **Test it:** Start: T2 sprays at ~35 s, stops at ~45 s ("Turn de racire T2 oprit" in the log), may restart at ~55 s.
+- **Key words:** `actualizeazaCicluTurn`, `CICLU_CEATA`, `PAUZA_CEATA`.
