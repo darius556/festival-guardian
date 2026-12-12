@@ -434,3 +434,9 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** dronele nu zboara peste scena/cort si nici la gard; browserul lucreaza mai putin la fiecare pas (10/s).
 - **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,2%). Pe harta.html liniile punctate ale dronelor nu mai urca peste scena.
 - **Key words:** `capeteBanda` (de unde pana unde merge o banda la un x dat), `faraPublic` (ce nu se numara la acoperire), `seSchimba` (harta-ui.js: scrie doar ce s-a schimbat).
+
+## 18:15  B  drona.js  dronele patruleaza unde e multimea
+- **What changed:** Fiecare drona isi pastreaza sectorul (fasia verticala), dar face zig-zag doar peste dreptunghiul din fasie unde e lumea: zonele de public din lume.js (in fata scenelor, la baruri, food court, iarba din stanga) plus orice celula cu peste 0,5 oameni/m2. Marginile goale ale festivalului sunt traversate doar in drum. La fiecare 10 minute sim traseul se recalculeaza dupa unde e multimea acum. "Acoperire" inseamna acum cati oameni din multime au fost vazuti de o camera in ultimul ciclu, nu cata suprafata.
+- **Why:** Darius: dronele trebuie sa stea deasupra oamenilor, nu deasupra iarbei goale. Ciclurile sunt mai scurte, deci fiecare om e vazut mai des.
+- **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,8%). Pe harta, dronele din sectoarele scenei A raman in fata scenei. Demo-ul e intreg: alarma falsa 12:32, schimb D2 -> D7 13:36-13:40, persoana cazuta 14:02, Rezolvat 14:12.
+- **Key words:** `zonaMultimii` (dreptunghiul cu lume dintr-o fasie), `benziInZona` (zig-zag-ul peste el), `replanificaTrasee` (la 10 min), `calculeazaAcoperire` (% din multime vazuta).
