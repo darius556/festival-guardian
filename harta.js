@@ -46,6 +46,8 @@ const PERIOADA_FAR = 250;             // ms, far rosu/albastru
 const LUNGIME_DIRECTIE_3D = 20 / 3;      // m harta (20 m reali) in fata dronei
 const SEGMENTE_CERC = 32;
 const OPACITATE_CEATA = 0.3;          // norul de ceata al unui turn pornit (turcoaz, diferit de albastrul dronelor)
+const PAS_ROTIRE = 45;                // grade: butoanele / tastele Q si E rotesc harta cu atat
+const RAPORT_PIXELI_MAX = 1.5;        // pe ecrane retina desenam la cel mult 1.5x: mult mai fluid, aproape la fel de clar
 const PERIOADA_DATE = 400;           // ms intre actualizari GeoJSON (workerul MapLibre nu tine pasul la 10/s)
 const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
@@ -451,6 +453,13 @@ function zboaraLaPerspectiva(p) {
     duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR * 1.4, curve: 1.2 });
 }
 
+// Rotire cu butoane/taste (pe touchpad nu ai click dreapta + tras); in urmarire camera nu mai suprascrie rotirea
+function roteste(grade) {
+  ultimaActivitate = Date.now();
+  if (Festival.camera.vedere !== 'ansamblu') Festival.camera.vedere = 'liber';
+  Harta.harta.easeTo({ bearing: Harta.harta.getBearing() + grade, duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR / 2 });
+}
+
 function adaugaPerspective() {
   const bara = document.createElement('div');
   bara.className = 'perspective maplibregl-ctrl';
@@ -464,6 +473,15 @@ function adaugaPerspective() {
     bara.appendChild(b);
   });
   bara.firstChild.classList.add('activ');
+  [['\u27F2', -PAS_ROTIRE, 'Roteste stanga (Q)'], ['\u27F3', PAS_ROTIRE, 'Roteste dreapta (E)']].forEach(function (b) {
+    const buton = document.createElement('button');
+    buton.textContent = b[0];
+    buton.className = 'rotire';
+    buton.setAttribute('aria-label', b[2]);
+    buton.title = b[2];
+    buton.addEventListener('click', function () { roteste(b[1]); });
+    bara.appendChild(buton);
+  });
   Harta.harta.addControl({ onAdd: function () { return bara; }, onRemove: function () { bara.remove(); } }, 'bottom-left');
   Harta.harta.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
 }
@@ -499,7 +517,8 @@ function creeazaHarta() {
   const container = document.getElementById('harta-3d');
   Harta.harta = new maplibregl.Map({
     container: container, center: metriInLngLat(Festival.cfg.W / 2, Festival.cfg.H / 2), zoom: 15.5,
-    pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, attributionControl: false, canvasContextAttributes: { antialias: true },
+    pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, attributionControl: false, canvasContextAttributes: { antialias: false }, pixelRatio: Math.min(window.devicePixelRatio || 1, RAPORT_PIXELI_MAX),
+    fadeDuration: 0,
     style: { version: 8, sources: {}, layers: [{ id: 'fundal', type: 'background', paint: { 'background-color': CULORI.sol } }] }
   });
   Harta.harta.on('load', function () {
@@ -527,7 +546,15 @@ window.Harta = {
   comutaStrat: function (id, vizibil) { Harta.harta.setLayoutProperty(id, 'visibility', vizibil ? 'visible' : 'none'); }
 };
 
-document.addEventListener('keydown', function () { ultimaActivitate = Date.now(); });
+document.addEventListener('keydown', function (e) {
+  ultimaActivitate = Date.now();
+  if (!hartaGata || e.target.tagName === 'INPUT' || document.querySelector('.apel')) return;
+  if (e.key === 'q' || e.key === 'Q') roteste(-PAS_ROTIRE);
+  if (e.key === 'e' || e.key === 'E') roteste(PAS_ROTIRE);
+});
+// Harta 2D veche e ascunsa pe aceasta pagina: nu mai desenam caldura si oamenii pe ea (economie mare de CPU)
+Festival.decor.arataCaldura = false;
+Festival.decor.arataOameni = false;
 const deseneazaOriginal = Festival.deseneaza;
 Festival.deseneaza = function () { deseneazaOriginal(); actualizeazaHarta(); };
 creeazaHarta();

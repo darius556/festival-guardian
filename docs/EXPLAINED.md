@@ -423,3 +423,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** juriul vede harta mare si libera, iar cifrele de analiza raman la un click distanta.
 - **Test it:** harta.html, Porneste demo. Trage si roteste harta printre carduri. Click pe Analiza: se deschide graficul. Pe ecrane mici (sub 860 px inaltime) porneste strans.
 - **Key words:** `noteazaTrend` (o masuratoare pe minut sim, maximul `densitate` din Festival.zone), `deseneazaTrend` (linia pe canvas), `alegeVedere` (butoanele de jos).
+
+## A, ~17:15: rotire si fluiditate pe harta 3D
+- Ce: butoane de rotire in bara de perspective si tastele Q / E (rotesc cu 45 grade, merge si pe touchpad). Pentru fluiditate: harta se deseneaza la cel mult 1.5x pe ecrane retina, fara antialias, iar harta 2D ascunsa nu mai deseneaza caldura si oamenii la fiecare pas.
