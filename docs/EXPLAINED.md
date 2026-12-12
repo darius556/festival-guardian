@@ -125,3 +125,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** before, a tower that switched on never switched off (Darius saw the sprinkler stuck forever).
 - **Test it:** Start: T2 sprays at ~35 s, stops at ~45 s ("Turn de racire T2 oprit" in the log), may restart at ~55 s.
 - **Key words:** `actualizeazaCicluTurn`, `CICLU_CEATA`, `PAUZA_CEATA`.
+
+## 13:00  A  camera.js + decor.js  zoom with detail
+- **What changed:** scroll the mouse wheel on the map to zoom toward the cursor (up to 8x), drag to move; key 1 goes back to the whole map. Zoomed in (2x and more) the map shows detail: people as little figures with coloured shirts (lying people stretched out), grass, towers with a base and a rotating mist cannon, drones with 4 arms, spinning rotors, red/green lights and a dashed circle showing what their camera sees.
+- **Why:** "wow" when the presenter zooms in during the pitch.
+- **Test it:** after B swaps 2 calls (asks in A.md): Start, scroll in on the left bar.
+- **Key words:** `zoomCuRotita`, `Festival.decor.oameni`, `Festival.decor.drone`, `ZOOM_DETALIU`.

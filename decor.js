@@ -1,6 +1,7 @@
 // decor.js: aspectul hartii ca festival noaptea, vazut de sus, si stratul de caldura neted.
-// Citeste: cfg, harta, turnuri, zone, alerte, drone, timp. Scrie: Festival.decor.
-// dispecerat.js: fundal(ctx) in loc de teren/grila/locuri, caldura(ctx) in loc de zone, legenda(ctx) dupa camera.gata.
+// Citeste: cfg, harta, turnuri, zone, oameni, alerte, drone, timp, camera. Scrie: Festival.decor.
+// dispecerat.js: fundal(ctx) in loc de teren/grila/locuri, caldura(ctx) in loc de zone,
+// oameni(ctx) si drone(ctx) (detaliate cand camera e aproape), legenda(ctx) dupa camera.gata.
 
 const CULOARE_NOAPTE = '#0b0f14';               // pamant noaptea
 const CULOARE_ALEE = 'rgba(255,255,255,0.025)'; // texturi discrete de iarba calcata
@@ -41,9 +42,37 @@ const PROTOCOALE = [
   { cheie: 'rotatie', nume: 'Rotatie drone', text: 'Baterie sub 25%: drona se intoarce in doc, alta preia sectorul, acoperirea ramane 100%' }
 ];
 const BANNER = { y: 8, h: 52, latimeChip: 140 };  // px, sus pe mijloc
+const ZOOM_DETALIU = 2;                            // de la acest zoom desenam oameni, drone si turnuri in detaliu
+const NR_SMOCURI = 1400;                          // smocuri de iarba vizibile doar de aproape
+const CULOARE_SMOC = 'rgba(120,150,110,0.18)';
+const CULORI_TRICOURI = ['#d9d4c7', '#c96a5a', '#5a8fc9', '#d1b45a', '#8f6ac9', '#5ab39a', '#e0e0e0', '#c98a5a'];
+const CULOARE_PIELE = '#d8b49a';
+const CULOARE_OM_DEPARTE = 'rgba(232,236,240,0.75)';
+const LATURA_OM_DEPARTE = 2.5;                    // px
+const RAZA_CAP = 0.2;                             // m (marit putin, sa se vada pe proiector)
+const LATIME_UMERI = 0.8;                         // m
+const BRAT_DRONA = 1.4;                           // m de la centru la rotor
+const RAZA_ROTOR = 0.7;                           // m
+const RAZA_VEDERE_DRONA = 10;                     // m, jumatate din latimea benzii vazute de camera
+const CULOARE_DRONA_CORP = '#e8ecf0';
+const CULOARE_DRONA_ACCENT = '#3b82c4';
 const LEGENDA = { x: 16, y: 560, w: 180, h: 8 }; // px, colt stanga jos
 
 const paleta = construiestePaleta();
+const smocuri = genereazaSmocuri();
+
+// Generator separat de Festival.rand, ca decorul sa nu schimbe scenariul
+function genereazaSmocuri() {
+  let x = 7;
+  const urmator = function () { x = (x * 16807) % 2147483647; return x / 2147483647; };
+  const lista = [];
+  for (let i = 0; i < NR_SMOCURI; i++) lista.push({ x: urmator() * Festival.cfg.W, y: urmator() * Festival.cfg.H, u: urmator() * Math.PI });
+  return lista;
+}
+
+function zoomCamera() {
+  return Festival.camera ? Festival.camera.acum.zoom : 1;
+}
 
 // 256 de culori pe gradientul albastru -> mov -> verde -> galben -> rosu
 function construiestePaleta() {
@@ -125,6 +154,85 @@ function deseneazaFundal(ctx) {
   dreptunghi(ctx, h.cort, CULOARE_CORT);
   deseneazaRoata(ctx);
   deseneazaScena(ctx);
+  if (zoomCamera() >= ZOOM_DETALIU) deseneazaSmocuri(ctx);
+}
+
+function deseneazaSmocuri(ctx) {
+  const px = Festival.cfg.PX;
+  ctx.strokeStyle = CULOARE_SMOC;
+  ctx.lineWidth = 0.6;
+  ctx.beginPath();
+  smocuri.forEach(function (s) {
+    ctx.moveTo(s.x * px, s.y * px);
+    ctx.lineTo(s.x * px + Math.cos(s.u) * 2, s.y * px - Math.sin(s.u) * 2);
+  });
+  ctx.stroke();
+}
+
+// De aproape: om vazut de sus (umeri + cap); culcat = intins pe jos
+function deseneazaOmDetaliat(ctx, om) {
+  const px = Festival.cfg.PX;
+  ctx.save();
+  ctx.translate(om.x * px, om.y * px);
+  if (om.culcat) ctx.rotate(Math.PI / 2);
+  ctx.fillStyle = CULORI_TRICOURI[om.id % CULORI_TRICOURI.length];
+  ctx.beginPath();
+  ctx.ellipse(0, om.culcat ? LATIME_UMERI * px : 0, LATIME_UMERI / 2 * px, (om.culcat ? 0.9 : 0.3) * px, 0, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillStyle = CULOARE_PIELE;
+  ctx.beginPath();
+  ctx.arc(0, 0, RAZA_CAP * px, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
+function deseneazaMultime(ctx) {
+  const px = Festival.cfg.PX;
+  if (zoomCamera() >= ZOOM_DETALIU) { Festival.oameni.forEach(function (om) { deseneazaOmDetaliat(ctx, om); }); return; }
+  ctx.fillStyle = CULOARE_OM_DEPARTE;
+  Festival.oameni.forEach(function (om) {
+    const lat = om.culcat ? 2 * LATURA_OM_DEPARTE : LATURA_OM_DEPARTE;
+    ctx.fillRect(om.x * px - lat / 2, om.y * px - LATURA_OM_DEPARTE / 2, lat, LATURA_OM_DEPARTE);
+  });
+}
+
+// Drona: cercul vazut de camera, 4 brate cu rotoare care se invart, corp, lumini de navigatie
+function deseneazaDrona(ctx, d) {
+  const px = Festival.cfg.PX;
+  ctx.save();
+  ctx.translate(d.x * px, d.y * px);
+  if (d.mod !== 'doc') {
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = 'rgba(59,130,196,0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, RAZA_VEDERE_DRONA * px, 0, 2 * Math.PI);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.strokeStyle = CULOARE_DRONA_CORP;
+  ctx.lineWidth = 0.35 * px;
+  for (let i = 0; i < 4; i++) {
+    const u = Math.PI / 4 + i * Math.PI / 2;
+    const rx = Math.cos(u) * BRAT_DRONA * px, ry = Math.sin(u) * BRAT_DRONA * px;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(rx, ry); ctx.stroke();
+    ctx.fillStyle = 'rgba(232,236,240,0.25)';
+    ctx.beginPath(); ctx.arc(rx, ry, RAZA_ROTOR * px, 0, 2 * Math.PI); ctx.fill();
+    const lama = Festival.timp.min * 40 + i;
+    ctx.beginPath();
+    ctx.moveTo(rx - Math.cos(lama) * RAZA_ROTOR * px, ry - Math.sin(lama) * RAZA_ROTOR * px);
+    ctx.lineTo(rx + Math.cos(lama) * RAZA_ROTOR * px, ry + Math.sin(lama) * RAZA_ROTOR * px);
+    ctx.lineWidth = 0.12 * px; ctx.stroke(); ctx.lineWidth = 0.35 * px;
+  }
+  ctx.fillStyle = CULOARE_DRONA_ACCENT;
+  ctx.fillRect(-0.5 * px, -0.5 * px, px, px);
+  ctx.fillStyle = '#ff4d4d'; ctx.fillRect(-0.7 * px, -0.15 * px, 0.25 * px, 0.3 * px);
+  ctx.fillStyle = '#4dff88'; ctx.fillRect(0.45 * px, -0.15 * px, 0.25 * px, 0.3 * px);
+  ctx.restore();
+}
+
+function deseneazaFlota(ctx) {
+  Festival.drone.forEach(function (d) { deseneazaDrona(ctx, d); });
 }
 
 function culoareRisc(scor) {
@@ -167,9 +275,29 @@ function deseneazaPicaturi(ctx, t) {
   ctx.globalAlpha = 1;
 }
 
+// De aproape: baza patrata, catarg si tunul de ceata care se roteste cand pulverizeaza
+function deseneazaTurnDetaliat(ctx, t) {
+  const px = Festival.cfg.PX;
+  ctx.save();
+  ctx.translate(t.x * px, t.y * px);
+  ctx.fillStyle = '#1c232c';
+  ctx.strokeStyle = t.pornit ? CULOARE_TURN_PORNIT : CULOARE_TURN_OPRIT;
+  ctx.lineWidth = 0.15 * px;
+  ctx.fillRect(-1.2 * px, -1.2 * px, 2.4 * px, 2.4 * px);
+  ctx.strokeRect(-1.2 * px, -1.2 * px, 2.4 * px, 2.4 * px);
+  ctx.rotate(t.pornit ? (Festival.timp.min - t.tPornit) * 0.8 : 0);
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.fillRect(-0.3 * px, -0.3 * px, 2 * px, 0.6 * px);
+  ctx.beginPath();
+  ctx.arc(0, 0, 0.6 * px, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.restore();
+}
+
 function deseneazaTurn(ctx, t) {
   const px = Festival.cfg.PX;
   if (t.pornit) deseneazaPicaturi(ctx, t);
+  if (zoomCamera() >= ZOOM_DETALIU) { deseneazaTurnDetaliat(ctx, t); return; }
   ctx.fillStyle = CULOARE_NOAPTE;
   ctx.strokeStyle = t.pornit ? CULOARE_TURN_PORNIT : CULOARE_TURN_OPRIT;
   ctx.lineWidth = 2;
@@ -262,4 +390,4 @@ function deseneazaLegenda(ctx) {
   ctx.restore();
 }
 
-Festival.decor = { fundal: deseneazaFundal, caldura: deseneazaCaldura, legenda: deseneazaLegenda };
+Festival.decor = { fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };

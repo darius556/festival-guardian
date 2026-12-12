@@ -6,13 +6,17 @@ const NETEZIRE = 0.25;           // cat din drum face camera la fiecare desen (~
 const ZOOM_URMARIRE = 2.5;
 const ZOOM_DRONA = 4;
 const DRONA_IMPLICITA = 'D1';
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 8;
+const PAS_ROTITA = 1.15;         // cat mareste o rotire de rotita
 const RAZA_TERMIC = 3;           // m, pata calda a unui om in vederea termica
 const CULOARE_TERMIC_FUNDAL = 'rgba(10,10,14,0.75)';
 const CULOARE_TERMIC_OM = 'rgba(255,190,90,0.55)';
 const AUTO = new URLSearchParams(location.search).get('auto') === '1';
 
 Festival.camera = {
-  vedere: 'ansamblu',            // 'ansamblu' | 'urmarire' | 'drona'
+  vedere: 'ansamblu',            // 'ansamblu' | 'urmarire' | 'drona' | 'liber' (rotita + tras cu mouse-ul)
+  liber: { x: Festival.cfg.W / 2, y: Festival.cfg.H / 2, zoom: 1, unghi: 0 },
   dronaId: DRONA_IMPLICITA,
   termic: false,
   acum: { x: Festival.cfg.W / 2, y: Festival.cfg.H / 2, zoom: 1, unghi: 0 },
@@ -35,6 +39,7 @@ function directieDrona(d) {
 function tintaCamera() {
   const cam = Festival.camera;
   const d = dronaUrmarita();
+  if (cam.vedere === 'liber') return cam.liber;
   if (cam.vedere === 'ansamblu' || !d) return { x: Festival.cfg.W / 2, y: Festival.cfg.H / 2, zoom: 1, unghi: 0 };
   if (cam.vedere === 'urmarire') return { x: d.x, y: d.y, zoom: ZOOM_URMARIRE, unghi: 0 };
   return { x: d.x, y: d.y, zoom: ZOOM_DRONA, unghi: directieDrona(d) };
@@ -84,6 +89,62 @@ Festival.camera.gata = function (ctx) {
   }
   ctx.restore();
 };
+
+// Punctul de pe harta (in px de canvas) aflat sub mouse
+function pozitieMouse(e) {
+  const panza = e.target;
+  const box = panza.getBoundingClientRect();
+  return { x: (e.clientX - box.left) * panza.width / box.width, y: (e.clientY - box.top) * panza.height / box.height };
+}
+
+function intraInLiber() {
+  const cam = Festival.camera;
+  if (cam.vedere === 'liber') return;
+  cam.liber = { x: cam.acum.x, y: cam.acum.y, zoom: cam.acum.zoom, unghi: 0 };
+  cam.vedere = 'liber';
+}
+
+function limiteazaLiber() {
+  const l = Festival.camera.liber;
+  l.zoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, l.zoom));
+  l.x = Math.max(0, Math.min(Festival.cfg.W, l.x));
+  l.y = Math.max(0, Math.min(Festival.cfg.H, l.y));
+}
+
+// Rotita: zoom spre punctul de sub mouse
+function zoomCuRotita(e) {
+  e.preventDefault();
+  intraInLiber();
+  const l = Festival.camera.liber;
+  const px = Festival.cfg.PX;
+  const m = pozitieMouse(e);
+  const dx = (m.x - Festival.cfg.W * px / 2) / px;
+  const dy = (m.y - Festival.cfg.H * px / 2) / px;
+  const zoomNou = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, l.zoom * (e.deltaY < 0 ? PAS_ROTITA : 1 / PAS_ROTITA)));
+  l.x += dx / l.zoom - dx / zoomNou;
+  l.y += dy / l.zoom - dy / zoomNou;
+  l.zoom = zoomNou;
+  limiteazaLiber();
+}
+
+let ultimMouse = null;
+
+function trageHarta(e) {
+  if (!ultimMouse) return;
+  intraInLiber();
+  const m = pozitieMouse(e);
+  const l = Festival.camera.liber;
+  l.x -= (m.x - ultimMouse.x) / (l.zoom * Festival.cfg.PX);
+  l.y -= (m.y - ultimMouse.y) / (l.zoom * Festival.cfg.PX);
+  ultimMouse = m;
+  limiteazaLiber();
+}
+
+const panzaHarta = document.getElementById('harta');
+panzaHarta.addEventListener('wheel', zoomCuRotita, { passive: false });
+panzaHarta.addEventListener('mousedown', function (e) { ultimMouse = pozitieMouse(e); });
+panzaHarta.addEventListener('mousemove', trageHarta);
+window.addEventListener('mouseup', function () { ultimMouse = null; });
 
 document.addEventListener('keydown', function (e) {
   const cam = Festival.camera;
