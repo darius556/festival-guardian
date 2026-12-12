@@ -22,7 +22,6 @@ const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
 const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge ceasul zilei
 const NUME_MODURI = { doc: 'In doc', decolare: 'Decoleaza', patrula: 'Patrulare', 'spre-tinta': 'Spre alerta',
   asteapta: 'Verifica', far: 'Far', intoarcere: 'Se intoarce' };
-const PRAG_BATERIE_ROSU = 25;      // % sub care bara e rosie (drona se intoarce)
 const PRAG_BATERIE_GALBEN = 50;    // % sub care bara e galbena
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
@@ -48,7 +47,7 @@ function randDrona(d) {
 }
 
 function nivelBaterie(baterie) {
-  if (baterie < PRAG_BATERIE_ROSU) return 'rosu';
+  if (baterie < PRAG_INTOARCERE) return 'rosu'; // acelasi prag ca in drona.js
   return baterie < PRAG_BATERIE_GALBEN ? 'galben' : 'verde';
 }
 
@@ -171,7 +170,9 @@ function actualizeazaPanou() {
   document.querySelectorAll('#viteze [data-viteza]').forEach(function (b) {
     b.classList.toggle('activ', Number(b.dataset.viteza) === Festival.timp.viteza);
   });
-  document.getElementById('pauza').textContent = Festival.timp.pauza ? 'Continua' : 'Pauza';
+  const pauza = document.getElementById('pauza');
+  pauza.disabled = Boolean(document.getElementById('start')); // bucla porneste abia la Start
+  pauza.textContent = Festival.timp.pauza && !pauza.disabled ? 'Continua' : 'Pauza';
   actualizeazaDronePanou();
 }
 

@@ -96,6 +96,11 @@ button.activ,
   grid-column: 1 / -1;
 }
 
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 #start {
   position: fixed;
   left: 50%;

@@ -51,18 +51,24 @@ function zboaraSpre(drona, tinta, dt) {
   return false;
 }
 
-// Cea mai incarcata drona din doc preia sectorul; fara inlocuitor sectorul ramane descoperit
 function predaSector(drona) {
-  const libere = Festival.drone.filter(function (d) {
-    return d.mod === 'doc' && d.sector === null && d.baterie >= PRAG_PLECARE;
-  });
-  libere.sort(function (a, b) { return b.baterie - a.baterie; });
-  const inlocuitor = libere[0];
-  Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc' +
-    (inlocuitor ? '; ' + inlocuitor.id + ' preia sectorul' : ''));
-  if (inlocuitor) inlocuitor.sector = drona.sector;
+  Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
   drona.sector = null;
   drona.mod = 'intoarcere';
+}
+
+// Orice sector fara drona il ia cea mai incarcata drona din doc, de indata ce una e gata
+function acoperaSectoareLibere() {
+  SECTOARE.forEach(function (sector, i) {
+    if (Festival.drone.some(function (d) { return d.sector === i; })) return;
+    const gata = Festival.drone.filter(function (d) {
+      return d.mod === 'doc' && d.sector === null && d.baterie >= PRAG_PLECARE;
+    });
+    if (!gata.length) return;
+    gata.sort(function (a, b) { return b.baterie - a.baterie; });
+    gata[0].sector = i;
+    Festival.log(gata[0].id + ' preia sectorul');
+  });
 }
 
 function actualizeazaBaterie(drona, dt) {
@@ -93,11 +99,11 @@ function actualizeazaDrona(drona, dt) {
   drona.punctCurent = (drona.punctCurent + 1) % drona.traseu.length;
 }
 
-// Acoperire = cate sectoare au o drona in aer, din totalul sectoarelor
+// Acoperire = cate sectoare au o drona atribuita (in aer sau decoland chiar acum), din total
 function calculeazaAcoperire() {
   const sectoareAcoperite = new Set();
   Festival.drone.forEach(function (d) {
-    if (d.mod === 'decolare' || d.mod === 'patrula') sectoareAcoperite.add(d.sector);
+    if (d.sector !== null) sectoareAcoperite.add(d.sector);
   });
   Festival.acoperire = Math.round(sectoareAcoperite.size / SECTOARE.length * 100);
 }
@@ -113,5 +119,6 @@ Festival.acoperire = 0;
 
 Festival.pasi.push(function (dt) {
   Festival.drone.forEach(function (d) { actualizeazaDrona(d, dt); });
+  acoperaSectoareLibere();
   calculeazaAcoperire();
 });

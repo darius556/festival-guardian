@@ -89,3 +89,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** demo 52-60 s: D2 starts at 67%, hits 25% around 13:45, flies home and D3 takes off; coverage stays 100%.
 - **Test it:** Start and wait ~55 s (or click x120): at 13:46 D2's bar is red, it says "Se intoarce", D3 takes off and patrols the right half. Acoperire stays 100%. The log line "D2 baterie 25%, se intoarce la doc; D3 preia sectorul" is in `Festival.jurnal`.
 - **Key words:** `predaSector`: hands the sector to the fullest docked drone; `PRAG_INTOARCERE = 25`; `actualizeazaBaterie`.
+
+## 11:14  B  drona.js + dispecerat.js  Codex review fixes for steps 3-4
+- **What changed:** a free half of the map is now picked up by any docked drone as soon as it has 90% battery (before, if no drone was ready at that moment, the half stayed empty forever). The Pauza button is greyed out until Start. The red battery bar uses the same 25% number as the return rule.
+- **Why:** Codex's review: coverage could get stuck at 50%; Pauza before Start did nothing.
+- **Test it:** same as step 4: at 13:46 D2 goes home, D3 takes over, Acoperire stays 100%. Before Start, Pauza is grey.
+- **Key words:** `acoperaSectoareLibere`: every step, gives any uncovered half to the fullest ready drone.
