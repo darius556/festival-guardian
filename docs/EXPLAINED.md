@@ -426,3 +426,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:15: rotire si fluiditate pe harta 3D
 - Ce: butoane de rotire in bara de perspective si tastele Q / E (rotesc cu 45 grade, merge si pe touchpad). Pentru fluiditate: harta se deseneaza la cel mult 1.5x pe ecrane retina, fara antialias, iar harta 2D ascunsa nu mai deseneaza caldura si oamenii la fiecare pas.
+
+## A, ~17:25: pin de drona in vederea generala + harta centrata
+- Ce: cand harta e departe (zoom sub 17.5) drona e din nou pinul albastru cu margine alba, iar farul pulseaza rosu/albastru. Aproape se vad modelele 3D. Vederea generala lasa loc in stanga pentru cardul Flota si jos pentru bara de vederi, deci festivalul sta in centrul spatiului liber.

@@ -45,3 +45,14 @@ body.harta-3d #aplicatie > * { pointer-events: auto; }
   -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); margin: 0 0 16px 16px !important; }
 .maplibregl-ctrl-group button + button { border-top: 1px solid rgba(255, 255, 255, 0.08) !important; }
 .maplibregl-ctrl-group button .maplibregl-ctrl-icon { filter: invert(1); }
+
+/* Vederea de ansamblu (#harta-3d.departe, zoom < ZOOM_MODEL_3D): pinul albastru 2D revine peste stilul din modele3d.js,
+   iar farul isi pastreaza pulsul rosu/albastru (singurul moment aprins al demo-ului). Aproape raman modelele 3D. */
+#harta-3d.departe .marker.drona.drona { background: #0A84FF; border: 2px solid #fff; animation: none; }
+#harta-3d.departe .marker.drona.drona svg { display: block; }
+#harta-3d.departe .marker.drona.drona .id { top: 30px; bottom: auto; }
+#harta-3d.departe .marker.drona.drona.in-doc { opacity: 0.45; }
+#harta-3d.departe .marker.drona.drona.selectata { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35); }
+#harta-3d.departe .marker.drona.drona.far { background: #FF453A; animation: puls-far 1.2s ease-out infinite; }
+#harta-3d.departe .marker.drona.drona.far.far-albastru { background: #0A84FF; }
+#harta-3d .marker.drona.drona.far { animation: puls-far 1.2s ease-out infinite; }

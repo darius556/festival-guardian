@@ -36,7 +36,8 @@ const UNGHI_CAMERA = 64;              // grade, campul vizual orizontal al camer
 const RAPORT_SENZOR = 512 / 640;      // senzor termic 640 x 512: urma pe sol e dreptunghi, nu patrat
 const RAZA_SCANARE = ALTITUDINE_ZBOR_REALA * Math.tan(UNGHI_CAMERA / 2 * Math.PI / 180) / 3; // m harta: jumatate din latimea urmei (~25 m reali)
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
-const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 60, bottom: 90, left: 40, right: 400 } }; // dreapta: loc pentru panou // 162 grade: scena principala jos-centru, ca pe harta oficiala
+const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 72, bottom: 130, left: 330, right: 40 } }; // stanga: cardul Flota (harta-ui.js)
+const ZOOM_MODEL_3D = 17.5;           // sub acest zoom drona e pin albastru 2D (modelul 3D e prea mic), peste el ramane modelul 3D din modele3d.js // 162 grade: scena principala jos-centru, ca pe harta oficiala
 const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
 const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
 const DURATA_URMARIRE = 100;          // ms, un pas de simulare
@@ -527,6 +528,9 @@ function creeazaHarta() {
     adaugaStraturiDinamice();
     adaugaPerspective();
     Harta.map = Harta.harta;
+    const departe = function () { container.classList.toggle('departe', Harta.harta.getZoom() < ZOOM_MODEL_3D); };
+    Harta.harta.on('zoom', departe);
+    departe();
     hartaGata = true;
     vedereGenerala(0);
     actualizeazaHarta();
