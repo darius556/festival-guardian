@@ -41,13 +41,13 @@ const PROTOCOALE = [
   { cheie: 'fals', nume: 'Alarma falsa', text: 'Operatorul a vazut in livestream ca omul doar se odihneste: drona revine la patrulare' },
   { cheie: 'rotatie', nume: 'Rotatie drone', text: 'Baterie sub 25%: drona se intoarce in doc, alta preia sectorul, acoperirea ramane 100%' }
 ];
-const BANNER = { y: 8, h: 52, latimeChip: 140 };  // px, sus pe mijloc
+const BANNER = { y: 536, h: 52, latimeChip: 128 }; // px, jos pe mijloc (sus e scena)
 const ZOOM_DETALIU = 2;                            // de la acest zoom desenam oameni, drone si turnuri in detaliu
 const NR_SMOCURI = 1400;                          // smocuri de iarba vizibile doar de aproape
 const CULOARE_SMOC = 'rgba(120,150,110,0.18)';
 const CULORI_TRICOURI = ['#d9d4c7', '#c96a5a', '#5a8fc9', '#d1b45a', '#8f6ac9', '#5ab39a', '#e0e0e0', '#c98a5a'];
 const CULOARE_PIELE = '#d8b49a';
-const CULOARE_OM_DEPARTE = 'rgba(232,236,240,0.75)';
+const CULOARE_OM_DEPARTE = 'rgba(22,24,30,0.85)';  // puncte inchise pe iarba (ziua)
 const LATURA_OM_DEPARTE = 2.5;                    // px
 const RAZA_CAP = 0.2;                             // m (marit putin, sa se vada pe proiector)
 const LATIME_UMERI = 0.8;                         // m
@@ -61,6 +61,7 @@ const RAZA_COLT_ICON = 8;
 const CONTUR_ICON = '#3a3d42';
 const CONTUR_ICON_IMPORTANT = '#e05a5a';
 const CULOARE_GLIF = '#16181b';
+const FOND_ICON_DRONA = '#dbe7f7';
 const ICONITE = [                                 // stil insigna: patrat rotunjit, contur gros, fond pastel, glif negru
   { loc: 'scena', fond: '#efe6e6', glif: 'casti' },
   { loc: 'barStanga', fond: '#dfe6f5', glif: 'cocktail' },
@@ -68,10 +69,24 @@ const ICONITE = [                                 // stil insigna: patrat rotunj
   { loc: 'umbra', fond: '#dfeadf', glif: 'umbrela' },
   { loc: 'cort', fond: '#f3e3e3', glif: 'cruce', important: true }
 ];
-const LEGENDA = { x: 16, y: 560, w: 180, h: 8 }; // px, colt stanga jos
+// Harta ilustrata de zi (stil harta oficiala de festival, desenata de noi, amplasare fictiva)
+const ZI = {
+  iarba: '#43a047', dunga: 'rgba(255,255,255,0.05)', alee: '#efe3c4', margineAlee: '#d6c49a',
+  copac: '#2e7d32', luminaCopac: '#66bb6a', umbraCopac: 'rgba(0,0,0,0.22)',
+  scena: '#a21caf', acoperisScena: '#6b21a8', ecran: '#f0abfc',
+  bar: '#7e22ce', dungaBar: '#e9d5ff', pergola: '#b08968', cort: '#f5f5f4',
+  rama: '#f08a3c'
+};
+const LATIME_ALEE = 4;                            // m
+const LATIME_DUNGA = 8;                           // m, dungi de iarba tunsa
+const NR_COPACI = 140;
+const RAZA_COPAC = 2.2;                           // m
+const GROSIME_RAMA = 6;                           // px
+const LEGENDA = { x: 18, y: 30, w: 180, h: 8 };  // px, colt stanga sus
 
 const paleta = construiestePaleta();
 const smocuri = genereazaSmocuri();
+const copaci = genereazaCopaci();
 
 // Generator separat de Festival.rand, ca decorul sa nu schimbe scenariul
 function genereazaSmocuri() {
@@ -79,6 +94,20 @@ function genereazaSmocuri() {
   const urmator = function () { x = (x * 16807) % 2147483647; return x / 2147483647; };
   const lista = [];
   for (let i = 0; i < NR_SMOCURI; i++) lista.push({ x: urmator() * Festival.cfg.W, y: urmator() * Festival.cfg.H, u: urmator() * Math.PI });
+  return lista;
+}
+
+// Copaci in grupuri pe margini si langa umbra, departe de multime (generator propriu, fix)
+function genereazaCopaci() {
+  let x = 11;
+  const urmator = function () { x = (x * 16807) % 2147483647; return x / 2147483647; };
+  const grupuri = [{ x: 4, y: 40, w: 5, h: 70 }, { x: 25, y: 112, w: 60, h: 7 }, { x: 115, y: 112, w: 50, h: 7 },
+    { x: 192, y: 75, w: 6, h: 22 }, { x: 140, y: 2, w: 40, h: 8 }, { x: 20, y: 2, w: 45, h: 8 }, { x: 62, y: 96, w: 8, h: 14 }];
+  const lista = [];
+  for (let i = 0; i < NR_COPACI; i++) {
+    const g = grupuri[i % grupuri.length];
+    lista.push({ x: g.x + urmator() * g.w, y: g.y + urmator() * g.h, r: RAZA_COPAC * (0.7 + urmator() * 0.6) });
+  }
   return lista;
 }
 
@@ -150,7 +179,76 @@ function deseneazaRoata(ctx) {
   ctx.stroke();
 }
 
+function alee(ctx, puncte) {
+  const px = Festival.cfg.PX;
+  [[ZI.margineAlee, LATIME_ALEE + 1], [ZI.alee, LATIME_ALEE]].forEach(function (stil) {
+    ctx.strokeStyle = stil[0];
+    ctx.lineWidth = stil[1] * px;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(puncte[0] * px, puncte[1] * px);
+    ctx.bezierCurveTo(puncte[2] * px, puncte[3] * px, puncte[4] * px, puncte[5] * px, puncte[6] * px, puncte[7] * px);
+    ctx.stroke();
+  });
+}
+
+function deseneazaCopaci(ctx) {
+  const px = Festival.cfg.PX;
+  copaci.forEach(function (c) {
+    ctx.fillStyle = ZI.umbraCopac;
+    ctx.beginPath(); ctx.arc((c.x + 0.6) * px, (c.y + 0.6) * px, c.r * px, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = ZI.copac;
+    ctx.beginPath(); ctx.arc(c.x * px, c.y * px, c.r * px, 0, 2 * Math.PI); ctx.fill();
+    ctx.fillStyle = ZI.luminaCopac;
+    ctx.beginPath(); ctx.arc((c.x - c.r * 0.3) * px, (c.y - c.r * 0.3) * px, c.r * 0.45 * px, 0, 2 * Math.PI); ctx.fill();
+  });
+}
+
+function deseneazaScenaZi(ctx) {
+  const px = Festival.cfg.PX;
+  const s = Festival.harta.scena;
+  dreptunghi(ctx, { x: s.x - 4, y: 0, w: s.w + 8, h: s.h + 3 }, ZI.acoperisScena);
+  dreptunghi(ctx, s, ZI.scena);
+  dreptunghi(ctx, { x: s.x + s.w * 0.3, y: 1.5, w: s.w * 0.4, h: 2 }, ZI.ecran);
+  ctx.strokeStyle = ZI.ecran;
+  ctx.lineWidth = 1;
+  for (let i = 1; i < 6; i++) { ctx.beginPath(); ctx.moveTo((s.x + s.w * i / 6) * px, s.h * px); ctx.lineTo((s.x + s.w * i / 6) * px, (s.h + 3) * px); ctx.stroke(); }
+}
+
+function deseneazaBarZi(ctx, b) {
+  const px = Festival.cfg.PX;
+  dreptunghi(ctx, b, ZI.bar);
+  ctx.fillStyle = ZI.dungaBar;
+  for (let y = b.y + 2; y < b.y + b.h; y += 4) ctx.fillRect(b.x * px, y * px, b.w * px, 0.8 * px);
+}
+
+// Harta de zi: iarba tunsa in dungi, alei crem curbe, copaci, scena mov, baruri, pergola, cort
+function deseneazaFundalZi(ctx) {
+  const px = Festival.cfg.PX;
+  const h = Festival.harta;
+  ctx.fillStyle = ZI.iarba;
+  ctx.fillRect(0, 0, Festival.cfg.W * px, Festival.cfg.H * px);
+  ctx.fillStyle = ZI.dunga;
+  for (let x = 0; x < Festival.cfg.W; x += 2 * LATIME_DUNGA) ctx.fillRect(x * px, 0, LATIME_DUNGA * px, Festival.cfg.H * px);
+  alee(ctx, [100, 120, 98, 100, 102, 80, 100, 60]);
+  alee(ctx, [20, 60, 60, 48, 140, 48, 180, 60]);
+  alee(ctx, [100, 60, 70, 75, 55, 95, 45, 100]);
+  alee(ctx, [100, 60, 135, 78, 160, 92, 180, 100]);
+  alee(ctx, [100, 60, 100, 45, 100, 32, 100, 22]);
+  dreptunghi(ctx, h.umbra, ZI.pergola);
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  for (let x = h.umbra.x + 2; x < h.umbra.x + h.umbra.w; x += 3) ctx.fillRect(x * px, h.umbra.y * px, 0.6 * px, h.umbra.h * px);
+  deseneazaBarZi(ctx, h.barStanga);
+  deseneazaBarZi(ctx, h.barDreapta);
+  dreptunghi(ctx, h.cort, ZI.cort);
+  deseneazaCopaci(ctx);
+  deseneazaRoata(ctx);
+  deseneazaScenaZi(ctx);
+  if (zoomCamera() >= ZOOM_DETALIU) deseneazaSmocuri(ctx);
+}
+
 function deseneazaFundal(ctx) {
+  if (!Festival.decor.noapte) { deseneazaFundalZi(ctx); return; }
   const px = Festival.cfg.PX;
   const h = Festival.harta;
   ctx.fillStyle = CULOARE_NOAPTE;
@@ -420,38 +518,84 @@ const GLIFE = {
     ctx.beginPath(); ctx.arc(0, 0, 9, Math.PI, 0); ctx.closePath(); ctx.fill();
     ctx.fillRect(-1.5, 0, 3, 10);
   },
+  drona: function (ctx) {
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(-6, -6); ctx.lineTo(6, 6); ctx.moveTo(6, -6); ctx.lineTo(-6, 6); ctx.stroke();
+    [[-6, -6], [6, -6], [-6, 6], [6, 6]].forEach(function (p) { ctx.beginPath(); ctx.arc(p[0], p[1], 3.5, 0, 2 * Math.PI); ctx.fill(); });
+    ctx.fillRect(-3, -3, 6, 6);
+  },
   cruce: function (ctx) {
     ctx.fillRect(-3, -9, 6, 18); ctx.fillRect(-9, -3, 18, 6);
   }
 };
+
+function deseneazaInsigna(ctx, p, fond, glif, important) {
+  const l = LATURA_ICON;
+  ctx.save();
+  patratRotunjit(ctx, p.x - l / 2, p.y - l / 2, l, RAZA_COLT_ICON);
+  ctx.fillStyle = fond;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = important ? CONTUR_ICON_IMPORTANT : CONTUR_ICON;
+  ctx.stroke();
+  ctx.translate(p.x, p.y);
+  ctx.fillStyle = CULOARE_GLIF;
+  ctx.strokeStyle = CULOARE_GLIF;
+  GLIFE[glif](ctx);
+  ctx.restore();
+}
+
+// Insigna de drona plutind deasupra fiecarei drone in zbor, cu id-ul ei
+function deseneazaInsigneDrone(ctx) {
+  Festival.drone.forEach(function (d) {
+    if (d.mod === 'doc') return;
+    const p = peEcran(d.x, d.y);
+    p.y -= LATURA_ICON;
+    deseneazaInsigna(ctx, p, FOND_ICON_DRONA, 'drona', d.mod === 'far');
+    ctx.fillStyle = '#16181b';
+    ctx.font = '600 11px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillText(d.id, p.x, p.y + LATURA_ICON / 2 + 12);
+    ctx.textAlign = 'left';
+  });
+}
+
+function deseneazaRama(ctx) {
+  const W = Festival.cfg.W * Festival.cfg.PX, H = Festival.cfg.H * Festival.cfg.PX;
+  ctx.save();
+  ctx.strokeStyle = ZI.rama;
+  ctx.lineWidth = GROSIME_RAMA;
+  ctx.strokeRect(GROSIME_RAMA / 2, GROSIME_RAMA / 2, W - GROSIME_RAMA, H - GROSIME_RAMA);
+  ctx.fillStyle = ZI.rama;
+  ctx.font = '700 13px system-ui';
+  const titlu = 'HARTA FESTIVALULUI';
+  const lat = ctx.measureText(titlu).width + 20;
+  ctx.fillRect(W - lat - GROSIME_RAMA, GROSIME_RAMA, lat, 26);
+  ctx.fillStyle = '#16181b';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(titlu, W - lat - GROSIME_RAMA + 10, GROSIME_RAMA + 13);
+  ctx.restore();
+}
 
 function deseneazaIconite(ctx) {
   const h = Festival.harta;
   ICONITE.forEach(function (ic) {
     const z = h[ic.loc];
     const p = peEcran(z.x + z.w / 2, z.y + z.h / 2);
-    const l = LATURA_ICON;
-    ctx.save();
-    patratRotunjit(ctx, p.x - l / 2, p.y - l / 2, l, RAZA_COLT_ICON);
-    ctx.fillStyle = ic.fond;
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = ic.important ? CONTUR_ICON_IMPORTANT : CONTUR_ICON;
-    ctx.stroke();
-    ctx.translate(p.x, p.y);
-    ctx.fillStyle = CULOARE_GLIF;
-    ctx.strokeStyle = CULOARE_GLIF;
-    GLIFE[ic.glif](ctx);
-    ctx.restore();
+    deseneazaInsigna(ctx, p, ic.fond, ic.glif, ic.important);
   });
+  deseneazaInsigneDrone(ctx);
 }
 
 function deseneazaLegenda(ctx) {
+  deseneazaRama(ctx);
   deseneazaIconite(ctx);
   deseneazaBanner(ctx);
   const L = LEGENDA;
   ctx.save();
   ctx.translate(L.x, L.y);
+  ctx.fillStyle = 'rgba(11,15,20,0.8)';
+  ctx.fillRect(-8, -22, L.w + 16, L.h + 30);
   ctx.fillStyle = gradientLiniar(ctx, 0, L.w);
   ctx.fillRect(0, 0, L.w, L.h);
   ctx.fillStyle = '#c8d0d8';
@@ -463,4 +607,9 @@ function deseneazaLegenda(ctx) {
   ctx.restore();
 }
 
-Festival.decor = { fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
+Festival.decor = { noapte: false, fundal: deseneazaFundal, caldura: deseneazaCaldura, oameni: deseneazaMultime, drone: deseneazaFlota, legenda: deseneazaLegenda };
+
+// Tasta N: noapte / zi
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'n' || e.key === 'N') Festival.decor.noapte = !Festival.decor.noapte;
+});

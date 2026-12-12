@@ -161,3 +161,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** demo 0-8 s (docks open, lanes visible) and the Drone view moments (20-35 s, 60-75 s).
 - **Test it:** reload, Start: lids slide open, dashed lines lead the drones. Press 3: crosshair + data top-left; D to switch drone.
 - **Key words:** `deseneazaDirectii`, `deseneazaDocuri` (lids), `deseneazaHud`.
+
+## 13:25  A  decor.js + lume.js  illustrated festival map (day) + drone badges
+- **What changed:** the map is now drawn like an official festival map, by us: mowed green lawn, cream curved paths meeting at a central plaza, tree clusters on the edges, a purple stage with a screen, striped bars, a wooden pergola for the shade, a white medical tent, an orange frame titled "HARTA FESTIVALULUI". Every flying drone carries a badge icon with its id. Key N switches to the night look. The protocol banner moved to the bottom so the stage stays visible; the drone docks moved up to y = 100 m so the banner does not hide them.
+- **Why:** the client is a festival organiser; the map must look like their own maps.
+- **Test it:** reload, Start; press N for night, N again for day; scroll to zoom.
+- **Key words:** `deseneazaFundalZi`, `ZI` (the colour set), `deseneazaInsigneDrone`.

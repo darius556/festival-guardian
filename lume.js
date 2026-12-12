@@ -15,7 +15,7 @@ const BAR_STANGA = { x: 10, y: 50, w: 10, h: 20 };
 const BAR_DREAPTA = { x: 180, y: 50, w: 10, h: 20 };
 const UMBRA = { x: 30, y: 95, w: 30, h: 15 };          // copertina cu umbra
 const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };
-const DOCURI = [{ id: 'K1', x: 95, y: 112 }, { id: 'K2', x: 100, y: 112 }, { id: 'K3', x: 105, y: 112 }];
+const DOCURI = [{ id: 'K1', x: 92, y: 100 }, { id: 'K2', x: 100, y: 100 }, { id: 'K3', x: 108, y: 100 }]; // deasupra bannerului de jos
 // Turnuri de ceata unde le-a desenat Darius (T2 acopera barul din stanga)
 const TURNURI = [{ id: 'T1', x: 50, y: 31 }, { id: 'T2', x: 48, y: 77 }, { id: 'T3', x: 96, y: 56 }, { id: 'T4', x: 147, y: 48 }, { id: 'T5', x: 119, y: 85 }];
 const NR_PUNCTE = 600;           // fiecare punct = 10 oameni
