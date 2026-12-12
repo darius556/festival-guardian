@@ -1,79 +1,129 @@
-// film.js: regizor automat de 2 minute (120 s) pentru inregistrare video, fara click-uri.
-// Foloseste API-ul existent al aplicatiei (porneste, deruleazaPana, decideAlerta, Festival.camera, Festival.decor, Festival.pornesteLivestream).
-// Ascunde interfata de dev, afiseaza bara de progres sus, titluri sobre jos-centru (fade 0.5 s) si pauza pe tasta Space.
+// film.js: regizor automat de 2 minute (120 s) pe harta 3D MapLibre, fara click-uri.
+// Citeste: Festival (cfg, drone, alerte, oameni, turnuri, medici, timp, camera), Harta (map, onStep, metriInLngLat, urmareste, vedereGenerala, comutaStrat).
+// Scrie: miscari line de camera MapLibre (flyTo 2500-4000 ms), strat termic, decizii operator si suprapuneri cinematice (titluri, livestream, progres).
 
 (function () {
   'use strict';
 
-  const DURATA_FILM_S = 120;          // s: durata fixa de 2 minute
-  const DURATA_CAMERA_S = 2.4;        // s: tranzitie lina (easing) pentru miscarile camerei
-  const TIMP_FADE_TITLU_MS = 180;     // ms: intarziere scurta intre fade-out si fade-in titlu
-  const TIMP_CONFIRMARE_FALS_S = 50;  // s: operatorul respinge live alarma falsa
-  const TIMP_CONFIRMARE_REAL_S = 103; // s: operatorul confirma pe ecranul termic (2 s inainte de harta SMURD)
-  const VITEZA_INTERVENTIE = 120;     // x: ceas simulat calibrat (~7 min sim pentru traseul SMURD)
-  const MINUT_CULOAR = 810.5;         // 13:30.5 sim: chiar inainte de alerta de strivire din fata scenei
-  const MINUT_CAZUT = 841.5;          // 14:01.5 sim: persoana cazuta langa Bar 2, drona in zbor spre ea
-  const SCALA_TERMIC_LATIME = 960;    // px: rezolutie livestream termic full-screen
-  const SCALA_TERMIC_INALTIME = 540;  // px: proportie 16:9
+  const DURATA_FILM_S = 120;             // s: durata totala a filmului (2 minute)
+  const TIMP_FADE_TITLU_MS = 200;        // ms: pauza scurta intre schimbarea titlurilor
+  const TIMP_DECIZIE_FALS_S = 44;        // s: operatorul respinge alarma falsa
+  const TIMP_REVENIRE_FALS_S = 47;       // s: camera revine in vedere generala dupa alarma falsa
+  const TIMP_DECIZIE_REAL_S = 84;        // s: operatorul confirma a doua persoana
+  const TIMP_ECRAN_FINAL_S = 115;        // s: apare ecranul final cu logo
+  const MINUT_FALS = 751;                // 12:31 sim: persoana pe patura la soare (LOC_FALS)
+  const MINUT_CEATA = 785;               // 13:05 sim: turn de ceata pornit la Bar 1
+  const MINUT_CULOAR = 811;              // 13:31 sim: strivire in fata scenei (>3 oameni/m2)
+  const MINUT_CAZUT = 841.5;             // 14:01.5 sim: persoana cazuta langa Bar 2 (LOC_CAZUT)
+  const ID_OM_FALS = 100;                // id punct alarma falsa din lume.js
+  const ID_OM_CAZUT = 102;               // id punct persoana cazuta reala din lume.js
+  const VITEZA_DERULARE = 120;           // x: viteza pentru deruleazaPana
+  const VITEZA_ASTEPTARE_ALERTA = 120;   // x: accelereaza scurt daca drona inca zboara spre persoana
+  const VITEZA_CARD_DESCHIS = 18;        // x: incetineste usor cat e deschis cardul de verificare
+  const UNGHI_FINAL_PLUS = 28;           // grade: rotatie lenta la retragerea finala
+  const ZOOM_GENERALA_OFFSET = 0;        // offset zoom peste cameraForBounds la vedere generala
+  const PITCH_GENERAL = 55;              // grade: inclinare vedere generala
+  const BEARING_GENERAL = 162;           // grade: scena principala jos-centru
+  const PADDING_GENERAL = 56;            // px: incadrare curata fara panourile laterale
+  const CURBA_ZBOR = 1.2;                // curba lina MapLibre flyTo
+  const DURATA_ZBOR_URMARIT = 3000;      // ms: zbor lin spre D1 inainte de urmarire
+  const DURATA_ZBOR_GENERAL = 3200;      // ms: revenire lina in vedere generala
+  const DURATA_ZBOR_FINAL = 3800;        // ms: retragere cinematica finala
+  const ZOOM_URMARIT_D1 = 17.8;          // zoom la urmarirea dronei D1 cu termic
+  const PITCH_URMARIT_D1 = 62;           // grade inclinare pe D1
+  const LIVE_LATIME = 640;               // px: rezolutie livestream termic in card
+  const LIVE_INALTIME = 400;             // px: proportie 16:10
+  const DRONA_TERMIC_ID = 'D1';          // drona urmarita in modul termic (storyboard sect. 8)
+  const LOC_FALS = { x: 40, y: 40 };     // m harta: prima persoana (alarma falsa)
+  const LOC_GROAPA = { x: 95, y: 16 };   // m harta: strivire in fata scenei
+  const LOC_CAZUT = { x: 172, y: 62 };   // m harta: a doua persoana (Bar 2)
+  const LOC_SMURD = { x: 176, y: 84 };   // m harta: mijloc intre cort medical si Bar 2
+  const MISCARE_REDUSA = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const STIL_FILM =
+    'body.mod-film #antet, body.mod-film #panou, body.mod-film #start, body.mod-film .apel, ' +
+    'body.mod-film #ui-flota, body.mod-film #ui-jos-stanga, body.mod-film #ui-vederi, ' +
+    'body.mod-film #ui-comenzi, body.mod-film #ui-aplicatii, body.mod-film #ui-toasturi, ' +
+    'body.mod-film .perspective, body.mod-film .maplibregl-ctrl-group { display: none !important; }\n' +
+    'body.mod-film #ui-status { top: 14px !important; z-index: 38; }\n' +
+    '#film-bara { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: rgba(255,255,255,0.12); z-index: 50; }\n' +
+    '#film-progres { height: 100%; width: 0%; background: #0A84FF; }\n' +
+    '#film-pauza { position: fixed; top: 14px; right: 16px; z-index: 51; padding: 6px 12px; border-radius: 999px; ' +
+    'background: rgba(22,24,28,0.82); border: 1px solid rgba(255,255,255,0.12); color: #F5F5F7; font: 600 12px Inter, system-ui, sans-serif; }\n' +
+    '#film-rezolvat { position: fixed; left: 50%; top: 68px; transform: translateX(-50%); z-index: 44; padding: 8px 18px; border-radius: 999px; ' +
+    'background: rgba(48,209,88,0.92); color: #0B0D10; font: 600 14px Inter, system-ui, sans-serif; opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }\n' +
+    '#film-rezolvat.vizibil { opacity: 1; }\n' +
+    '#film-titlu { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 45; max-width: 86vw; padding: 12px 24px; ' +
+    'border-radius: 12px; background: rgba(22,24,28,0.8); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); ' +
+    'border: 1px solid rgba(255,255,255,0.1); color: #F5F5F7; text-align: center; font: 600 clamp(18px, 2.2vw, 28px)/1.25 Inter, system-ui, sans-serif; ' +
+    'opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }\n' +
+    '#film-titlu.vizibil { opacity: 1; }\n' +
+    '#film-card-live { position: fixed; right: 24px; top: 50%; transform: translateY(-50%) translateX(24px); z-index: 43; width: min(440px, 40vw); ' +
+    'padding: 14px; border-radius: 12px; background: rgba(22,24,28,0.84); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); ' +
+    'border: 1px solid rgba(255,255,255,0.12); display: flex; flex-direction: column; gap: 10px; opacity: 0; transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none; }\n' +
+    '#film-card-live.vizibil { opacity: 1; transform: translateY(-50%) translateX(0); }\n' +
+    '#film-card-live button { display: none !important; }\n' +
+    '#film-live-header { font: 600 12px/1.2 Inter, system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: #A1A1A6; }\n' +
+    '#film-canvas-live { width: 100%; height: auto; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); display: block; }\n' +
+    '#film-badge { padding: 10px 14px; border-radius: 8px; text-align: center; background: rgba(255,69,58,0.92); color: #FFFFFF; font: 600 14px Inter, system-ui, sans-serif; }\n' +
+    '#film-badge.verde { background: rgba(48,209,88,0.92); color: #0B0D10; }\n' +
+    '#film-badge.neutru { background: rgba(255,255,255,0.12); color: #F5F5F7; }\n' +
+    '#film-final { position: fixed; inset: 0; z-index: 48; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; ' +
+    'background: rgba(11,13,16,0.9); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); color: #F5F5F7; opacity: 0; transition: opacity 0.7s ease; pointer-events: none; }\n' +
+    '#film-final.vizibil { opacity: 1; }\n' +
+    '#film-final img { width: 92px; height: 92px; border-radius: 20px; }\n' +
+    '#film-final .nume { font: 600 clamp(28px, 4vw, 48px)/1.1 Inter, system-ui, sans-serif; }\n' +
+    '#film-final .sub { font: 450 18px Inter, system-ui, sans-serif; color: #A1A1A6; }';
 
-  // Tabelul unic al momentelor filmului (timp in secunde, actiune, titlu afisat jos-centru)
+  // Storyboard AGENTS.md sectiunea 8 (~2 minute, tranzitii flyTo 2800-3800 ms)
   const SCENARIU = [
-    { timp: 0, actiune: 'ansamblu', titlu: '100.000 de oameni. 35 C.', camera: { x: 100, y: 60, zoom: 1 }, viteza: 90 },
-    { timp: 12, actiune: 'zona-fierbinte', titlu: 'Zona fierbinte detectata', camera: { x: 65, y: 42, zoom: 2.2 }, viteza: 55 },
-    { timp: 30, actiune: 'turnuri-ceata', titlu: 'Ceata pornita automat', camera: { x: 105, y: 15, zoom: 3.1 }, viteza: 20 },
-    { timp: 45, actiune: 'alarma-falsa', titlu: 'Alarma falsa - respinsa de operator', camera: { x: 40, y: 40, zoom: 3.4 }, viteza: 20 },
-    { timp: 60, actiune: 'culoar', titlu: 'Culoar de evacuare - fara ceata in strivire', camera: { x: 95, y: 18, zoom: 2.7 }, viteza: 60 },
-    { timp: 75, actiune: 'om-cazut', titlu: 'Persoana cazuta - detectata in 10 s', camera: { x: 172, y: 62, zoom: 5.2 }, viteza: 20 },
-    { timp: 90, actiune: 'apel-termic', titlu: 'Operatorul SMURD confirma', camera: { x: 172, y: 62, zoom: 4.2 }, viteza: 15 },
-    { timp: 105, actiune: 'echipaj-smurd', titlu: 'Medici la pacient in 7 minute', camera: { x: 174, y: 82, zoom: 2.6 }, viteza: 120 },
-    { timp: 115, actiune: 'final-logo', titlu: 'Festival Guardian - DMT', camera: { x: 100, y: 60, zoom: 1 }, viteza: 30 }
+    { timp: 0, actiune: 'ansamblu', titlu: 'Festival Guardian - 100.000 de oameni sub supraveghere', viteza: 60, termic: false },
+    { timp: 14, actiune: 'urmareste-d1', titlu: 'Urmarire drona D1 - strat termic activ', viteza: 60, termic: true },
+    { timp: 28, actiune: 'zoom-fals', titlu: 'Persoana intinsa detectata - verificare operator', viteza: 45, termic: false, minut: MINUT_FALS,
+      zbor: { x: LOC_FALS.x, y: LOC_FALS.y, zoom: 18.2, pitch: 64, bearing: 155, durata: 3200 } },
+    { timp: 42, actiune: 'alarma-falsa', titlu: 'Alarma falsa - respinsa de operator', viteza: 40 },
+    { timp: 52, actiune: 'turn-ceata', titlu: 'Turn de ceata pornit automat in zona fierbinte', viteza: 50, inchideLive: true, minut: MINUT_CEATA,
+      zbor: { zoom: 17.2, pitch: 58, bearing: 170, durata: 2800 } },
+    { timp: 59, actiune: 'culoar', titlu: 'Peste 3 oameni/m2 - fara ceata, deschideti culoar', viteza: 50, minut: MINUT_CULOAR,
+      zbor: { x: LOC_GROAPA.x, y: LOC_GROAPA.y, zoom: 17.0, pitch: 58, bearing: 162, durata: 3000 } },
+    { timp: 66, actiune: 'a-doua-persoana', titlu: 'A doua persoana cazuta langa Bar 2 - apel SMURD', viteza: 45, minut: MINUT_CAZUT,
+      zbor: { x: LOC_CAZUT.x, y: LOC_CAZUT.y, zoom: 18.3, pitch: 65, bearing: 148, durata: 3400 } },
+    { timp: 80, actiune: 'confirma', titlu: 'Operatorul SMURD confirma interventia', viteza: 20,
+      zbor: { x: LOC_CAZUT.x, y: LOC_CAZUT.y, zoom: 18.5, pitch: 66, bearing: 185, durata: 3500 } },
+    { timp: 92, actiune: 'far-smurd', titlu: 'Far aerian rosu/albastru si echipaj SMURD spre pacient', viteza: 65, inchideLive: true,
+      zbor: { x: LOC_SMURD.x, y: LOC_SMURD.y, zoom: 17.2, pitch: 58, bearing: 145, durata: 3200 } },
+    { timp: 112, actiune: 'final', titlu: 'Festival Guardian - Echipa DMT', viteza: 30, inchideLive: true }
   ];
 
+  let hartaGata = false;
+  let pornit = false;
   let timpFilmS = 0;
   let ultimCadruMs = null;
   let pauzaFilm = false;
   let terminat = false;
   let pasCurent = -1;
+  let zborUrmarire = null;
+  let zborGeneral = null;
+  let cardFalsAratat = false;
   let falsDecis = false;
+  let revenitDupaFals = false;
+  let cardRealAratat = false;
   let realDecis = false;
   let rezolvatAfisat = false;
+  let finalAfisat = false;
+  let alertaFalsa = null;
   let alertaReala = null;
   let livestreamActiv = null;
-  let camStart = { x: 100, y: 60, zoom: 1 };
-  let camTinta = { x: 100, y: 60, zoom: 1 };
-  let camStartS = 0;
   const ui = {};
 
-  function stilFilm() {
+  // ---------- stil si suprapuneri cinematice (control-room calm)
+
+  function injecteazaStil() {
     const style = document.createElement('style');
-    style.textContent =
-      'body.mod-film #antet, body.mod-film #panou, body.mod-film .butoane-harta, body.mod-film .comutatoare-harta, body.mod-film #start, body.mod-film .apel { display: none !important; }' +
-      'body.mod-film { background: #0b1b3a; overflow: hidden; }' +
-      'body.mod-film #aplicatie { display: flex; align-items: center; justify-content: center; width: 100vw; height: 100vh; padding: 0; gap: 0; }' +
-      'body.mod-film #cadru-harta { width: 100vw; height: 100vh; }' +
-      'body.mod-film #harta { border-radius: 0; box-shadow: none; }' +
-      '#film-bara { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: rgba(255,255,255,0.18); z-index: 40; }' +
-      '#film-progres { height: 100%; width: 0%; background: #2F80ED; }' +
-      '#film-pauza { position: fixed; top: 16px; right: 20px; z-index: 41; padding: 6px 14px; border-radius: 999px; background: rgba(11,27,58,0.88); color: #fff; font: 600 13px system-ui, sans-serif; letter-spacing: 0.08em; }' +
-      '#film-rezolvat { position: fixed; left: 50%; top: 28px; transform: translateX(-50%); z-index: 41; padding: 10px 22px; border-radius: 999px; background: #1e7e34; color: #fff; font: 700 18px system-ui, sans-serif; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }' +
-      '#film-rezolvat.vizibil { opacity: 1; }' +
-      '#film-titlu { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); z-index: 42; max-width: 88vw; padding: 14px 28px; border-radius: 14px; background: rgba(11,27,58,0.88); color: #ffffff; text-align: center; font: 700 clamp(22px, 3vw, 40px) / 1.2 system-ui, -apple-system, sans-serif; letter-spacing: -0.01em; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }' +
-      '#film-titlu.vizibil { opacity: 1; }' +
-      '#film-ecran-termic { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: #080d18; opacity: 0; transition: opacity 0.5s ease; pointer-events: none; }' +
-      '#film-ecran-termic.vizibil { opacity: 1; }' +
-      '#film-ecran-termic button { display: none !important; }' +
-      '#film-canvas-termic { width: min(86vw, 130vh); height: auto; border-radius: 14px; border: 1px solid rgba(255,255,255,0.16); }' +
-      '#film-badge-decizie { padding: 10px 22px; border-radius: 999px; background: rgba(229,72,77,0.92); color: #fff; font: 700 18px system-ui, sans-serif; letter-spacing: 0.04em; }' +
-      '#film-badge-decizie.confirmat { background: #1e7e34; }' +
-      '#film-final { position: fixed; inset: 0; z-index: 35; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; background: rgba(11,27,58,0.92); color: #fff; opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }' +
-      '#film-final.vizibil { opacity: 1; }' +
-      '#film-final img { width: 108px; height: 108px; border-radius: 24px; }' +
-      '#film-final .nume-final { font: 700 clamp(32px, 4.5vw, 56px) / 1.1 system-ui, sans-serif; }' +
-      '#film-final .sub-final { font: 500 20px system-ui, sans-serif; color: rgba(255,255,255,0.78); }';
+    style.textContent = STIL_FILM;
     document.head.appendChild(style);
   }
 
-  function adaugaStrat(id, html) {
+  function adaugaElement(id, html) {
     const el = document.createElement('div');
     el.id = id;
     if (html) el.innerHTML = html;
@@ -81,27 +131,25 @@
     return el;
   }
 
-  function creeazaStraturiUi() {
+  function creeazaUi() {
     document.body.classList.add('mod-film');
-    adaugaStrat('film-bara', '<div id="film-progres"></div>');
-    ui.pauza = adaugaStrat('film-pauza', 'PAUZA (Space)');
+    adaugaElement('film-bara', '<div id="film-progres"></div>');
+    ui.pauza = adaugaElement('film-pauza', 'PAUZA (Space)');
     ui.pauza.hidden = true;
-    ui.rezolvat = adaugaStrat('film-rezolvat', '');
-    ui.titlu = adaugaStrat('film-titlu', '');
-    ui.termic = adaugaStrat(
-      'film-ecran-termic',
-      '<canvas id="film-canvas-termic" width="' + SCALA_TERMIC_LATIME + '" height="' + SCALA_TERMIC_INALTIME + '"></canvas>' +
-      '<div id="film-badge-decizie">APEL URGENTA · VERIFICARE OPERATOR</div>'
-    );
-    ui.final = adaugaStrat(
-      'film-final',
+    ui.rezolvat = adaugaElement('film-rezolvat', '');
+    ui.titlu = adaugaElement('film-titlu', '');
+    ui.cardLive = adaugaElement('film-card-live',
+      '<div id="film-live-header">LIVESTREAM TERMIC DRONA</div>' +
+      '<canvas id="film-canvas-live" width="' + LIVE_LATIME + '" height="' + LIVE_INALTIME + '"></canvas>' +
+      '<div id="film-badge">VERIFICARE OPERATOR</div>');
+    ui.final = adaugaElement('film-final',
       '<img src="assets/logo.webp" alt="" onerror="this.remove()">' +
-      '<div class="nume-final">Festival Guardian</div>' +
-      '<div class="sub-final">AI-ul semnaleaza · Operatorul SMURD decide · Echipa DMT</div>'
-    );
+      '<div class="nume">Festival Guardian</div>' +
+      '<div class="sub">AI-ul semnaleaza - Operatorul SMURD decide - Echipa DMT</div>');
     ui.progres = document.getElementById('film-progres');
-    ui.canvasTermic = document.getElementById('film-canvas-termic');
-    ui.badgeDecizie = document.getElementById('film-badge-decizie');
+    ui.liveHeader = document.getElementById('film-live-header');
+    ui.canvasLive = document.getElementById('film-canvas-live');
+    ui.badge = document.getElementById('film-badge');
   }
 
   function arataTitlu(text) {
@@ -113,123 +161,188 @@
     }, TIMP_FADE_TITLU_MS);
   }
 
-  function mutaCameraSpre(tinta) {
-    const acum = Festival.camera.acum;
-    camStart = { x: acum.x, y: acum.y, zoom: acum.zoom };
-    camTinta = { x: tinta.x, y: tinta.y, zoom: tinta.zoom };
-    camStartS = timpFilmS;
-    Festival.camera.vedere = 'liber';
+  // ---------- control camera 3D prin window.Harta
+
+  function seteazaTermic(activ) {
+    Festival.camera.termic = Boolean(activ);
+    if (!Harta.map) return;
+    Harta.comutaStrat('termic', Boolean(activ));
+    Harta.comutaStrat('celule', !activ);
   }
 
-  function actualizeazaCameraLina() {
-    const p = Math.min(1, (timpFilmS - camStartS) / DURATA_CAMERA_S);
-    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+  function zboaraCamera(opts) {
+    if (!Harta.map) return;
     Festival.camera.vedere = 'liber';
-    Festival.camera.liber = {
-      x: camStart.x + (camTinta.x - camStart.x) * e,
-      y: camStart.y + (camTinta.y - camStart.y) * e,
-      zoom: camStart.zoom + (camTinta.zoom - camStart.zoom) * e,
-      unghi: 0
-    };
+    zborUrmarire = null;
+    zborGeneral = null;
+    Harta.map.flyTo({
+      center: Harta.metriInLngLat(opts.x, opts.y),
+      zoom: opts.zoom,
+      pitch: opts.pitch,
+      bearing: opts.bearing,
+      duration: MISCARE_REDUSA ? 0 : opts.durata,
+      curve: CURBA_ZBOR,
+      essential: true
+    });
   }
 
-  function inchideTermicFull() {
-    ui.termic.classList.remove('vizibil');
+  function zboaraLaGeneral(durata, bearing) {
+    if (!Harta.map) return;
+    Harta.vedereGenerala();
+    zborUrmarire = null;
+    zborGeneral = { durata: durata, bearing: bearing };
+  }
+
+  function executaZborGeneral(map) {
+    const cfg = zborGeneral;
+    zborGeneral = null;
+    const limite = [Harta.metriInLngLat(0, Festival.cfg.H), Harta.metriInLngLat(Festival.cfg.W, 0)];
+    const cam = map.cameraForBounds(limite, { padding: PADDING_GENERAL, bearing: cfg.bearing });
+    map.flyTo({
+      center: cam.center,
+      zoom: cam.zoom + ZOOM_GENERALA_OFFSET,
+      pitch: PITCH_GENERAL,
+      bearing: cfg.bearing,
+      duration: MISCARE_REDUSA ? 0 : cfg.durata,
+      curve: CURBA_ZBOR,
+      essential: true
+    });
+  }
+
+  function pornesteUrmarireDrona(id) {
+    Harta.urmareste(id);
+    zborGeneral = null;
+    zborUrmarire = id;
+  }
+
+  function executaZborUrmarire(map) {
+    const id = zborUrmarire;
+    zborUrmarire = null;
+    const d = Festival.drone.find(function (x) { return x.id === id; });
+    if (!d) return;
+    map.flyTo({
+      center: Harta.metriInLngLat(d.x, d.y),
+      zoom: ZOOM_URMARIT_D1,
+      pitch: PITCH_URMARIT_D1,
+      bearing: BEARING_GENERAL,
+      duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR_URMARIT,
+      curve: CURBA_ZBOR,
+      essential: true
+    });
+  }
+
+  // ---------- livestream termic in card + simulare
+
+  function deschideCardLive(alerta, eticheta, mesajBadge) {
+    ui.liveHeader.textContent = eticheta + ' - DRONA ' + (alerta.dronaId || DRONA_TERMIC_ID);
+    ui.badge.textContent = mesajBadge;
+    ui.badge.className = '';
+    ui.cardLive.classList.add('vizibil');
+    if (livestreamActiv) livestreamActiv.opreste();
+    if (Festival.pornesteLivestream) livestreamActiv = Festival.pornesteLivestream(ui.canvasLive, { alerta: alerta });
+  }
+
+  function inchideCardLive() {
+    ui.cardLive.classList.remove('vizibil');
     if (livestreamActiv) {
       livestreamActiv.opreste();
       livestreamActiv = null;
     }
   }
 
-  function gasesteAlertaReala() {
-    return Festival.alerte.find(function (a) { return a.tip === 'cazut' && a.stare === 'verificare'; }) ||
-      Festival.alerte.find(function (a) { return a.tip === 'cazut' && a.omId === 102; }) ||
-      { dronaId: 'D1', incredere: 0.9, x: 172, y: 62, omId: 102 };
+  function sareLaMinut(minut) {
+    if (Festival.timp.min >= minut) return;
+    const vitezaVeche = Festival.timp.viteza;
+    Festival.timp.viteza = VITEZA_DERULARE;
+    deruleazaPana(minut);
+    Festival.timp.viteza = vitezaVeche;
   }
 
-  function deschideTermicFull() {
-    alertaReala = gasesteAlertaReala();
-    ui.badgeDecizie.textContent = 'APEL URGENTA · DRONA ' + (alertaReala.dronaId || 'D1') + ' · VERIFICARE OPERATOR';
-    ui.badgeDecizie.classList.remove('confirmat');
-    ui.termic.classList.add('vizibil');
-    if (livestreamActiv) livestreamActiv.opreste();
-    if (Festival.pornesteLivestream) livestreamActiv = Festival.pornesteLivestream(ui.canvasTermic, { alerta: alertaReala });
+  function gasesteAlertaDupaOm(omId) {
+    return Festival.alerte.find(function (a) { return a.tip === 'cazut' && a.omId === omId; }) ||
+      Festival.alerte.find(function (a) { return a.tip === 'cazut' && a.stare === 'verificare'; });
   }
 
   function turnActivSauPrimul() {
     return Festival.turnuri.find(function (t) { return t.pornit; }) || Festival.turnuri[0];
   }
 
-  function sareLaMinut(minut) {
-    if (Festival.timp.min >= minut) return;
-    const vitezaVeche = Festival.timp.viteza;
-    Festival.timp.viteza = VITEZA_INTERVENTIE;
-    deruleazaPana(minut);
-    Festival.timp.viteza = vitezaVeche;
-  }
-
-  function aplicaDecorSiTimp(moment) {
-    if (moment.actiune === 'ansamblu') {
-      Festival.decor.arataCaldura = false;
-      Festival.decor.arataOameni = false;
-    } else if (moment.actiune === 'zona-fierbinte') {
-      Festival.decor.arataCaldura = true;
-    } else if (moment.actiune === 'alarma-falsa') {
-      Festival.decor.arataOameni = true;
-    } else if (moment.actiune === 'culoar') {
-      Festival.decor.arataOameni = false;
-      sareLaMinut(MINUT_CULOAR);
-    } else if (moment.actiune === 'om-cazut') {
-      sareLaMinut(MINUT_CAZUT);
-      Festival.decor.arataOameni = true;
-    } else if (moment.actiune === 'echipaj-smurd') {
-      inchideTermicFull();
-      Festival.decor.arataOameni = true;
-    } else if (moment.actiune === 'final-logo') {
-      inchideTermicFull();
-      Festival.decor.arataOameni = false;
-      ui.rezolvat.classList.remove('vizibil');
-      ui.final.classList.add('vizibil');
-    }
-  }
+  // ---------- executie storyboard
 
   function executaActiune(moment) {
     Festival.timp.viteza = moment.viteza;
     arataTitlu(moment.titlu);
-    aplicaDecorSiTimp(moment);
-
-    if (moment.actiune === 'turnuri-ceata') {
+    if (moment.termic !== undefined) seteazaTermic(moment.termic);
+    if (moment.inchideLive) inchideCardLive();
+    if (moment.minut) sareLaMinut(moment.minut);
+    if (moment.actiune === 'ansamblu') zboaraLaGeneral(DURATA_ZBOR_GENERAL, BEARING_GENERAL);
+    else if (moment.actiune === 'urmareste-d1') pornesteUrmarireDrona(DRONA_TERMIC_ID);
+    else if (moment.actiune === 'turn-ceata') {
       const t = turnActivSauPrimul();
-      mutaCameraSpre({ x: t.x, y: t.y, zoom: moment.camera.zoom });
-      return;
-    }
-    mutaCameraSpre(moment.camera);
-    if (moment.actiune === 'apel-termic') deschideTermicFull();
+      zboaraCamera(Object.assign({ x: t.x, y: t.y }, moment.zbor));
+    } else if (moment.actiune === 'final') {
+      ui.rezolvat.classList.remove('vizibil');
+      zboaraLaGeneral(DURATA_ZBOR_FINAL, BEARING_GENERAL + UNGHI_FINAL_PLUS);
+    } else if (moment.zbor) zboaraCamera(moment.zbor);
   }
 
-  function verificaDeciziiOperator() {
-    if (!falsDecis && timpFilmS >= TIMP_CONFIRMARE_FALS_S) {
-      const aFals = Festival.alerte.find(function (a) { return a.tip === 'cazut' && a.stare === 'verificare' && Festival.oameni[a.omId] && Festival.oameni[a.omId].tip === 'fals'; });
-      if (aFals) {
-        decideAlerta(aFals, 'fals');
-        falsDecis = true;
-      }
+  function gestioneazaAlarmaFalsa() {
+    if (timpFilmS < 28 || timpFilmS >= 52) return;
+    if (!alertaFalsa || alertaFalsa.stare !== 'verificare') alertaFalsa = gasesteAlertaDupaOm(ID_OM_FALS);
+    if (timpFilmS >= 36 && timpFilmS < TIMP_DECIZIE_FALS_S && (!alertaFalsa || alertaFalsa.stare !== 'verificare')) {
+      Festival.timp.viteza = VITEZA_ASTEPTARE_ALERTA;
     }
-    if (!realDecis && timpFilmS >= TIMP_CONFIRMARE_REAL_S) {
-      const aReal = (alertaReala && alertaReala.stare === 'verificare') ? alertaReala : gasesteAlertaReala();
-      alertaReala = aReal;
-      Festival.timp.viteza = VITEZA_INTERVENTIE;
-      if (aReal && aReal.stare === 'verificare') decideAlerta(aReal, 'confirmat');
-      ui.badgeDecizie.textContent = 'CONFIRMAT · FAR ACTIV · ECHIPAJ SMURD TRIMIS';
-      ui.badgeDecizie.classList.add('confirmat');
+    if (alertaFalsa && alertaFalsa.stare === 'verificare' && !cardFalsAratat) {
+      Festival.timp.viteza = VITEZA_CARD_DESCHIS;
+      deschideCardLive(alertaFalsa, 'VERIFICARE TERMIC', 'PERSOANA INTINSA - VERIFICARE OPERATOR');
+      cardFalsAratat = true;
+    }
+    if (!falsDecis && timpFilmS >= TIMP_DECIZIE_FALS_S) {
+      if (alertaFalsa && alertaFalsa.stare === 'verificare') decideAlerta(alertaFalsa, 'fals');
+      ui.badge.textContent = 'ALARMA FALSA - RESPINSA DE OPERATOR';
+      ui.badge.className = 'neutru';
+      falsDecis = true;
+    }
+    if (!revenitDupaFals && timpFilmS >= TIMP_REVENIRE_FALS_S) {
+      inchideCardLive();
+      zboaraLaGeneral(DURATA_ZBOR_GENERAL, BEARING_GENERAL);
+      revenitDupaFals = true;
+    }
+  }
+
+  function gestioneazaCazReal() {
+    if (timpFilmS < 66) return;
+    if (!alertaReala) alertaReala = gasesteAlertaDupaOm(ID_OM_CAZUT);
+    if (timpFilmS >= 74 && timpFilmS < TIMP_DECIZIE_REAL_S && (!alertaReala || alertaReala.stare !== 'verificare')) {
+      Festival.timp.viteza = VITEZA_ASTEPTARE_ALERTA;
+    }
+    if (alertaReala && alertaReala.stare === 'verificare' && !cardRealAratat && timpFilmS < 92) {
+      Festival.timp.viteza = VITEZA_CARD_DESCHIS;
+      deschideCardLive(alertaReala, 'APEL URGENTA SMURD', 'PERSOANA CAZUTA - ASTEAPTA CONFIRMARE');
+      cardRealAratat = true;
+    }
+    if (!realDecis && timpFilmS >= TIMP_DECIZIE_REAL_S && alertaReala && alertaReala.stare === 'verificare') {
+      decideAlerta(alertaReala, 'confirmat');
+      ui.badge.textContent = 'CONFIRMAT - FAR ACTIV - SMURD TRIMIS';
+      ui.badge.className = 'verde';
       realDecis = true;
     }
     if (!rezolvatAfisat && realDecis && alertaReala && alertaReala.stare === 'rezolvat' && alertaReala.tAjuns) {
-      const minMedici = Math.max(1, Math.round(alertaReala.tAjuns - (alertaReala.tConfirmat || alertaReala.tGasit)));
-      ui.rezolvat.textContent = 'Rezolvat: medici in ' + minMedici + ' min';
+      const gasit = Math.max(1, Math.round((alertaReala.tGasit || alertaReala.tNou) - alertaReala.tNou));
+      const medici = Math.max(1, Math.round(alertaReala.tAjuns - (alertaReala.tConfirmat || alertaReala.tGasit)));
+      ui.rezolvat.textContent = 'Rezolvat: gasit in ' + gasit + ' min, medici in ' + medici + ' min';
       ui.rezolvat.classList.add('vizibil');
       rezolvatAfisat = true;
     }
+  }
+
+  // Opreste regizorul ?auto=1 din camera.js sa nu preia camera sau deciziile inaintea filmului
+  function sincronizeazaCuAuto() {
+    Festival.alerte.forEach(function (a) {
+      a.focusatDeCamera = true;
+      a.vazutDeCamera = true;
+      if (a.stare === 'verificare') a.asteptareAuto = 0;
+    });
   }
 
   function pasFilm(acumMs) {
@@ -237,18 +350,19 @@
     if (ultimCadruMs === null) ultimCadruMs = acumMs;
     const dtS = Math.min(0.1, (acumMs - ultimCadruMs) / 1000);
     ultimCadruMs = acumMs;
-
     if (!pauzaFilm) {
       timpFilmS = Math.min(DURATA_FILM_S, timpFilmS + dtS);
       ui.progres.style.width = (timpFilmS / DURATA_FILM_S * 100).toFixed(2) + '%';
-
       while (pasCurent + 1 < SCENARIU.length && timpFilmS >= SCENARIU[pasCurent + 1].timp) {
         pasCurent++;
         executaActiune(SCENARIU[pasCurent]);
       }
-      verificaDeciziiOperator();
-      actualizeazaCameraLina();
-
+      gestioneazaAlarmaFalsa();
+      gestioneazaCazReal();
+      if (!finalAfisat && timpFilmS >= TIMP_ECRAN_FINAL_S) {
+        ui.final.classList.add('vizibil');
+        finalAfisat = true;
+      }
       if (timpFilmS >= DURATA_FILM_S) {
         terminat = true;
         Festival.timp.pauza = true;
@@ -265,24 +379,33 @@
     ui.pauza.hidden = !pauzaFilm;
   }
 
-  function protejeazaTraseuDrone() {
-    Festival.drone.forEach(function (d) {
-      if (d.traseu && d.traseu.length && d.punctCurent >= d.traseu.length) d.punctCurent = 0;
-    });
+  function laPasHarta(map) {
+    sincronizeazaCuAuto();
+    if (!hartaGata) {
+      hartaGata = true;
+      if (document.getElementById('start')) porneste();
+      if (!pornit) {
+        pornit = true;
+        requestAnimationFrame(pasFilm);
+      }
+      return;
+    }
+    if (zborGeneral) executaZborGeneral(map);
+    if (zborUrmarire) executaZborUrmarire(map);
   }
 
-  function initializeazaFilm() {
-    Festival.pasi.unshift(protejeazaTraseuDrone);
-    stilFilm();
-    creeazaStraturiUi();
-    potrivesteHarta();
-    window.addEventListener('resize', potrivesteHarta);
+  function initializeaza() {
+    Festival.pasi.push(sincronizeazaCuAuto);
+    injecteazaStil();
+    creeazaUi();
     document.addEventListener('keydown', function (e) {
       if (e.code === 'Space') { e.preventDefault(); comutaPauza(); }
     });
-    if (document.getElementById('start')) porneste();
-    requestAnimationFrame(pasFilm);
+    if (window.Harta) {
+      Harta.onStep(laPasHarta);
+      if (Harta.map) laPasHarta(Harta.map);
+    }
   }
 
-  initializeazaFilm();
+  initializeaza();
 })();
