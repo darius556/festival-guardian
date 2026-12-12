@@ -57,6 +57,15 @@ const ICON_AVERTIZARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="n
 const OPACITATE_ZONA_DENSA = 0.28;
 const DECALAJ_ETICHETA = [0, -70];    // px: eticheta "Estimare multime" sta deasupra zonei dense, legata cu o linie
 
+const PERSPECTIVE = [                // butoanele de perspectiva: zona (m harta) + unghi; 'tot' = vederea generala
+  { nume: 'Tot', tot: true },
+  { nume: 'Scena A', x: 100, y: 25, pitch: 62, bearing: 162, zoomPlus: 1.4 },
+  { nume: 'Scena B', x: 140, y: 80, pitch: 62, bearing: 100, zoomPlus: 1.6 },
+  { nume: 'Scena C', x: 26, y: 24, pitch: 62, bearing: 200, zoomPlus: 1.6 },
+  { nume: 'Baruri', x: 100, y: 60, pitch: 50, bearing: 180, zoomPlus: 0.6 },
+  { nume: 'De sus', x: 100, y: 60, pitch: 0, bearing: 180, zoomPlus: 0 }
+];
+
 const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marker
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
 const directieDrona3d = {};             // id -> grade, din ultima miscare
@@ -422,6 +431,33 @@ function rotatieIdle() {
   if (!Harta.harta.isMoving()) Harta.harta.easeTo({ bearing: Harta.harta.getBearing() + ROTATIE_IDLE / PASI_PE_SECUNDA, duration: DURATA_URMARIRE * 2, easing: function (t) { return t; } });
 }
 
+// ---------- perspective: chip-uri de sticla jos-stanga + busola MapLibre (rotire cu click dreapta + tras)
+
+function zboaraLaPerspectiva(p) {
+  ultimaActivitate = Date.now();
+  Festival.camera.vedere = p.tot ? 'ansamblu' : 'liber';
+  if (p.tot) { vedereGenerala(DURATA_ZBOR); return; }
+  Harta.harta.flyTo({ center: metriInLngLat(p.x, p.y), zoom: zoomGeneral() + p.zoomPlus, pitch: p.pitch, bearing: p.bearing,
+    duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR * 1.4, curve: 1.2 });
+}
+
+function adaugaPerspective() {
+  const bara = document.createElement('div');
+  bara.className = 'perspective maplibregl-ctrl';
+  PERSPECTIVE.forEach(function (p) {
+    const b = document.createElement('button');
+    b.textContent = p.nume;
+    b.addEventListener('click', function () {
+      bara.querySelectorAll('button').forEach(function (x) { x.classList.toggle('activ', x === b); });
+      zboaraLaPerspectiva(p);
+    });
+    bara.appendChild(b);
+  });
+  bara.firstChild.classList.add('activ');
+  Harta.harta.addControl({ onAdd: function () { return bara; }, onRemove: function () { bara.remove(); } }, 'bottom-left');
+  Harta.harta.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'bottom-left');
+}
+
 // ---------- bucla si API
 
 function actualizeazaHarta() {
@@ -460,6 +496,7 @@ function creeazaHarta() {
     adaugaStraturiStatice();
     adaugaStraturiRisc();
     adaugaStraturiDinamice();
+    adaugaPerspective();
     Harta.map = Harta.harta;
     hartaGata = true;
     vedereGenerala(0);

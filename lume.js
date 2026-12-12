@@ -56,6 +56,17 @@ const ID_OM_UMBRA = 101;             // id punct pentru odihna la umbra
 const ID_OM_CAZUT = 102;             // id punct pentru persoana cazuta reala
 const ID_START_BAR = 110;            // primul id mutat la Bar 1 la 13:00
 const ID_START_GROAPA = 0;           // primul id strans in fata scenei la 13:30
+const ZONE_PUBLIC = [                 // unde sta lumea, ca la un festival real (m harta; cota = parte din multime). Restul se plimba peste tot
+  { x: 62, y: 12, w: 76, h: 40, cota: 0.40 },   // in fata scenei principale
+  { x: 8, y: 16, w: 38, h: 24, cota: 0.12 },    // in fata scenei C
+  { x: 120, y: 66, w: 30, h: 30, cota: 0.12 },  // in fata scenei B
+  { x: 4, y: 44, w: 30, h: 32, cota: 0.06 },    // la Bar 1
+  { x: 166, y: 44, w: 30, h: 30, cota: 0.06 },  // la Bar 2
+  { x: 112, y: 94, w: 50, h: 12, cota: 0.06 },  // la food court
+  { x: 20, y: 30, w: 40, h: 30, cota: 0.06 }    // pe iarba din stanga
+];
+const MAX_PUNCTE_PE_ZONA = 32;       // ~2.400 oameni / 900 m2 = 2,4 oameni/m2: plin, dar sub pragul de strivire (3/m2) pana la scenariu
+const INCERCARI_LOC = 20;            // incercari de a gasi o zona sub MAX_PUNCTE_PE_ZONA
 const MULBERRY_PAS = 0x6D2B79F5;     // constanta PRNG mulberry32 (Tommy Ettinger)
 const MULBERRY_DIVIZOR = 4294967296; // 2^32 pentru normalizare [0, 1)
 
@@ -95,12 +106,35 @@ function punctInZona(z) {
   return { x: z.x + Festival.rand() * z.w, y: z.y + Festival.rand() * z.h };
 }
 
-function creeazaOameni() {
+// Alege zona publica dupa cota (restul = plimbareti, zona null)
+function alegeZonaPublica() {
+  let u = Festival.rand();
+  for (const z of ZONE_PUBLIC) { if (u < z.cota) return z; u -= z.cota; }
+  return null;
+}
+
+// Un loc in zona aleasa, dar nu intr-o celula de 30 m deja plina (multime densa fara strivire)
+function locInMultime(zona, ocupare) {
   const toata = { x: 0, y: Festival.harta.scena.h, w: Festival.cfg.W, h: Festival.cfg.H - Festival.harta.scena.h };
+  let p;
+  for (let k = 0; k < INCERCARI_LOC; k++) {
+    p = punctInZona(zona || toata);
+    if ((ocupare[celulaDe(p)] || 0) < MAX_PUNCTE_PE_ZONA) break;
+  }
+  ocupare[celulaDe(p)] = (ocupare[celulaDe(p)] || 0) + 1;
+  return p;
+}
+
+function celulaDe(p) {
+  return Math.floor(p.y / LATURA_ZONA) * (LATIME_HARTA / LATURA_ZONA) + Math.floor(p.x / LATURA_ZONA);
+}
+
+function creeazaOameni() {
+  const ocupare = {};
   for (let i = 0; i < NR_PUNCTE; i++) {
-    const zona = i < NR_PUNCTE_GROAPA ? Festival.harta.groapa : toata;
-    const p = punctInZona(zona);
-    Festival.oameni.push({ id: i, x: p.x, y: p.y, vx: 0, vy: 0, culcat: false, stat: 0, tip: 'normal', zonaFixa: i < NR_PUNCTE_GROAPA ? zona : null });
+    const zona = i < NR_PUNCTE_GROAPA ? Festival.harta.groapa : alegeZonaPublica();
+    const p = locInMultime(zona, ocupare);
+    Festival.oameni.push({ id: i, x: p.x, y: p.y, vx: 0, vy: 0, culcat: false, stat: 0, tip: 'normal', zonaFixa: zona });
   }
 }
 
