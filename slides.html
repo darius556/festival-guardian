@@ -43,18 +43,6 @@
 
     .numar { font-variant-numeric: tabular-nums; }
     .meta { color: var(--text-2); }
-    .nota-placeholder {
-      display: inline-block;
-      padding: 3px 10px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 159, 10, 0.45);
-      background: rgba(255, 159, 10, 0.12);
-      color: var(--galben);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
 
     .pachet {
       flex: 1;
@@ -572,31 +560,39 @@
       </div>
     </section>
 
-    <!-- Slide 5: Securitate (placeholder pana apare docs/securitate.md) -->
+    <!-- Slide 5: Securitate (din docs/securitate.md) -->
     <section class="slide" data-index="4" aria-label="Slide 5: Securitate">
       <div class="interior">
         <div class="antet-slide">
-          <p class="supratitlu">05 / Securitate operationala si cibernetica</p>
-          <h2>Siguranta in aer, date protejate si rezilienta la incidente</h2>
-          <div><span class="nota-placeholder">Placeholder - de actualizat automat din docs/securitate.md</span></div>
+          <p class="supratitlu">05 / Securitate - Sursa: docs/securitate.md</p>
+          <h2>Atacuri informatice, atacuri fizice si failsafe-uri reale</h2>
         </div>
 
-        <div class="grila-2">
-          <article class="card galben">
-            <h3>Siguranta zborului si perimetru</h3>
+        <div class="grila-3">
+          <article class="card accent">
+            <h3>Atacuri informatice</h3>
             <ul class="lista">
-              <li><strong>Geofencing strict:</strong> ocolire automata a scenelor, turnurilor si zonelor interzise (marja 5 m).</li>
-              <li><strong>Rezerva energie + vreme:</strong> intoarcere automata la doc cu marja +15% si oprire la vant &gt; 12 m/s sau furtuna.</li>
-              <li><strong>[Placeholder docs/securitate.md]:</strong> proceduri fail-safe, pierdere semnal si interventie manuala pilot.</li>
+              <li><strong>Firmware &amp; retea:</strong> actualizare inainte de fiecare festival (lectia NDSS 2023); Dock 3 in retea izolata VPN, fara acces din Wi-Fi-ul public.</li>
+              <li><strong>Bruiaj radio / GPS:</strong> pierderea semnalului declanseaza RTH pe traseu ocolitor; anomalie GNSS fata de IMU -> aterizare in zona libera.</li>
+              <li><strong>Consola in productie:</strong> server propriu cu TLS, autentificare operatori SMURD si audit log (ntfy public e strict pentru demo).</li>
             </ul>
           </article>
 
           <article class="card galben">
-            <h3>Securitate date si comunicatii</h3>
+            <h3>Atacuri fizice</h3>
             <ul class="lista">
-              <li><strong>Fara chei API in client:</strong> zero secrete in cod; canale izolate intre consola, operator si echipaj.</li>
-              <li><strong>Flux video minimal:</strong> stream activ doar pe durata verificarii, fara arhivare continua.</li>
-              <li><strong>[Placeholder docs/securitate.md]:</strong> criptare end-to-end, autentificare operatori SMURD si audit log.</li>
+              <li><strong>Obiecte aruncate:</strong> la 40 m drona e greu de atins; in mod far poate sta la 20-25 m cu strobe puternic, doar langa pacient.</li>
+              <li><strong>Laser pe camera:</strong> termica e mai putin afectata decat optica; decizia ramane la operator, cu a doua drona de verificare la nevoie.</li>
+              <li><strong>Docuri protejate:</strong> instalate in zone tehnice backstage cu paza; aterizare de urgenta doar spre puncte libere predefinite.</li>
+            </ul>
+          </article>
+
+          <article class="card verde">
+            <h3>Failsafe-uri in aer</h3>
+            <ul class="lista">
+              <li><strong>Parasuta:</strong> sistem AVSS pentru seria Matrice 4 (ASTM F3322-24a, aprobat FAA; de confirmat pentru UE/AACR).</li>
+              <li><strong>Geofence &amp; trasee:</strong> marja 5 m fata de scene/turnuri, fara plutire prelungita peste miezul multimii dense.</li>
+              <li><strong>Vreme, RTH &amp; N+2:</strong> la sol automat peste 12 m/s sau ploaie; RTH cu rezerva de baterie; 11 seturi (N+2) + confirmare umana obligatorie.</li>
             </ul>
           </article>
         </div>
