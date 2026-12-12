@@ -1,6 +1,5 @@
 // harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, Echipaj SMURD, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri;
 // cardul de alerta se aseaza sub Echipaj).
-// Trimite: starea echipajelor pe canalul echipajului (trimiteEchipaje, pentru seful SMURD din echipaj.html).
 // Citeste: Festival (timp, meteo, drone, medici, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
@@ -50,10 +49,7 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
-  const PERIOADA_POZITII_MS = 2000;     // ms: cat merge un echipaj, pozitia lui pleaca spre aplicatia SMURD (acelasi calculator) cel mult o data la 2 s
-  const PERIOADA_POZITII_NET_MS = 20000; // ms: prin ntfy.sh doar la 20 s, altfel limita lor respinge si alerta spre telefon
   const DISTANTA_CARDURI = 8;          // px intre cardul Echipaj si cardul de alerta de sub el
-  let ultimaTrimitereEchipaje = 0;
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
 
   function icon(nume, marime) {
@@ -157,30 +153,6 @@
       scrieText('ui-echipaj-' + i, !a ? (m.intoarcere ? 'Revine la post' : 'Disponibil') : a.stare === 'rezolvat' ? 'Pacient preluat' :
         raspunsEchipaj ? raspunsEchipaj.replace(/^SMURD \d+ /, '') : 'In misiune, ' + distanta + ' m');
     });
-  }
-
-  // Seful SMURD vede in echipaj.html toate echipajele: la fiecare schimbare (pleaca / ajunge) trimitem pe canalul echipajului
-  // 'echipaje:' + JSON [{ id, stare: liber|drum|intoarcere, x, y, tx, ty, zona }] (m harta, ca in lume.js).
-  // La fiecare schimbare de stare si, cat merge cineva, pozitia la cel mult PERIOADA_POZITII_MS: ntfy public are limita zilnica.
-  let ultimaTrimitereNet = 0;
-
-  function trimiteEchipaje() {
-    if (document.getElementById('start')) return; // inainte de Start nu trimitem nimic
-    const lista = Festival.medici.map(function (m) {
-      const spre = m.tinta || (m.intoarcere ? m.baza : null);
-      return { id: m.id.replace('Echipaj ', ''), stare: m.tinta ? 'drum' : m.intoarcere ? 'intoarcere' : 'liber', x: Math.round(m.x), y: Math.round(m.y),
-        tx: spre ? Math.round(spre.x) : null, ty: spre ? Math.round(spre.y) : null, zona: m.tinta ? zonaLanga(m.tinta.x, m.tinta.y) : null };
-    });
-    const semnatura = JSON.stringify(lista.map(function (e) { return [e.id, e.stare, e.zona]; }));
-    const inMers = lista.some(function (e) { return e.stare !== 'liber'; });
-    const schimbare = seSchimba('echipaje-trimise', semnatura);
-    if (!schimbare && !(inMers && Date.now() - ultimaTrimitereEchipaje >= PERIOADA_POZITII_MS)) return;
-    ultimaTrimitereEchipaje = Date.now();
-    const mesaj = 'echipaje:' + JSON.stringify({ ora: ora(Festival.timp.min), echipaje: lista });
-    if (canalLocal) canalLocal.postMessage(mesaj);
-    if (!schimbare && Date.now() - ultimaTrimitereNet < PERIOADA_POZITII_NET_MS) return;
-    ultimaTrimitereNet = Date.now();
-    fetch(SUBIECT_ECHIPAJ, { method: 'POST', body: mesaj }).catch(function () {}); // fara net, demo-ul merge mai departe
   }
 
   function construiesteComenzi() {
@@ -373,7 +345,6 @@
     actualizeazaStatus();
     actualizeazaFlota();
     actualizeazaEchipaj();
-    trimiteEchipaje();
     actualizeazaJurnal();
     actualizeazaAnaliza();
     actualizeazaVederi();

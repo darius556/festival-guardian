@@ -543,3 +543,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## 23:10  B  harta-ui.js + dispecerat.js  alerta ajunge pe telefon si cand ntfy.sh ne limiteaza
 - **What changed:** Pozitiile echipajelor plecau spre ntfy.sh la 2 s, pe acelasi canal ca telefonul; serverul public ne limita si respingea si alerta de dupa Confirma, deci telefonul nu suna. Acum pozitiile merg prin internet doar la schimbari si cel mult la 20 s (pe acelasi calculator raman la 2 s), iar semnalele importante (alerta telefon, misiunea) se reincearca de 5 ori la 3 s.
 - **Test it:** telefon.html pe telefon → Activeaza; harta.html pe laptop → Start → Investigheaza → Confirma: telefonul suna in cateva secunde.
+
+## 23:30  B  harta-ui.js, echipaj.*  fara pozitii live ale echipajelor
+- **What changed:** Harta nu mai trimite pozitiile echipajelor (umpleau canalul ntfy.sh si blocau apelul spre telefon). Fila Echipaje din aplicatia SMURD arata acum lista celor 4 echipaje cu postul lor, fara harta live. Pe ntfy raman doar semnalele rare: apelul spre telefon dupa Confirma si misiunea echipajului.
+- **Test it:** echipaj.html → cheia → fila Echipaje: 4 echipaje cu posturile; harta → Confirma → telefonul suna.

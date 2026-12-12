@@ -6,7 +6,7 @@ Obiectiv: in 3 minute aratam juriului ca **gasim o persoana cazuta si prevenim s
 
 1. Pe laptop: deschide `harta.html?prezentare=1` in Chrome, fullscreen (`F11`). Verifica sa nu fie pe mute (ca sa se auda soneria si beep-ul farului).
 2. Pe masa, langa laptop: pune afisul A4 printat din `qr.html` (cu codul QR spre `darius556.github.io/festival-guardian/telefon.html`).
-3. Pe al doilea telefon/tableta langa laptop: deschide `echipaj.html` deja deblocat cu cheia de acces oferita de organizator si lasa deschisa fila **Echipaje** (arata live toate cele 4 echipaje: `SMURD 1` si `SMURD 2` la cort, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
+3. Pe al doilea telefon/tableta langa laptop: deschide `echipaj.html` deja deblocat cu cheia de acces oferita de organizator si lasa deschisa fila **Echipaje** (cele 4 echipaje: `SMURD 1` si `SMURD 2` la cort, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
 
 ---
 
@@ -45,7 +45,7 @@ Obiectiv: in 3 minute aratam juriului ca **gasim o persoana cazuta si prevenim s
   - **MOMENTUL CHEIE:** **telefonul juratului suna live** (si vibreaza) cu alerta `Persoana cazuta`! Juratul apasa **Accepta** pe telefon si vede transmisia termica live a dronei.
   - Pe laptop apasam **Confirma** (rosu).
   - Dam zoom aproape pe Bar 2 (sau click pe drona far): se vede drona 3D coborata la 8 m clipind **rosu/albastru** ca far aerian (cu beep), iar pe harta **SMURD 1** pleaca din cort cu eticheta rosie **`S1`** pana la pacient.
-  - Aratam telefonul/tableta cu `echipaj.html` (fila **Echipaje**, unde sunt toate cele 4 echipaje: `SMURD 1-2` cort, `SMURD 3` post Scena A, `SMURD 4` post Scena B): **SMURD 1** afiseaza live **`In drum spre Bar 2`**, apoi dupa preluare trece automat in **`Revine la post`**.
+  - Aratam telefonul/tableta cu `echipaj.html` (fila **Echipaje**, unde sunt toate cele 4 echipaje: `SMURD 1-2` cort, `SMURD 3` post Scena A, `SMURD 4` post Scena B): misiunea apare acolo abia dupa Confirma, cu distanta si traseul spre far.
 - **Ce spunem:**
   > "Acum cade o persoana langa Bar 2. Uitati-va la telefonul dumneavoastra: suna exact cand drona ajunge deasupra. Operatorul vede imaginea termica, apasa Confirma, drona coboara la 8 metri ca far luminos si sonor, pe harta eticheta rosie S1 pleaca din cort, iar in aplicatia SMURD vedeti live cele 4 echipaje: SMURD 1 trece pe In drum spre Bar 2, apoi pe Revine la post dupa preluare."
 

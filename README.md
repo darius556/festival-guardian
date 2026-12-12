@@ -37,7 +37,7 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 
 ### Aplicatia SMURD
 
-`echipaj.html` se deschide doar cu o cheie de acces oferita de organizator (nu se salveaza niciodata in repository). Datele operationale ale echipajelor sunt stocate criptat in `smurd-date.js` si decriptate local in browser dupa introducerea cheii. Fila **Echipaje** afiseaza live toate cele 4 echipaje din teren (`SMURD 1` si `SMURD 2` la cortul medical, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
+`echipaj.html` se deschide doar cu o cheie de acces oferita de organizator (nu se salveaza niciodata in repository). Datele operationale ale echipajelor sunt stocate criptat in `smurd-date.js` si decriptate local in browser dupa introducerea cheii. Fila **Echipaje** listeaza cele 4 echipaje din teren (`SMURD 1` si `SMURD 2` la cortul medical, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
 
 ---
 

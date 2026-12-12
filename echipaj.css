@@ -104,9 +104,6 @@ main { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
 .file button { flex: 1; min-height: 40px; padding: 0 10px; background: transparent; color: var(--text-2); font-size: 14px; white-space: nowrap; }
 .file button[aria-pressed="true"] { background: var(--card-2); color: var(--text); }
 #fila h2 { margin: 0 0 8px; font-size: 17px; font-weight: 600; }
-#harta-echipaje { display: block; width: 100%; height: auto; margin: 12px 0 4px; border-radius: var(--raza-buton); background: #14171B; }
-.lista .dreapta.in-drum { color: var(--rosu); font-weight: 600; }
-.lista .dreapta.liber { color: var(--verde); }
 #test { align-self: center; }
 footer { text-align: center; padding: 8px 0; }
 
