@@ -379,3 +379,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:15: MapLibre local + amenajare tip parc pe harta 3D
 - Ce: am pus MapLibre GL JS 5.24.1 (BSD-3) local in assets/vendor/maplibre/ ca harta.html sa mearga fara internet. Harta nu mai e la mare: parc cu alei curbe si copaci (din decor.js), scenele B si C, intrare si food court, toate intr-un singur bloc AMENAJARE + LAT0/LNG0 in harta.js. Layout-ul e scris in docs/ui-spec.md sectiunea 11, pentru toti.
 - Test: dublu-click harta.html, Start. Vezi scena mare jos-centru, alei, copaci, drone albastre.
+
+## A, ~16:20: harta 3D vizibila
+- Ce: pe harta.html cadrul hartii 2D (fundal verde pal) acoperea harta 3D. Acum e ascuns, panoul din dreapta ramane.
