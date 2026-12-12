@@ -46,3 +46,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** this is the demo beat at 13:00 (left bar, T2 mists) and 13:30 (front pit, open a corridor).
 - **Test it:** for now red appears only late; `Festival.turnuri` in Console shows `pornit`. The scripted crowd beats come in the next step.
 - **Key words:** `actualizeazaTurnuri`; `DENSITATE_FARA_CEATA = 3`.
+
+## 11:06  B  drona.js + dispecerat.js  drones take off and patrol in lanes
+- **What changed:** drona.js creates 3 drones in the docks (D1 100%, D2 67%, D3 95%). On Start, D1 and D2 take off and fly zig-zag lanes 20 m apart: D1 the left half of the map, D2 the right half. D3 waits in its dock. "Acoperire" in the panel = how many halves have a drone in the air (2 of 2 = 100%). dispecerat.js now also draws A's map (stage, bars, shade, tent, towers, docks), the risk colours of the zones, towers that mist ("T2 ceata"), the people dots and the drones.
+- **Why:** this is the first thing the jury sees (demo 0-8 s): drones leave the docks and cover the whole festival.
+- **Test it:** open index.html, click Start: two blue dots leave the docks at the bottom, D1 sweeps left, D2 sweeps right, back and forth, up to the stage and back down. Panel shows Acoperire 100%. Console has no red errors.
+- **Key words:** `calculeazaBenzi`: makes the zig-zag route for one half; `zboaraSpre`: moves a drone a little toward a point each step; `Festival.acoperire`: the % shown in the panel.
