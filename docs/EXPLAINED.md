@@ -342,3 +342,25 @@ Ghid rapid pentru echipa si juriu: ce face fiecare fisier in 3 propozitii simple
 ## A, ~14:40: legatura cu aplicatia echipajului + vremea
 - Ce: la Confirma, dashboard-ul trimite echipajului (echipaj.html, ntfy fg-smurd) "misiune:<zona>:<x>:<y>" o singura data, apoi asculta raspunsurile (a acceptat / a ajuns / a preluat), care apar in jurnal si in Monitorizare. In antet: "Zbor" arata vantul (sau ploaia) si "la sol" peste 12 m/s; link Echipaj.
 - Test: deschide Echipaj pe telefon, Start, Confirma la 14:03: telefonul primeste misiunea; apasa Accept pe telefon: jurnalul scrie "SMURD 1 a acceptat misiunea". index.html?vant=13 arata "la sol".
+
+
+---
+
+## 13:55  AGY  Actualizare: echipaj SMURD, ecran LED scena si siguranta zborului
+
+Completare la harta codului pentru cele 3 module noi adaugate:
+
+### 9. `echipaj.html` + `echipaj.js` + `echipaj.css` (telefonul echipajului SMURD 1)
+- **Ce face:** Este o aplicatie independenta de mobil pentru echipajul medical din teren, fara sa incarce `window.Festival`. Asculta misiunile trimise de consola dupa confirmarea operatorului (`misiune:<zona>:<x>:<y>`), afiseaza distanta ramasa, ETA si o harta simpla cu traseul pana la farul dronei. Echipajul confirma pe rand cele 3 etape (**Accept misiunea**, **Am ajuns**, **Pacient preluat**) care se intorc in consola, iar cu `?test=1` simuleaza o interventie locala fara retea.
+- **Functii principale:** `parseazaMisiune`, `primesteMisiune`, `confirma`, `avanseaza`, `conecteaza`, `deseneazaHarta`, `deseneazaFar`, `seteazaDisponibil`.
+- **Legaturi:** Comunica bilateral prin `ntfy.sh` (`fg-smurd-7x4k9m`) cu `dispecerat.js` (`trimiteSemnale` trimite misiunea o singura data la `confirmat`, iar `ascultaEchipaj` afiseaza raspunsurile `echipaj:accept` / `ajuns` / `preluat` in jurnal si Monitorizare).
+
+### 10. `ecran.html` + `ecran.js` + `ecran.css` (ecranul LED 16:9 de langa scena)
+- **Ce face:** Afiseaza informatii pentru public pe ecranele mari de langa scena, lizibile de la 50 m. In stare normala ramane discret (logo mic `Festival Guardian`, temperatura, `Hidrateaza-te`), iar la semnal comuta pe avertizare galben-portocalie (`ZONA <zona> - CALDURA MARE` cu sageata spre apa/umbra si `Turnurile de ceata sunt pornite`) sau rosie (`FACETI LOC - ECHIPAJ MEDICAL` cu sageti de eliberare), revenind automat la normal dupa 20 de secunde. Suporta `?test=caldura`, `?test=culoar` si tastele `1`/`2`/`3`/`F` pentru demo fara dashboard.
+- **Functii principale:** `proceseazaMesaj`, `arataCaldura`, `arataCuloar`, `directiePentruZona`, `asculta`, `programeazaRevenire`.
+- **Legaturi:** Asculta acelasi topic `ntfy.sh` (`festival-guardian-hs26-k7q9`) si `BroadcastChannel` (`festival-guardian`) ca `telefon.html`; primeste comenzile trimise de `dispecerat.js` (`trimiteSemnale`) si ignora pachetele JSON de tip `cazut` destinate telefonului.
+
+### 11. Siguranta zborului (`drona.js` + `tests/run.html`)
+- **Ce face:** Introduce 4 reguli reale de siguranta aeriana peste flota de 6+2 drone: la vant peste **12 m/s** sau ploaie (`?vant=13`, `?ploaie=1`), toate dronele aterizeaza si raman la sol (`La sol - vant/ploaie`); functia de **geofence** impinge plutirea de verificare (15 m) si farul (8 m) la cel putin **5 m reali** in afara scenei si a turnurilor de ceata (patrularea ramane la 40 m). Fiecare drona pastreaza o **rezerva de baterie** egala cu drumul pana la doc plus **15%**, schimbandu-se din zbor (inclusiv la far) astfel incat acoperirea ramane **>= 95%** toata ziua (medie ~99,6%, min 97%). Detectiile primesc o **incredere** 0-1 calculata din distanta pe oblic (sub `0.6` intra in starea `de verificat`, fara alarma falsa la operator pana nu ajunge drona de aproape).
+- **Functii principale:** `zborPermis`, `aterizeazaToate`, `punctPermis` (`iesiDinScena`, `iesiDinTurn`), `altitudineDrona`, `bateriePentruDoc`, `cheamaInlocuitorFar`, `preiaFarul`, `incredereDetectie`, `actualizeazaFlota`.
+- **Legaturi:** Scrie `Festival.vreme`, `Festival.flota`, `drone[].altitudine`, `drone[].status` si este verificat automat prin 13 teste PASS/FAIL in `tests/run.html` (inclusiv vant 13 m/s, geofence, rezerva baterie, acoperire >= 95% si mesaj misiune trimis o singura data).

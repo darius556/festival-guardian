@@ -159,7 +159,7 @@
       <div class="antet-interior">
         <div>
           <h1>Teste automate - Festival Guardian</h1>
-          <p>Ruleaza scripturile din index.html (seed 42, 12:00 - 15:00) de 3 ori, fara desen</p>
+          <p>Ruleaza scripturile din index.html (seed 42, 12:00 - 15:00) de 3 ori + test vant 13 m/s, fara desen</p>
         </div>
         <div class="actiuni">
           <a href="../index.html" class="link-buton">Inapoi la consola</a>
@@ -193,8 +193,10 @@
   <script>
     const SCRIPTURI_PRODUS = ['../lume.js', '../risc.js', '../drona.js', '../camera.js', '../decor.js', '../dispecerat.js'];
     const NR_RULARI = 3;
+    const TOTAL_IFRAME = 4; // 3 rulari normale + 1 rulare vant 13 m/s
     const INTARZIERE_OPERATOR_MIN = 1;
     const TIMEOUT_RULARE_MS = 15000;
+    const ACOPERIRE_MIN_PRAG = 95;
     const PARAM_RULARE = new URLSearchParams(location.search).get('rulare');
 
     function oraDinMinute(min) {
@@ -229,9 +231,27 @@
       return n;
     }
 
+    function verificaGeofenceDirect(F) {
+      const s = F.harta.scena;
+      const marja = DISTANTA_GEOFENCE / F.cfg.SCARA;
+      const pScena = punctPermis({ x: s.x + s.w / 2, y: s.y / 2 });
+      const inScena = pScena.x > s.x - marja + 0.01 && pScena.x < s.x + s.w + marja - 0.01 && pScena.y < s.y + s.h + marja - 0.01;
+      const t0 = F.turnuri[0];
+      const pTurn = punctPermis({ x: t0.x, y: t0.y });
+      const langaTurn = Math.hypot(pTurn.x - t0.x, pTurn.y - t0.y) < marja - 0.01;
+      return { ok: !inScena && !langaTurn, pScena: pScena, distTurn: Number((Math.hypot(pTurn.x - t0.x, pTurn.y - t0.y) * F.cfg.SCARA).toFixed(1)) };
+    }
+
     function simuleazaZiuaInIframe(nrRulare) {
       const erori = [];
+      const fetchTrimise = [];
       window.onerror = function (msg) { erori.push(String(msg)); };
+      window.fetch = function (url, opts) {
+        fetchTrimise.push({ url: String(url), body: opts && opts.body ? String(opts.body) : '' });
+        return Promise.resolve({ ok: true });
+      };
+      window.BroadcastChannel = function () { return { postMessage: function () {}, close: function () {} }; };
+      window.EventSource = function () { return { close: function () {} }; };
       document.getElementById('container-produs').innerHTML =
         '<main id="aplicatie"><canvas id="harta" width="1000" height="600"></canvas><aside id="panou"></aside></main>' +
         '<button id="start">Start</button>';
@@ -240,11 +260,16 @@
         const startMs = performance.now();
         const F = window.Festival;
         const dt = 1 / PASI_PE_SECUNDA;
+        const startBtn = document.getElementById('start');
+        if (startBtn) startBtn.remove();
         let pasi = 0;
         let nanTotal = 0;
         let primulNan = '';
         let turnuriPorniri = 0;
         let turnuriOpriri = 0;
+        let pasiInAer = 0;
+        let dronaDeasupraScenei = 0;
+        let baterieMin = 100;
         const stareTurnAnterior = {};
         F.turnuri.forEach(function (t) { stareTurnAnterior[t.id] = Boolean(t.pornit); });
 
@@ -259,11 +284,18 @@
             a.stare = om && om.tip === 'fals' ? 'fals' : 'confirmat';
             a.tConfirmat = F.timp.min;
           });
+          if (typeof trimiteSemnale === 'function') trimiteSemnale();
           F.turnuri.forEach(function (t) {
             const acum = Boolean(t.pornit);
             if (!stareTurnAnterior[t.id] && acum) turnuriPorniri++;
             if (stareTurnAnterior[t.id] && !acum) turnuriOpriri++;
             stareTurnAnterior[t.id] = acum;
+          });
+          const sc = F.harta.scena;
+          F.drone.forEach(function (d) {
+            if (d.baterie < baterieMin) baterieMin = d.baterie;
+            if (d.mod !== 'doc' || d.altitudine > 0) pasiInAer++;
+            if ((d.mod === 'asteapta' || d.mod === 'far') && d.x >= sc.x && d.x <= sc.x + sc.w && d.y <= sc.y + sc.h) dronaDeasupraScenei++;
           });
           const nanuri = verificaFinitePas(F);
           if (nanuri.length) {
@@ -273,6 +305,8 @@
           pasi++;
         }
 
+        const geofence = verificaGeofenceDirect(F);
+        const misiuni = fetchTrimise.filter(function (x) { return x.body.indexOf('misiune:') === 0; });
         const amprenta = JSON.stringify({
           jurnal: F.jurnal,
           alerte: F.alerte,
@@ -292,6 +326,15 @@
             primulNan: primulNan,
             turnuriPorniri: turnuriPorniri,
             turnuriOpriri: turnuriOpriri,
+            pasiInAer: pasiInAer,
+            dronaDeasupraScenei: dronaDeasupraScenei,
+            geofence: geofence,
+            baterieMin: Number(baterieMin.toFixed(1)),
+            rezervaPrag: REZERVA_INTOARCERE,
+            flota: F.flota,
+            vreme: F.vreme,
+            statusDrone: F.drone.map(function (d) { return d.status; }),
+            misiuni: misiuni,
             jurnal: F.jurnal,
             alerte: F.alerte,
             amprenta: amprenta
@@ -303,7 +346,7 @@
       });
     }
 
-    function evalueazaRezultate(rulari) {
+    function evalueazaRezultate(rulari, rulareVant) {
       const r1 = rulari[0];
       const alerte = r1.alerte || [];
       const jurnal = r1.jurnal || [];
@@ -314,8 +357,18 @@
       const linieRezolvat = jurnal.find(function (l) { return l.indexOf('Rezolvat:') >= 0; });
       const timpMedici = cazut && cazut.tAjuns ? Math.round(cazut.tAjuns - (cazut.tConfirmat || cazut.tGasit)) : null;
       const identice = rulari.length === NR_RULARI && rulari.every(function (r) { return r.amprenta && r.amprenta === r1.amprenta; });
-      const eroriToate = rulari.reduce(function (s, r) { return s + (r.erori ? r.erori.length : 0); }, 0);
-      const nanToate = rulari.reduce(function (s, r) { return s + (r.nanTotal || 0); }, 0);
+      const toateRularile = rulari.concat(rulareVant ? [rulareVant] : []);
+      const eroriToate = toateRularile.reduce(function (s, r) { return s + (r.erori ? r.erori.length : 0); }, 0);
+      const nanToate = toateRularile.reduce(function (s, r) { return s + (r.nanTotal || 0); }, 0);
+      const vantOk = Boolean(rulareVant && rulareVant.vreme && rulareVant.vreme.vantMs === 13 && rulareVant.pasiInAer === 0 &&
+        rulareVant.statusDrone && rulareVant.statusDrone.every(function (s) { return s.indexOf('La sol') === 0; }) &&
+        (rulareVant.jurnal || []).some(function (l) { return l.indexOf('Drone la sol: vant 13 m/s') >= 0; }));
+      const geofenceOk = Boolean(r1.dronaDeasupraScenei === 0 && r1.geofence && r1.geofence.ok);
+      const baterieOk = typeof r1.baterieMin === 'number' && r1.baterieMin >= (r1.rezervaPrag || 15);
+      const flota = r1.flota || { acoperireMin: 0, acoperireMedie: 0 };
+      const acoperireOk = flota.acoperireMin >= ACOPERIRE_MIN_PRAG && flota.acoperireMedie >= ACOPERIRE_MIN_PRAG;
+      const misiuni = r1.misiuni || [];
+      const misiuneOk = misiuni.length === 1 && misiuni[0].body.indexOf('misiune:') === 0;
 
       return [
         {
@@ -351,24 +404,49 @@
         {
           nume: 'Fara NaN si fara erori JS',
           pass: nanToate === 0 && eroriToate === 0,
-          detaliu: nanToate === 0 && eroriToate === 0 ? '0 valori NaN si 0 erori in ' + (r1.pasi * NR_RULARI) + ' pasi' : 'NaN: ' + nanToate + ' (' + (r1.primulNan || '-') + '), erori: ' + eroriToate
+          detaliu: nanToate === 0 && eroriToate === 0 ? '0 valori NaN si 0 erori in ' + (r1.pasi * TOTAL_IFRAME) + ' pasi' : 'NaN: ' + nanToate + ' (' + (r1.primulNan || '-') + '), erori: ' + eroriToate
         },
         {
           nume: '3 rulari identice (seed 42)',
           pass: identice,
           detaliu: identice ? '3/3 amprente 100% identice (jurnal, alerte, drone, zone, oameni)' : 'Rularile difera intre ele'
+        },
+        {
+          nume: 'Vant 13 m/s -> drone la sol',
+          pass: vantOk,
+          detaliu: vantOk ? '0 pasi in aer, toate cele 8 drone in doc (La sol - vant/ploaie)' : 'Drone in aer la vant 13 m/s: ' + (rulareVant ? rulareVant.pasiInAer : 'lipsa')
+        },
+        {
+          nume: 'Geofence (nicio drona deasupra scenei)',
+          pass: geofenceOk,
+          detaliu: geofenceOk ? '0 plutiri peste scena; punctPermis impinge in afara scenei si la ' + r1.geofence.distTurn + ' m de turn' : 'Incalcare geofence: ' + r1.dronaDeasupraScenei
+        },
+        {
+          nume: 'Rezerva de baterie (>= 15%)',
+          pass: baterieOk,
+          detaliu: 'Baterie minima pe toata ziua: ' + r1.baterieMin + '% (rezerva minima ' + (r1.rezervaPrag || 15) + '%)'
+        },
+        {
+          nume: 'Acoperire >= 95% toata ziua',
+          pass: acoperireOk,
+          detaliu: 'Acoperire minima ' + flota.acoperireMin + '%, medie ' + flota.acoperireMedie + '% (prag >= 95%)'
+        },
+        {
+          nume: 'Mesaj misiune trimis o singura data',
+          pass: misiuneOk,
+          detaliu: misiuneOk ? '1 mesaj trimis in 900 pasi: ' + misiuni[0].body : 'Mesaje misiune trimise: ' + misiuni.length
         }
       ];
     }
 
-    function afiseazaRaport(rulari) {
-      const teste = evalueazaRezultate(rulari);
+    function afiseazaRaport(rulari, rulareVant) {
+      const teste = evalueazaRezultate(rulari, rulareVant);
       const trecute = teste.filter(function (t) { return t.pass; }).length;
       const totPass = trecute === teste.length;
       const verdict = document.getElementById('verdict');
       verdict.textContent = (totPass ? 'PASS: ' : 'FAIL: ') + trecute + ' / ' + teste.length + ' verificari trecute';
       verdict.className = 'verdict ' + (totPass ? 'pass' : 'fail');
-      document.getElementById('meta').textContent = rulari.map(function (r, i) { return 'R' + (i + 1) + ': ' + r.durataMs + ' ms'; }).join(' · ');
+      document.getElementById('meta').textContent = rulari.map(function (r, i) { return 'R' + (i + 1) + ': ' + r.durataMs + ' ms'; }).join(' · ') + ' · Vant: ' + rulareVant.durataMs + ' ms';
       document.getElementById('lista-teste').innerHTML = teste.map(function (t) {
         return '<li class="rand-test"><span class="insigna ' + (t.pass ? 'pass' : 'fail') + '">' + (t.pass ? 'PASS' : 'FAIL') + '</span>' +
           '<div><div class="nume-test">' + t.nume + '</div><div class="detaliu-test numar">' + t.detaliu + '</div></div></li>';
@@ -381,13 +459,13 @@
       let primit = 0;
       const container = document.getElementById('container-iframe');
       container.innerHTML = '';
-      document.getElementById('verdict').textContent = 'Se ruleaza 3 simulari complete...';
+      document.getElementById('verdict').textContent = 'Se ruleaza 3 simulari complete + test vant 13 m/s...';
       document.getElementById('verdict').className = 'verdict';
       document.getElementById('lista-teste').innerHTML = '';
 
       const limita = setTimeout(function () {
-        if (primit < NR_RULARI) {
-          document.getElementById('verdict').textContent = 'FAIL: timeout (' + primit + '/' + NR_RULARI + ' rulari primite)';
+        if (primit < TOTAL_IFRAME) {
+          document.getElementById('verdict').textContent = 'FAIL: timeout (' + primit + '/' + TOTAL_IFRAME + ' rulari primite)';
           document.getElementById('verdict').className = 'verdict fail';
         }
       }, TIMEOUT_RULARE_MS);
@@ -396,9 +474,9 @@
         if (!e.data || e.data.tip !== 'rezultat-rulare' || colectate[e.data.rulare]) return;
         colectate[e.data.rulare] = e.data.date;
         primit++;
-        if (primit === NR_RULARI) {
+        if (primit === TOTAL_IFRAME) {
           clearTimeout(limita);
-          afiseazaRaport([colectate[1], colectate[2], colectate[3]]);
+          afiseazaRaport([colectate[1], colectate[2], colectate[3]], colectate[4]);
         }
       };
 
@@ -407,6 +485,9 @@
         cadru.src = 'run.html?rulare=' + i;
         container.appendChild(cadru);
       }
+      const cadruVant = document.createElement('iframe');
+      cadruVant.src = 'run.html?rulare=4&vant=13';
+      container.appendChild(cadruVant);
     }
 
     if (PARAM_RULARE) {
