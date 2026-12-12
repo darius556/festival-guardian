@@ -28,3 +28,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** drones, risk zones and towers all need these positions.
 - **Test it:** reload index.html: grey blocks, labels T1-T3 and K1-K3, clock 12:00 top left; click Start, the clock runs.
 - **Key words:** `Festival.harta`: the fixed places; `Festival.turnuri` / `Festival.docuri`: towers and docks.
+
+## 11:10  A  lume.js  600 people + heat
+- **What changed:** 600 dots (each = 10 people) walk around at random; 30 of them stay packed in front of the stage. Temperature climbs from 28 to 36 C between 12:00 and 15:00.
+- **Why:** the crowd and the heat are what the drones watch and what the risk map scores.
+- **Test it:** reload, click Start: light dots wander, a cluster stays at the stage, temperature next to the clock rises.
+- **Key words:** `mutaOm`: moves one dot; `pasLume`: runs every step (temperature + all dots).

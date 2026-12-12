@@ -17,6 +17,13 @@ const UMBRA = { x: 30, y: 95, w: 30, h: 15 };          // copertina cu umbra
 const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };
 const DOCURI = [{ id: 'K1', x: 95, y: 112 }, { id: 'K2', x: 100, y: 112 }, { id: 'K3', x: 105, y: 112 }];
 const TURNURI = [{ id: 'T1', x: 60, y: 30 }, { id: 'T2', x: 30, y: 60 }, { id: 'T3', x: 165, y: 75 }];
+const NR_PUNCTE = 600;           // fiecare punct = 10 oameni
+const NR_PUNCTE_GROAPA = 30;     // impachetati in fata scenei, nu pleaca
+const VITEZA_OM = 0.6;           // m/s mers lejer (real)
+const SANSA_SCHIMBA_DIRECTIA = 0.02; // pe pas
+const TEMP_START = 28;           // grade C la 12:00
+const TEMP_FINAL = 36;           // grade C la 15:00
+const CULOARE_OM = '#c8d0d8';
 const CULOARE_HARTA = '#1a2027';
 const CULOARE_ZONA_FIXA = '#2a333d';
 const CULOARE_ETICHETA = '#8a96a3';
@@ -48,6 +55,41 @@ function ceasText() {
   return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
 
+function punctInZona(z) {
+  return { x: z.x + Festival.rand() * z.w, y: z.y + Festival.rand() * z.h };
+}
+
+function creeazaOameni() {
+  const toata = { x: 0, y: Festival.harta.scena.h, w: Festival.cfg.W, h: Festival.cfg.H - Festival.harta.scena.h };
+  for (let i = 0; i < NR_PUNCTE; i++) {
+    const zona = i < NR_PUNCTE_GROAPA ? Festival.harta.groapa : toata;
+    const p = punctInZona(zona);
+    Festival.oameni.push({ id: i, x: p.x, y: p.y, vx: 0, vy: 0, culcat: false, stat: 0, tip: 'normal', zonaFixa: i < NR_PUNCTE_GROAPA ? zona : null });
+  }
+}
+
+// Mers la intamplare; cine are zonaFixa ramane in ea
+function mutaOm(om, dt) {
+  if (om.culcat) { om.stat += dt; return; }
+  if (Festival.rand() < SANSA_SCHIMBA_DIRECTIA) {
+    const unghi = Festival.rand() * 2 * Math.PI;
+    om.vx = Math.cos(unghi) * VITEZA_OM;
+    om.vy = Math.sin(unghi) * VITEZA_OM;
+  }
+  const lim = om.zonaFixa || { x: 0, y: Festival.harta.scena.h, w: Festival.cfg.W, h: Festival.cfg.H - Festival.harta.scena.h };
+  om.x = Math.min(lim.x + lim.w, Math.max(lim.x, om.x + om.vx * dt * VITEZA_MISCARE));
+  om.y = Math.min(lim.y + lim.h, Math.max(lim.y, om.y + om.vy * dt * VITEZA_MISCARE));
+}
+
+function pasLume(dt) {
+  const progres = (Festival.timp.min - MINUT_START) / (MINUT_FINAL - MINUT_START);
+  Festival.meteo.temp = TEMP_START + (TEMP_FINAL - TEMP_START) * progres;
+  Festival.oameni.forEach(function (om) { mutaOm(om, dt); });
+}
+
+creeazaOameni();
+Festival.pasi.push(pasLume);
+
 // Desen provizoriu al hartii, pana cand dispecerat.js inlocuieste Festival.deseneaza
 function deseneazaHartaProvizoriu() {
   const ctx = document.getElementById('harta').getContext('2d');
@@ -59,10 +101,12 @@ function deseneazaHartaProvizoriu() {
   [h.scena, h.groapa, h.barStanga, h.barDreapta, h.umbra, h.cort].forEach(function (z) {
     ctx.fillRect(z.x * px, z.y * px, z.w * px, z.h * px);
   });
+  ctx.fillStyle = CULOARE_OM;
+  Festival.oameni.forEach(function (om) { ctx.fillRect(om.x * px - 1, om.y * px - 1, 2, 2); });
   ctx.fillStyle = CULOARE_ETICHETA;
   ctx.font = '14px system-ui';
   Festival.turnuri.concat(Festival.docuri).forEach(function (o) { ctx.fillText(o.id, o.x * px - 8, o.y * px + 5); });
-  ctx.fillText(ceasText(), 10, 20);
+  ctx.fillText(ceasText() + '  ' + Festival.meteo.temp.toFixed(1) + ' C', 10, 20);
 }
 Festival.deseneaza = deseneazaHartaProvizoriu;
 
