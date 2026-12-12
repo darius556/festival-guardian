@@ -250,3 +250,83 @@ Format (English, Romanian if the human prefers):
 ## A, ~13:50: integrare 6 drone + Raport
 - Ce: cu 6 sectoare, legenda s-a mutat in dreapta jos ca sa nu acopere etichetele; filele din panou nu se mai strivesc cand lista de drone e lunga; link "Raport" in antet catre raport.html.
 - Test: Start; sus vezi Sector 1..6 cu drona fiecaruia; Raport deschide raportul intr-un tab nou.
+
+
+---
+
+## 13:20  AGY  Harta completa a codului (toate cele 8 fisiere + fluxul datelor)
+
+Ghid rapid pentru echipa si juriu: ce face fiecare fisier in 3 propozitii simple, functiile lui principale si cum comunica prin obiectul comun `window.Festival`.
+
+### 1. `lume.js` (lumea, ceasul si echipajele SMURD)
+- **Ce face:** Creeaza obiectul global `window.Festival`, harta festivalului (scena, baruri, umbra, cort medical, docuri) si cei 100.000 de participanti (1.500 puncte la scara 1:3) care se plimba determinist dupa `SEED: 42`. Ruleaza bucla unica a simularii de 10 ori pe secunda, urca temperatura de la 28 la 36 C intre 12:00 si 15:00 si declanseaza momentele cheie ale scenariului. Cand operatorul confirma un caz, trimite cel mai apropiat echipaj SMURD liber pana la pacient si marcheaza incidentul ca rezolvat.
+- **Functii principale:** `pas` (bucla principala), `pasLume` (meteo, scenariu, miscare oameni si medici), `ruleazaScenariu`, `mutaOm`, `trimiteMedici`, `mutaMedic`, `Festival.rand`.
+- **Legaturi:** Creeaza `Festival` si apeleaza pe rand toate functiile din `Festival.pasi` (`lume -> risc -> drona`), apoi `Festival.deseneaza()` (`dispecerat`). Citeste alertele confirmate de `dispecerat.js`.
+
+### 2. `risc.js` (harta de risc, turnurile de ceata si detectia)
+- **Ce face:** Imparte festivalul intr-o grila de 20 x 12 celule (30 x 30 m reali) si calculeaza in fiecare pas un scor de risc de la 0 la 100 (50% caldura WBGT, 30% densitate, 20% timp de stationare). La pornire amplaseaza matematic cele 10 turnuri de ceata (algoritm greedy de acoperire maxima), apoi le porneste automat in cicluri de 20 de minute cand zona se incinge si densitatea este sub 3 oameni/m2. Peste 3 oameni/m2 blocheaza ceata si ridica alerta de densitate ("Deschideti culoar"), iar pentru orice om culcat si nemiscat peste 3 minute in zona cu risc >= 40 creeaza alerta `cazut`.
+- **Functii principale:** `amplaseazaTurnuri` (greedy max-coverage), `wbgtDinAer`, `calculeazaScorZona`, `actualizeazaTurnuri`, `actualizeazaCicluTurn`, `deschideCulare`, `cautaPersoaneCazute`, `calculeazaAcoperireCeata`.
+- **Legaturi:** Citeste `oameni`, `meteo`, `harta`, `turnuri` si `timp` din `lume.js`; scrie `Festival.zone`, `Festival.acoperireCeata`, `turnuri[].pornit` si adauga alerte noi (`stare: 'nou'`) in `Festival.alerte` pentru `drona.js` si `dispecerat.js`.
+
+### 3. `drona.js` (flota de 6+2 drone, patrulare, vecini si baterii)
+- **Ce face:** Gestioneaza 6 drone active care patruleaza in zig-zag (benzi verticale) pe 6 sectoare egale si 2 rezerve incarcate care asteapta in docuri. Cand o drona scade sub 25% baterie, preda sectorul celei mai apropiate rezerve (>= 90%) si se intoarce la doc unde se incarca pana la 95%, mentinand acoperirea. Cand apare o alerta `cazut`, drona sectorului zboara in linie dreapta deasupra persoanei (timp in care vecinii isi largesc fasiile sa ii acopere sectorul), asteapta decizia operatorului si devine far aerian daca alerta este confirmata.
+- **Functii principale:** `calculeazaBenzi`, `zboaraSpre`, `trimiteDroneLaAlerte`, `urmeazaAlerta`, `largesteVecinii`, `predaSector`, `acoperaSectoareLibere`, `incarcaInDoc`, `calculeazaAcoperire`.
+- **Legaturi:** Citeste `cfg`, `docuri`, `timp` si alertele din `risc.js`; scrie `Festival.drone`, `Festival.sectoare`, `Festival.acoperire` si schimba alertele din `nou` in `verificare` (cu `dronaId` si `tGasit`) pentru `dispecerat.js`.
+
+### 4. `camera.js` (cele 4 vederi, zoom si regizorul auto)
+- **Ce face:** Controleaza punctul de vedere asupra hartii (Ansamblu, Urmarire drona, Vedere drona rotita dupa directia de zbor si filtru Termic) cu tranzitii line intre vederi. Permite zoom cu rotita mouse-ului, tragere cu mouse-ul si scurtaturi de tastatura (`1`, `2`, `3`, `T`, `D`). In modul `?auto=1` muta singur camera pe drona care verifica o alerta si simuleaza click-urile operatorului pentru inregistrarea video.
+- **Functii principale:** `tintaCamera`, `Festival.camera.aplica`, `Festival.camera.gata`, `regizorAuto`, `operatorAuto`, `zoomCuRotita`, `trageHarta`.
+- **Legaturi:** Citeste `drone`, `oameni`, `alerte` si `cfg`; este apelat direct de `dispecerat.js` inainte (`aplica`) si dupa (`gata`) desenarea hartii.
+
+### 5. `decor.js` (grafica hartii de festival si harta de caldura)
+- **Ce face:** Deseneaza festivalul vazut de sus in stil luminos de aplicatie de harti (iarba tunsa, alei, scena, baruri, pergola, cort medical, roata, copaci), cu optiune de mod noapte pe tasta `N`. Coloreaza celulele dupa scorul de risc, afiseaza cifrele de densitate (oameni/m2), discurile si picaturile de ceata ale turnurilor, contururile sectoarelor si pinii cu inel de baterie pentru drone. De aproape (zoom >= 2x) deseneaza detalii fine: oameni cu tricouri, drone cu 4 rotoare care se invart si tunuri de ceata rotative.
+- **Functii principale:** `deseneazaFundalZi`, `deseneazaCaldura`, `deseneazaTurn`, `deseneazaPicaturi`, `deseneazaFlota`, `deseneazaInsigneDrone`, `deseneazaLegenda`, `protocolActiv`.
+- **Legaturi:** Citeste aproape tot obiectul `Festival` (inclusiv `SECTOARE` din `drona.js` si `camera` din `camera.js`); expune metodele de desenare pe `Festival.decor`, apelate de `dispecerat.js`.
+
+### 6. `dispecerat.js` (consola SMURD, apelul de urgenta si sunetul)
+- **Ce face:** Construieste interfata operatorului SMURD (bara de sus cu indicatori si viteze, panoul lateral cu filele Drone, Zone, Echipaje si Incidente) si orchestreaza desenarea completa a hartii in fiecare cadru. Cand o drona ajunge deasupra unei persoane cazute, deschide ecranul de apel cu livestream marit, sonerie audio si butoanele mari **Confirma** si **Alarma falsa**. Dupa confirmare deseneaza lumina rosu-albastru a farului, emite beep-ul sonor, urmareste distanta echipajului SMURD in Monitorizare si pastreaza jurnalul evenimentelor.
+- **Functii principale:** `deseneazaTot`, `construiesteAntet`, `construiestePanou`, `actualizeazaPanou`, `creeazaCard`, `deseneazaLivestream`, `decideAlerta`, `deseneazaFaruri`, `suna`, `actualizeazaZone`.
+- **Legaturi:** Se incarca ultimul in `index.html`, seteaza `Festival.deseneaza = deseneazaTot`, citeste datele din toate fisierele anterioare si scrie decizia operatorului in `alerte[].stare` (`confirmat` / `fals`), declansand miscarea medicilor in `lume.js`.
+
+### 7. `telefon.html` (ecranul de urgenta pentru telefonul juriului)
+- **Ce face:** Ofera o pagina de sine statatoare pentru mobil care se comporta ca un telefon de urgenta SMURD: utilizatorul apasa **Activeaza** pentru a debloca sunetul, apoi telefonul asteapta alerte. Cand apare o alerta `cazut`, ecranul trece pe apel de urgenta cu sonerie si vibratie (pe Android), afisand drona si scorul de incredere. La apasarea butonului **Accepta**, porneste transmisia live de la drona (clipul `video/drona-live.mp4` etichetat AI sau o simulare termica desenata pe canvas daca clipul lipseste).
+- **Functii principale:** `activeaza`, `asculta`, `primesteAlerta`, `accepta`, `inchide`, `pornesteSimulareTermica`, `sunaOData`.
+- **Legaturi:** Nu incarca scripturile simularii; primeste alertele extern pe doua cai — `BroadcastChannel` (`festival-guardian`, pentru acelasi browser) si `EventSource` prin `ntfy.sh` (pentru telefoane separate), iar cu `?test=1` ofera buton local de proba.
+
+### 8. `raport.js` (raportul automat de final de zi pentru organizator)
+- **Ce face:** Ruleaza intreaga simulare (12:00 - 15:00, `seed 42`, 900 de pasi) in cateva milisecunde fara sa deseneze harta, colectand toate metricile zilei. Afiseaza in `raport.html` cele 7 carduri KPI sus, un grafic linie pe canvas (WBGT si densitate maxima pe ore, cu pragul de 3 oameni/m2), tabelul tuturor incidentelor si Top 3 zone fierbinti. Pe baza datelor reale colectate, genereaza automat recomandari concrete pentru ziua urmatoare si permite exportul curat prin `window.print()`.
+- **Functii principale:** `ruleazaSimularea`, `colecteazaPas`, `simuleazaOperator`, `calculeazaKpi`, `deseneazaGrafic`, `afiseazaIncidente`, `clasamentZone`, `afiseazaRecomandari`.
+- **Legaturi:** Incarcat in `raport.html` imediat dupa `lume.js`, `risc.js` si `drona.js` (fara `camera.js`, `decor.js` sau `dispecerat.js`); apeleaza direct `Festival.pasi` si citeste rezultatele finale din `window.Festival`.
+
+### Schema fluxului de date (senzor -> risc -> alerta -> operator -> medici)
+
+```text
+[1. SENZOR / LUME]      lume.js + drona.js
+  100.000 oameni, meteo (28 -> 36 C), 6 drone pe benzi + 2 rezerve
+            |
+            v  (oameni[], meteo, harta -> Festival.pasi)
+[2. RISC]               risc.js
+  Grila 20x12 -> WBGT + densitate + stationare = scor 0..100
+   |-- scor >= 60 si densitate <= 3/m2 ---> turn ceata PORNIT (raceste -3 C)
+   |-- scor > 70  si densitate >  3/m2 ---> alerta 'densitate' ("Deschideti culoar")
+   '-- om culcat >= 3 min si scor >= 40 --> alerta 'cazut' (stare: 'nou')
+            |
+            v  (Festival.alerte[])
+[3. ALERTA IN AER]      drona.js
+  Drona sectorului zboara in linie dreapta la pacient (vecinii ii acopera fasia)
+  Ajunge deasupra -> stare: 'verificare', scrie dronaId si tGasit
+            |
+            v  (card apel + livestream in dispecerat.js; opt. telefon.html)
+[4. OPERATOR SMURD]     dispecerat.js  (omul decide: human-in-the-loop)
+   |-- click "Alarma falsa" --> stare: 'fals'      --> drona revine la patrula
+   '-- click "Confirma" ------> stare: 'confirmat' --> drona devine FAR (rosu/albastru + beep)
+            |
+            v  (alerte[].stare === 'confirmat')
+[5. MEDICI SMURD]       lume.js
+  trimiteMedici() trimite cel mai apropiat echipaj liber spre coordonatele farului
+  Ajunge la pacient -> stare: 'rezolvat' -> jurnal ("gasit in X min, medici in Y min")
+            |
+            v  (toate datele zilei -> raport.js)
+[6. RAPORT ORGANIZATOR] raport.html + raport.js
+  KPI zi, grafic WBGT/densitate, tabel incidente, Top 3 zone, recomandari PDF
+```

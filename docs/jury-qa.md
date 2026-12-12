@@ -12,7 +12,7 @@ Nu facem recunoastere faciala si nu inregistram continuu. Camera termica (**640x
 
 ## 3. De ce nu cara dronele apa ca sa raceasca direct multimea?
 
-Din motive legale si de siguranta: transportul de lichid si zborul cu sarcina grea peste oameni sunt practic imposibil de autorizat. Dronele noastre nu cara niciodata apa; ele detecteaza zonele fierbinti si comanda **turnuri de ceata la sol** (tun tip Electric Zoo: raza **~30 m**, acoperire **~2.900 m2** pe unitate).
+Din motive legale si de siguranta: transportul de lichid si zborul cu sarcina grea peste oameni sunt practic imposibil de autorizat. Dronele noastre nu cara niciodata apa; ele detecteaza zonele fierbinti si comanda **turnuri de ceata la sol** (tun tip Electric Zoo: raza **~30 m**, acoperire **~4.600 m2 (tun 30 m)** pe unitate).
 
 ## 4. Daca in fata scenei e cel mai cald, de ce opriti turnul de ceata acolo?
 
@@ -24,7 +24,7 @@ Nu, pozitiile sunt calculate matematic la pornire printr-un **algoritm greedy de
 
 ## 6. In demo aveti 3 drone. Cate echipamente trebuie la un festival real de 100.000 de oameni?
 
-Simularea ruleaza deja la scara de **100.000 de oameni** (1.500 de puncte, grila 20 x 12, celule de 30 x 30 m reali) cu 10 turnuri de ceata (fiecare acopera **~2.900 m2**). Pentru o locatie reala, estimarea noastra pentru flota aeriana este de **~7 drone + 7 docuri per 10 ha**, astfel incat o parte sa fie mereu la incarcat fara sa cada acoperirea.
+Simularea ruleaza deja la scara de **100.000 de oameni** (1.500 de puncte, grila 20 x 12, celule de 30 x 30 m reali) cu 10 turnuri de ceata (fiecare acopera **~4.600 m2 (tun 30 m)**). Pentru o locatie reala, estimarea noastra pentru flota aeriana este de **~7 drone + 7 docuri per 10 ha**, astfel incat o parte sa fie mereu la incarcat fara sa cada acoperirea.
 
 ## 7. Dronele au baterie limitata. Ce faceti cand se descarca in mijlocul festivalului sau intr-o alerta?
 
