@@ -89,7 +89,7 @@ const NR_COPACI = 140;
 const RAZA_COPAC = 2.2;                           // m
 const DENSITATE_ETICHETA = 1;                     // oameni/m2 de la care celula isi scrie densitatea pe harta
 const FONT_CELULA = '600 11px system-ui';
-const LEGENDA = { x: 802, y: 560, w: 180, h: 8 }; // px, colt dreapta jos (sus stau etichetele sectoarelor)
+const LEGENDA = { x: 26, y: 500, w: 180, h: 8 }; // px, stanga jos, deasupra butoanelor (sus stau sectoarele, dreapta jos cortul)
 
 const paleta = construiestePaleta();
 const smocuri = genereazaSmocuri();
@@ -591,8 +591,8 @@ function deseneazaSectoare(ctx) {
     ctx.setLineDash(LINIE_SECTOR);
     ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
     ctx.restore();
-    const d = Festival.drone.find(function (x) { return x.sector === i && x.mod !== 'doc'; });
-    eticheteHarta(ctx, 'Sector ' + (i + 1) + ' · ' + (d ? d.id : 'fara drona'), (a.x + b.x) / 2, a.y + 14);
+    const cine = sec.acoperitDe && sec.acoperitDe.length ? sec.acoperitDe.join('+') : 'in doc';
+    eticheteHarta(ctx, 'Sector ' + (i + 1) + ' · ' + cine, (a.x + b.x) / 2, a.y + 14);
   });
 }
 

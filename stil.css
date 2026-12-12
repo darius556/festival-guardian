@@ -291,3 +291,6 @@ button.rotund.confirma { background: #30a46c; }
 .file button { padding: 6px 4px; }
 #panou > * { flex-shrink: 0; }
 .link-antet { color: var(--accent); text-decoration: none; font-weight: 600; }
+#antet { gap: 12px; }
+#antet a, #antet button { white-space: nowrap; }
+@media (max-width: 1440px) { #antet .marca .eticheta { display: none; } }

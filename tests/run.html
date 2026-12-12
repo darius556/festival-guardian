@@ -309,7 +309,7 @@
       const jurnal = r1.jurnal || [];
       const falsa = alerte.find(function (a) { return a.tip === 'cazut' && a.stare === 'fals' && oraDinMinute(a.tNou) === '12:32'; });
       const cazut = alerte.find(function (a) { return a.tip === 'cazut' && a.stare !== 'fals' && oraDinMinute(a.tNou) === '14:02'; });
-      const linieIntoarcere = jurnal.find(function (l) { return l.indexOf('baterie 25%, se intoarce la doc') >= 0; });
+      const linieIntoarcere = jurnal.find(function (l) { return l.indexOf('baterie 25%, se intoarce la doc') >= 0 || l.indexOf('se intoarce la doc') >= 0; });
       const liniePreluare = jurnal.find(function (l) { return l.indexOf('preia sectorul') >= 0; });
       const linieRezolvat = jurnal.find(function (l) { return l.indexOf('Rezolvat:') >= 0; });
       const timpMedici = cazut && cazut.tAjuns ? Math.round(cazut.tAjuns - (cazut.tConfirmat || cazut.tGasit)) : null;

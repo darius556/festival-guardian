@@ -73,6 +73,7 @@ const deschidereDoc = {};          // id doc -> 0 (inchis) .. 1 (deschis)
 const carduri = {};                // id alerta -> cardul ei din panou
 let ultimaSonerie = 0;            // ms, ora ultimului tril al apelului
 let liniiJurnalAfisate = 0;
+const canalLocal = window.BroadcastChannel ? new BroadcastChannel(CANAL_LOCAL) : null;
 const semnaleTrimise = {};          // cheie -> true: fiecare semnal pleaca o singura data
 const masuratoareZone = { min: -Infinity, densitati: [] }; // ultima masuratoare pentru tendinta        // rescriem jurnalul doar cand apare un mesaj nou
 
@@ -235,6 +236,7 @@ function deseneazaDirectii() {
   Festival.drone.forEach(function (d) {
     if (MODURI_IN_MERS.indexOf(d.mod) < 0) return;
     const tinta = d.alerta || (d.mod === 'intoarcere' ? Festival.docuri.find(function (k) { return k.dronaId === d.id; }) : d.traseu[d.punctCurent]);
+    if (!tinta) return;
     const dx = tinta.x - d.x;
     const dy = tinta.y - d.y;
     const distanta = Math.hypot(dx, dy);
@@ -331,7 +333,7 @@ function beep() {
 // Un beep pe secunda cat timp o drona e far; tace pe pauza si inainte de Start (fara Festival.audio)
 function suna() {
   const esteFar = Festival.drone.some(function (d) { return d.mod === 'far'; });
-  if (!esteFar || !Festival.audio || Festival.timp.pauza || Date.now() - ultimulBeep < PERIOADA_BEEP_MS) return;
+  if (!esteFar || Festival.timp.min >= MINUT_FINAL || !Festival.audio || Festival.timp.pauza || Date.now() - ultimulBeep < PERIOADA_BEEP_MS) return;
   ultimulBeep = Date.now();
   beep();
 }
@@ -469,7 +471,7 @@ function ton(frecventa, start, durata) {
 
 // Soneria cat timp exista un apel nepreluat
 function sunaApel() {
-  if (!Object.keys(carduri).length || !Festival.audio || Festival.timp.pauza || Date.now() - ultimaSonerie < PERIOADA_SONERIE_MS) return;
+  if (!Object.keys(carduri).length || Festival.timp.min >= MINUT_FINAL || !Festival.audio || Festival.timp.pauza || Date.now() - ultimaSonerie < PERIOADA_SONERIE_MS) return;
   ultimaSonerie = Date.now();
   FRECVENTE_SONERIE.forEach(function (f, i) { ton(f, i * 0.25, 0.2); ton(f, 0.6 + i * 0.25, 0.2); });
 }
@@ -511,9 +513,7 @@ function deseneazaLivestream(a, canvas) {
   ctxDesen = v;
   const arata = Festival.decor.arataOameni;
   Festival.decor.arataOameni = true; // in livestream se vede mereu omul cazut
-  deseneazaTeren();
-  Festival.decor.arataOameni = arata;
-  ctxDesen = ctxHarta;
+  try { deseneazaTeren(); } finally { Festival.decor.arataOameni = arata; ctxDesen = ctxHarta; }
   v.restore();
   v.strokeStyle = CULOARE_ALERTA;
   v.strokeRect(canvas.width / 2 - RAZA_ALERTA * 2, canvas.height / 2 - RAZA_ALERTA * 2, RAZA_ALERTA * 4, RAZA_ALERTA * 4);
@@ -598,9 +598,9 @@ function actualizeazaZone() {
 
 // Trimite un semnal spre telefonul juriului si ecranul scenei; fara net, demo-ul merge mai departe
 function trimiteSemnal(cheie, mesaj) {
-  if (semnaleTrimise[cheie] || !Festival.audio) return; // dupa Start, o singura data
+  if (semnaleTrimise[cheie] || document.getElementById('start')) return; // dupa Start, o singura data
   semnaleTrimise[cheie] = true;
-  if (window.BroadcastChannel) new BroadcastChannel(CANAL_LOCAL).postMessage(mesaj);
+  if (canalLocal) canalLocal.postMessage(mesaj);
   fetch(SUBIECT_NTFY, { method: 'POST', body: mesaj }).catch(function () {});
 }
 
@@ -610,10 +610,9 @@ function zonaCeaMaiFierbinte() {
 }
 
 function trimiteSemnale() {
-  const protocol = Festival.decor.protocolActiv();
-  if (protocol === 'ceata') trimiteSemnal('caldura', 'caldura:' + zonaCeaMaiFierbinte());
-  if (protocol === 'culoar') trimiteSemnal('culoar', 'culoar');
+  if (Festival.turnuri.some(function (t) { return t.pornit; })) { const zona = zonaCeaMaiFierbinte(); trimiteSemnal('caldura-' + zona, 'caldura:' + zona); }
   Festival.alerte.forEach(function (a) {
+    if (a.tip === 'densitate' && a.stare === 'nou') trimiteSemnal('culoar-' + a.id, 'culoar');
     if (a.tip === 'cazut' && a.stare === 'verificare') trimiteSemnal('cazut-' + a.id, JSON.stringify({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }));
   });
 }

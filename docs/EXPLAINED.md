@@ -334,3 +334,7 @@ Ghid rapid pentru echipa si juriu: ce face fiecare fisier in 3 propozitii simple
 ## A, ~14:05: semnale spre telefon si ecranul scenei
 - Ce: dupa Start, dashboard-ul trimite pe ntfy (si BroadcastChannel pe acelasi calculator), cate o data: "caldura:<zona cea mai fierbinte>" cand porneste protocolul de ceata, "culoar" la alerta de aglomerare, si alerta de om cazut (JSON) spre telefon.html. In antet: linkuri Ecran scena, Telefon, Raport.
 - Test: deschide Ecran scena si Telefon in alte taburi, apoi Start in dashboard: la 12:33 ecranul arata caldura, la 13:31 culoar, la 12:35 telefonul suna.
+
+## A, ~14:20: P0 din docs/review.md
+- Ce: ?auto=1 numara cele 3 s doar fara pauza si noteaza ora Confirma; camera auto se muta o singura data pe alerta; tastele nu misca harta cat suna apelul; beep si sonerie tac dupa 15:00; garda pe tinta dronei si pe locul turnului; livestream cu try/finally; semnalele spre ecran/telefon pe un singur BroadcastChannel, cu chei per zona/alerta. P1: antet incape pe 1366 px, legenda stanga jos, sectoarele arata cine zboara acum peste ele. tests/run.html: 8/8 PASS.
+- Test: deschide tests/run.html: trebuie sa scrie PASS 8 / 8.

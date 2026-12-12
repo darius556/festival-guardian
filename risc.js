@@ -194,6 +194,7 @@ function amplaseazaTurnuri() {
       return locLiber(c) && alese.every(function (a) { return Math.hypot(a.x - c.x, a.y - c.y) >= DISTANTA_MIN_TURNURI; });
     });
     const cel = locuri.reduce(function (best, c) { return castig(c, celule) > castig(best, celule) ? c : best; }, locuri[0]);
+    if (!cel) return; // nu mai e loc liber: turnul ramane nefolosit
     t.x = cel.x;
     t.y = cel.y;
     alese.push(cel);

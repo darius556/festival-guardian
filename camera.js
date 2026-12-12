@@ -55,11 +55,12 @@ function apropieUnghi(acum, tinta) {
 // ?auto=1: alarma falsa pentru omul care doar doarme, Confirma pentru restul
 function operatorAuto() {
   Festival.alerte.forEach(function (a) {
-    if (a.stare !== 'verificare') return;
-    a.tCardAuto = a.tCardAuto || performance.now();
-    if (performance.now() - a.tCardAuto < ASTEPTARE_AUTO) return;
+    if (a.stare !== 'verificare' || Festival.timp.pauza) return;
+    a.asteptareAuto = (a.asteptareAuto || 0) + 1000 / PASI_PE_SECUNDA; // numaram doar cat timp nu e pauza
+    if (a.asteptareAuto < ASTEPTARE_AUTO) return;
     const om = Festival.oameni[a.omId];
     a.stare = om && om.tip === 'fals' ? 'fals' : 'confirmat';
+    a.tConfirmat = Festival.timp.min;
     Festival.log(a.stare === 'fals' ? 'Operator (auto): Alarma falsa' : 'Operator (auto): Confirma, echipaj SMURD trimis');
   });
 }
@@ -68,7 +69,7 @@ function regizorAuto() {
   const cam = Festival.camera;
   operatorAuto();
   const deVerificat = Festival.alerte.find(function (a) { return a.stare === 'verificare' && a.dronaId; });
-  if (deVerificat) { cam.vedere = 'drona'; cam.dronaId = deVerificat.dronaId; return; }
+  if (deVerificat && !deVerificat.focusatDeCamera) { deVerificat.focusatDeCamera = true; cam.vedere = 'drona'; cam.dronaId = deVerificat.dronaId; return; }
   const terminata = Festival.alerte.some(function (a) { return (a.stare === 'fals' || a.stare === 'rezolvat') && !a.vazutDeCamera && (a.vazutDeCamera = true); });
   if (terminata) cam.vedere = 'ansamblu';
 }
@@ -175,6 +176,7 @@ window.addEventListener('mouseup', function () { ultimMouse = null; });
 
 document.addEventListener('keydown', function (e) {
   const cam = Festival.camera;
+  if (document.querySelector('.apel')) return; // cat suna apelul, tastele nu misca harta din spate
   if (e.key === '1') cam.vedere = 'ansamblu';
   if (e.key === '2') cam.vedere = 'urmarire';
   if (e.key === '3') cam.vedere = 'drona';
