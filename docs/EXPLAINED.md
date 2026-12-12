@@ -246,3 +246,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~13:35: fila Zone
 - Ce: in panou, fila Zone arata pentru fata scenei, cele doua baruri si umbra: cati oameni reali sunt acolo, oameni/m2 cu sageata de tendinta (fata de acum 10 minute sim) si riscul colorat verde/portocaliu/rosu.
 - Test: Start, x120, apasa Zone; la 13:00 barul din stanga urca spre rosu.
+
+## A, ~13:50: integrare 6 drone + Raport
+- Ce: cu 6 sectoare, legenda s-a mutat in dreapta jos ca sa nu acopere etichetele; filele din panou nu se mai strivesc cand lista de drone e lunga; link "Raport" in antet catre raport.html.
+- Test: Start; sus vezi Sector 1..6 cu drona fiecaruia; Raport deschide raportul intr-un tab nou.

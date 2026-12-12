@@ -89,7 +89,7 @@ const NR_COPACI = 140;
 const RAZA_COPAC = 2.2;                           // m
 const DENSITATE_ETICHETA = 1;                     // oameni/m2 de la care celula isi scrie densitatea pe harta
 const FONT_CELULA = '600 11px system-ui';
-const LEGENDA = { x: 18, y: 30, w: 180, h: 8 };  // px, colt stanga sus
+const LEGENDA = { x: 802, y: 560, w: 180, h: 8 }; // px, colt dreapta jos (sus stau etichetele sectoarelor)
 
 const paleta = construiestePaleta();
 const smocuri = genereazaSmocuri();

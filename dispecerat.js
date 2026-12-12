@@ -128,7 +128,7 @@ function construiesteAntet() {
     indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') +
     '<div id="viteze" class="segmente">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div><span id="live" class="pastila"></span>';
+    '<button id="pauza">Pauza</button></div><a href="raport.html" target="_blank" class="link-antet">Raport</a><span id="live" class="pastila"></span>';
   document.body.prepend(antet);
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
 }

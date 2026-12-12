@@ -289,3 +289,5 @@ button.rotund.confirma { background: #30a46c; }
 .risc-galben { color: var(--galben); }
 .risc-rosu { color: var(--rosu); font-weight: 600; }
 .file button { padding: 6px 4px; }
+#panou > * { flex-shrink: 0; }
+.link-antet { color: var(--accent); text-decoration: none; font-weight: 600; }
