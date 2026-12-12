@@ -330,3 +330,7 @@ Ghid rapid pentru echipa si juriu: ce face fiecare fisier in 3 propozitii simple
 [6. RAPORT ORGANIZATOR] raport.html + raport.js
   KPI zi, grafic WBGT/densitate, tabel incidente, Top 3 zone, recomandari PDF
 ```
+
+## A, ~14:05: semnale spre telefon si ecranul scenei
+- Ce: dupa Start, dashboard-ul trimite pe ntfy (si BroadcastChannel pe acelasi calculator), cate o data: "caldura:<zona cea mai fierbinte>" cand porneste protocolul de ceata, "culoar" la alerta de aglomerare, si alerta de om cazut (JSON) spre telefon.html. In antet: linkuri Ecran scena, Telefon, Raport.
+- Test: deschide Ecran scena si Telefon in alte taburi, apoi Start in dashboard: la 12:33 ecranul arata caldura, la 13:31 culoar, la 12:35 telefonul suna.
