@@ -4,7 +4,7 @@ Festival Guardian este o flota autonoma de drone termice si turnuri de ceata la 
 
 - **Demo live 3D:** https://darius556.github.io/festival-guardian/harta.html
 - **Pagina de prezentare juriu:** https://darius556.github.io/festival-guardian/prezentare.html
-- **Plan implementare reala (faze, legal, business):** https://claude.ai/artifact/8jKsJb18jYv9XiEbT5XSiE
+- **Dimensionare si costuri pentru un festival real (Beach, Please! 2027):** [docs/calcule.md](docs/calcule.md)
 
 Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), track **Live & Festivals**.
 
@@ -84,4 +84,5 @@ Conform regulamentului HACKSTAGE, declaram transparent toate uneltele AI folosit
 - **Gemini / Antigravity (agy):** modelele 3D (`modele3d.js`), modul film 3D (`film.html`, `film.js`), afisul printabil (`qr.html`), paginile auxiliare (`raport.*`, `prezentare.*`), suita de teste (`tests/run.html`), review de cod si documentatie (`README.md`, `docs/demo-script.md`).
 - **Codex:** revizuire UI, rafinare tipografie si documentatie.
 - **ChatGPT:** brainstorming initial de produs, structurarea argumentelor pentru juriu si verificare text.
+- **Logo (`assets/logo.webp`):** generat cu AI (ChatGPT), marcat aici ca AI-generated.
 - **Media generata cu AI:** eventualele clipuri video b-roll generate cu Veo sunt etichetate vizibil **"Generat cu AI (Veo)"**; capturile de mai sus si demonstratia produsului sunt inregistrari reale din browser, fara fete, voci sau date personale reale.
