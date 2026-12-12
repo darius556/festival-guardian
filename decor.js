@@ -80,6 +80,9 @@ const CULORI_BATERIE = { verde: '#34c759', galben: '#ff9500', rosu: '#ff3b30' };
 const PRAG_BATERIE_PIN = [25, 50];                // % sub care inelul devine rosu / portocaliu
 const CARD_HARTA = '#ffffff';                     // fundalul alb al legendei si al cifrelor de densitate
 const TEXT_HARTA = '#1c1c1e';
+const CULOARE_SECTOR = 'rgba(0,122,255,0.55)';    // conturul punctat al sectorului unei drone
+const LINIE_SECTOR = [10, 8];                     // px
+const MARGINE_SECTOR_DECOR = 1.5;                 // m, ca doua sectoare vecine sa nu se suprapuna
 const LATIME_ALEE = 4;                            // m
 const LATIME_DUNGA = 8;                           // m, dungi de iarba tunsa
 const NR_COPACI = 140;
@@ -574,10 +577,28 @@ function deseneazaDensitati(ctx) {
   });
 }
 
+// Sectoarele din drona.js (SECTOARE): contur punctat albastru + eticheta cu drona care il acopera
+function deseneazaSectoare(ctx) {
+  const H = Festival.cfg.H;
+  SECTOARE.forEach(function (sec, i) {
+    const a = peEcran(sec.x0 + MARGINE_SECTOR_DECOR, MARGINE_SECTOR_DECOR);
+    const b = peEcran(sec.x1 - MARGINE_SECTOR_DECOR, H - MARGINE_SECTOR_DECOR);
+    ctx.save();
+    ctx.strokeStyle = CULOARE_SECTOR;
+    ctx.lineWidth = 2;
+    ctx.setLineDash(LINIE_SECTOR);
+    ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    ctx.restore();
+    const d = Festival.drone.find(function (x) { return x.sector === i && x.mod !== 'doc'; });
+    eticheteHarta(ctx, 'Sector ' + (i + 1) + ' · ' + (d ? d.id : 'fara drona'), (a.x + b.x) / 2, a.y + 14);
+  });
+}
+
 function deseneazaLegenda(ctx) {
   noteazaAlarmeFalse();
   if (Festival.camera.vedere === 'drona') return; // HUD-ul dronei ocupa coltul
   deseneazaDensitati(ctx);
+  deseneazaSectoare(ctx);
   deseneazaIconite(ctx);
   const L = LEGENDA;
   ctx.save();

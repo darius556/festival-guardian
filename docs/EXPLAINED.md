@@ -226,3 +226,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~12:40: turnuri ca pini
 - Ce: turnurile de ceata sunt pini albi rotunzi, albastri cand pulverizeaza, gri cand sunt opriti.
 - Test: Start, x120, la 13:00 T2 devine albastru.
+
+## A, ~12:50: sectoarele dronelor pe harta
+- Ce: fiecare sector din drona.js e un contur albastru punctat, cu eticheta "Sector 1 · D1" (drona care il acopera acum). La schimbul de baterie eticheta trece pe D3.
+- Test: Start, x120; sus pe harta vezi "Sector 1 · D1" si "Sector 2 · D2"; dupa 13:45 Sector 2 arata D3.
