@@ -270,7 +270,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
   .marca-ui { display: none; }
   #ui-vederi button { padding: 0 10px; }
   body.harta-3d #viteze button { min-width: 36px; padding: 0 8px; }
-  body.harta-3d #viteze #pauza, body.harta-3d #start { width: 96px; }
+  body.harta-3d #viteze #pauza, body.harta-3d #start { width: 112px; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {
