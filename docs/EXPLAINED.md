@@ -442,3 +442,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Key words:** `zonaMultimii` (dreptunghiul cu lume dintr-o fasie), `benziInZona` (zig-zag-ul peste el), `replanificaTrasee` (la 10 min), `calculeazaAcoperire` (% din multime vazuta).
 ## A, ~17:45: harta.html nu mai deseneaza canvasul 2D ascuns
 - Ce: la fiecare pas (de 10 ori pe secunda) dispecerat.js redesena toata harta 2D veche, desi pe harta.html e ascunsa. Acum harta.js pastreaza doar ce conteaza (regizorul camerei din camera.js, sunetele, panoul si semnalele spre telefon) si sare peste desen. index.html ramane neschimbat.
+
+## A, ~17:50: sticla mai usoara (lag)
+- Ce: cardurile de sticla aveau blur de 24 px, recalculat la fiecare cadru al hartii 3D. L-am redus la 12 px si am facut fundalul putin mai opac (0.55 -> 0.68), deci aspectul e aproape identic, dar placa video lucreaza de ~4 ori mai putin.

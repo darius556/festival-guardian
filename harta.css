@@ -5,8 +5,8 @@
 
 body.harta-3d {
   --fundal: #0B0D10;
-  --material: rgba(28, 28, 30, 0.55);
-  --sticla: blur(24px) saturate(180%);
+  --material: rgba(28, 28, 30, 0.68);   /* perf (A): mai opac, ca blur-ul mai mic sa arate la fel */
+  --sticla: blur(12px) saturate(140%);  /* perf (A): blur 24 -> 12 px, ~4x mai putin lucru pe GPU la fiecare cadru al hartii */
   --linie: rgba(255, 255, 255, 0.12);
   --text: #F5F5F7;
   --text-2: #A1A1A6;
