@@ -1,27 +1,13 @@
 <!DOCTYPE html>
-<!-- index.html: cadrul consolei SMURD; scripturile populeaza harta si panoul.
-     Nu citeste si nu modifica direct obiectul Festival. -->
+<!-- index.html: intrarea in produs; trimite la consola 3D (harta.html) si pastreaza parametrii (?prezentare=1, ?auto=1).
+     Consola 2D initiala ramane in consola-2d.html. -->
 <html lang="ro">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Festival Guardian</title>
-  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="stil.css">
   <link rel="icon" href="assets/logo.webp">
+  <meta http-equiv="refresh" content="0; url=harta.html">
+  <script>location.replace('harta.html' + location.search);</script>
 </head>
-<body>
-  <main id="aplicatie">
-    <canvas id="harta" width="1000" height="600"></canvas>
-    <aside id="panou" aria-label="Resurse si interventii"></aside>
-  </main>
-  <button id="start">Start</button>
-  <!-- ordine: lume.js, risc.js, drona.js, camera.js, dispecerat.js -->
-  <script src="lume.js"></script>
-  <script src="risc.js"></script>
-  <script src="drona.js"></script>
-  <script src="camera.js"></script>
-  <script src="decor.js"></script>
-  <script src="dispecerat.js"></script>
-</body>
+<body><a href="harta.html">Deschide Festival Guardian</a></body>
 </html>

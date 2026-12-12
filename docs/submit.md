@@ -33,7 +33,7 @@ La festivalurile mari de vara din Romania, caldura extrema si aglomeratia pun pr
 - **Formula de risc (0-100):** `50% caldura WBGT` (aproximare BoM din temperatura si umiditate, ajustata +2 C soare, -3 C umbra, -3 C ceata) + `30% densitate` (0-4 oameni/m2) + `20% timp de stationare` (0-120 min).
 - **Amplasarea turnurilor:** algoritm greedy de acoperire maxima care protejeaza cei mai multi oameni neacoperiti in raza de ~30 m (~4.600 m2 / tun 30 m), cu pondere 0,5 la umbra si 0 in zonele de strivire (>3/m2), fara suprapunere de raze.
 - **Rotatia flotei:** 6 drone active + 2 rezerve in docuri autonome, schimb din zbor la 30% baterie si acoperire medie a multimii de ~99,8% (minima 96%) pe durata simularii.
-- **Ecosistem complet:** consola SMURD (`index.html`), apel pe telefonul juriului (`telefon.html`), aplicatia echipajelor SMURD cu cheie de acces (`echipaj.html`), raport automat de final de zi cu export PDF (`raport.html`) si suita automata de 8 verificari (`tests/run.html`).
+- **Ecosistem complet:** consola SMURD (`index.html`), apel pe telefonul juriului (`telefon.html`), aplicatia echipajelor SMURD cu cheie de acces (`echipaj.html`), raport automat de final de zi cu export PDF (`raport.html`) si suita automata de 13 verificari (`tests/run.html`).
 
 ### Impact si fezabilitate in lumea reala
 - **Reducerea timpului de interventie:** detectie in ~1-2 min de la alerta si ghidare directa a echipajului SMURD la pacient (~7 min in scenariul demo), plus prevenirea lesinurilor prin racire tintita si a busculadelor prin detectia timpurie a pragului de 3 oameni/m2.

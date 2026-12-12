@@ -48,7 +48,7 @@ const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
 const PERIOADA_SONERIE_MS = 2000;  // apelul suna de doua ori la 2 s, ca un telefon
 const FRECVENTE_SONERIE = [480, 620]; // Hz, doua tonuri
 const URL_TELEFON = 'https://darius556.github.io/festival-guardian/telefon.html'; // pagina pentru telefonul juriului
-const IMAGINE_QR = 'qr.png';       // QR facut o data cu orice generator, pus langa index.html
+const IMAGINE_QR = 'qr.png';       // QR facut o data cu orice generator, pus langa harta.html
 const ZONE_URMARITE = [             // zonele din fila Zone: loc din Festival.harta + cati metri in jur
   { nume: 'Fata scenei', loc: 'groapa', margine: 5 },
   { nume: 'Bar stanga', loc: 'barStanga', margine: 10 },

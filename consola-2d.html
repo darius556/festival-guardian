@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!-- index.html: cadrul consolei SMURD; scripturile populeaza harta si panoul.
+     Nu citeste si nu modifica direct obiectul Festival. -->
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Festival Guardian</title>
+  <link rel="preload" href="assets/fonts/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="stil.css">
+  <link rel="icon" href="assets/logo.webp">
+</head>
+<body>
+  <main id="aplicatie">
+    <canvas id="harta" width="1000" height="600"></canvas>
+    <aside id="panou" aria-label="Resurse si interventii"></aside>
+  </main>
+  <button id="start">Start</button>
+  <!-- ordine: lume.js, risc.js, drona.js, camera.js, dispecerat.js -->
+  <script src="lume.js"></script>
+  <script src="risc.js"></script>
+  <script src="drona.js"></script>
+  <script src="camera.js"></script>
+  <script src="decor.js"></script>
+  <script src="dispecerat.js"></script>
+</body>
+</html>

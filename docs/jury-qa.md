@@ -1,6 +1,6 @@
 # Intrebari grele de la juriu (Q&A) - Festival Guardian
 
-Raspunsuri scurte pentru prezentarea live. Toate cifrele provin din `AGENTS.md` si din codul simularii.
+Raspunsuri scurte pentru prezentarea live. Toate cifrele provin din codul simularii si din `docs/calcule.md`.
 
 ## 1. Este legal sa zbori cu drone peste o multime de 100.000 de oameni in Romania?
 

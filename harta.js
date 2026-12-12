@@ -1,4 +1,4 @@
-// harta.js: harta 3D (MapLibre GL 5, UMD local) peste aceeasi simulare ca index.html. Doar afisare: nu schimba Festival.
+// harta.js: harta 3D (MapLibre GL 5, UMD local) peste aceeasi simulare ca consola-2d.html. Doar afisare: nu schimba Festival.
 // Citeste: cfg, harta, docuri, turnuri, zone, oameni, drone, medici, alerte, camera. Scrie: window.Harta (API pentru harta-ui.js).
 // Se agata de Festival.deseneaza (dispecerat.js): dupa fiecare pas actualizeaza sursele GeoJSON si markerii.
 // Spec: docs/ui-spec.md (paleta, inaltimi, cercuri de risc pe sub-sectoare, camera).

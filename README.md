@@ -34,6 +34,7 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 | `prezentare.html` | **Punct de intrare pentru juriu** - rezumat scurt al produsului si linkuri directe spre toate modulele. |
 | `film.html` | **Mod film automat (2 min)** - regizor automat de camera peste harta 3D MapLibre pentru inregistrare video fara click-uri. |
 | `qr.html` | **Afis A4 printabil cu QR** - cod QR generat 100% local spre `telefon.html`, gata de printat pe masa juriului. |
+| `consola-2d.html` | **Consola 2D initiala** - aceeasi simulare pe canvas 2D, fara GPU (rezerva pentru laptopuri slabe). `index.html` deschide direct consola 3D. |
 
 ### Aplicatia SMURD
 
@@ -48,7 +49,6 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 - `docs/`: documentatie pentru juriu (cum functioneaza, calcule, securitate, pitch, demo).
 - `tests/run.html`: verificari automate (3 rulari identice, seed 42).
 - `tools/`: scriptul care cripteaza datele aplicatiei SMURD.
-- `proces/`: cum am lucrat cu agentii AI (coordonare, review-uri); nu e necesar pentru demo.
 
 ## Cum rulezi local
 

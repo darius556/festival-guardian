@@ -5,3 +5,13 @@ dist/
 *.log
 .DS_Store
 .agent-prompt.md
+
+# Instrumente interne de lucru (raman local, nu fac parte din produs)
+.claude/
+.gemini/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+proces/
+docs/ui-spec.md
+docs/EXPLAINED.md
