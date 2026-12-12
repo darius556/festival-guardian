@@ -70,3 +70,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Codex's review: labels were hidden under red zones, and a 4th text size broke the "max 3 sizes" rule.
 - **Test it:** reload, Start, wait until zones turn yellow/red: "Bar", "Cort medical" and drone names stay readable.
 - **Key words:** `deseneazaEtichete`: draws all map text last.
+
+## 12:00  A  camera.js  camera views
+- **What changed:** new camera.js with 3 views that glide into each other (Overview, Follow a drone, Drone view that turns with the drone) and a Thermal layer (crowd as warm amber blobs). Keys: 1, 2, 3, T, and D to switch drone. With `?auto=1` the camera moves by itself: alert being checked -> Drone view; false alarm / resolved -> Overview.
+- **Why:** the camera tells the demo story (AGENTS.md section 8).
+- **Test it:** once B adds the 2 calls in dispecerat.js: Start, press 2 (zoom on D1), 3 (rides the drone), T (thermal), 1 (back).
+- **Key words:** `Festival.camera.aplica(ctx)`: moves the view before drawing the map; `gata(ctx)`: thermal layer + undo the move.
