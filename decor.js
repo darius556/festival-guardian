@@ -17,15 +17,15 @@ const ROATA = { x: 189, y: 28, r: 8 };           // roata panoramica, m
 const LUMINA_ROATA = 'rgba(180,120,255,0.55)';
 const SPITE_ROATA = 12;
 const RAZA_CEATA = 30;                          // m, ca in risc.js
-const SCOR_INVIZIBIL = 45;                        // sub acest scor celula ramane curata
-const SCOR_MAXIM_CULOARE = 80;                    // de aici in sus: rosu plin (intindem culorile pe 45-80, unde e diferenta)
-const OPACITATE_MIN = 0.18;
-const OPACITATE_CELULA = 0.72;                    // opacitatea unei celule la SCOR_MAXIM_CULOARE
+const SCOR_INVIZIBIL = 25;                        // sub acest scor celula ramane curata
+const SCOR_MAXIM_CULOARE = 75;                    // de aici in sus: rosu plin
+const OPACITATE_MIN = 0.35;                       // orice celula colorata se vede clar
+const OPACITATE_CELULA = 0.7;                     // opacitatea unei celule la SCOR_MAXIM_CULOARE
 const CULOARE_GRILA_FINA = 'rgba(200,215,230,0.10)';
 const CULOARE_GRILA_GROASA = 'rgba(200,215,230,0.22)';
 const CELULE_PE_SECTOR = 5;                       // linie mai groasa la fiecare 50 m
-// rampa calda (galben -> portocaliu -> rosu): iese in evidenta pe iarba verde, fara verde/albastru care s-ar pierde
-const GRADIENT_CALDURA = [[0, '#fde047'], [0.5, '#fb923c'], [1, '#dc2626']];
+// verde -> galben -> portocaliu -> rosu, ca pragurile din risc.js (40 galben, 70 rosu); fundalul e stins ca sa iasa culorile
+const GRADIENT_CALDURA = [[0, '#22c55e'], [0.3, '#facc15'], [0.6, '#f97316'], [0.9, '#dc2626'], [1, '#b91c1c']];
 const PICATURI_PE_INEL = 28;                      // picaturi pe un inel de ceata
 const INELE_CEATA = 3;                            // inele care pleaca din turn, unul dupa altul
 const VITEZA_CEATA = 0.6;                         // cat de repede se extind inelele (pe minut sim)
@@ -73,8 +73,8 @@ const ICONITE = [                                 // stil insigna: patrat rotunj
 ];
 // Harta ilustrata de zi (stil harta oficiala de festival, desenata de noi, amplasare fictiva)
 const ZI = {
-  iarba: '#4f8a4b', dunga: 'rgba(255,255,255,0.05)', alee: '#efe3c4', margineAlee: '#d6c49a',
-  copac: '#2c5a28', luminaCopac: '#4f8f48', umbraCopac: 'rgba(0,0,0,0.22)',
+  iarba: '#2f3d33', dunga: 'rgba(255,255,255,0.03)', alee: '#8c8574', margineAlee: '#6f6a5c',
+  copac: '#1f3324', luminaCopac: '#2f4a33', umbraCopac: 'rgba(0,0,0,0.22)',
   scena: '#a21caf', acoperisScena: '#6b21a8', ecran: '#f0abfc',
   bar: '#7e22ce', dungaBar: '#e9d5ff', pergola: '#b08968', cort: '#f5f5f4',
   rama: '#f08a3c'

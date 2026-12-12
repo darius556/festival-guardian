@@ -191,3 +191,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** with 1,500 dots the old 3 m spots covered everything (Darius: "map completely bugged").
 - **Test it:** Start, press T: dark map, small orange dots, the stage pit glows; T again to switch off.
 - **Key words:** `RAZA_TERMIC`, `globalCompositeOperation = 'lighter'`.
+
+## 14:30  A  decor.js  heat map you can see
+- **What changed:** the base map is now dark and muted (dark lawn, grey-beige paths, dark trees), and every cell is filled with its risk colour at 35-70% opacity: green (low) -> yellow -> orange -> red (danger), same thresholds as risc.js. Cooled cells around a misting tower turn back to green.
+- **Why:** Darius could not see the heat map at all on the bright green lawn.
+- **Test it:** Start: at 12:00 the field is yellow-green; by 13:10 it is orange, the left bar is red, the area around T2 goes green while T2 mists.
+- **Key words:** `GRADIENT_CALDURA`, `culoareRisc`, `ZI` colours.
