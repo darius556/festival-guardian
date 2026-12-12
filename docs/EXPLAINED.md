@@ -451,3 +451,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~18:10: camera urmareste drona in aer, nu punctul de pe sol
 - Ce: in modul urmarire/drona, centrul camerei MapLibre sta la altitudinea modelului 3D (30 m reali), deci drona translucida ramane in mijlocul ecranului, iar urma camerei se vede pe sol sub ea. La vederea generala si la perspective centrul revine pe sol. Inelul de pe sol al dronei urmarite e ascuns (ar fi aparut in alt loc decat drona).
+
+## A, ~18:20: buton Investigheaza si fereastra mare de investigatie
+- Ce: pe harta.html, cardul de alerta nu mai are Confirma / Alarma falsa direct, ci un singur buton rosu "Investigheaza". El deschide o fereastra pe 70% din ecran cu imaginea termica live a dronei (aceeasi din camera.js), cu zoom pe rotita sau pe +/-. Operatorul decide de acolo: Confirma sau Alarma falsa apasa butoanele originale, deci restul simularii merge exact ca inainte. Video optic live e anuntat pentru faza urmatoare.
+- Test: deschide harta.html, Start, asteapta alerta, apasa Investigheaza, da zoom cu rotita, apoi Alarma falsa.

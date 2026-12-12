@@ -59,3 +59,27 @@ body.harta-3d #aplicatie > * { pointer-events: auto; }
 #harta-3d .marker.drona.drona.selectata { background: none; border-color: transparent; } /* urmarita: camera e centrata pe modelul 3D, inelul de pe sol ar fi in alt loc */
 /* Darius: vitezele x1..x120 nu au rost in demo; raman doar Pauza / Start */
 body.harta-3d #viteze button[data-viteza] { display: none; }
+
+/* ---- Investigatie (investigatie.js): cardul are doar "Investigheaza"; fereastra mare pe 70% din ecran */
+body.harta-3d .apel .butoane-apel { display: none; }
+body.harta-3d .apel .investigheaza { width: 100%; height: 48px; margin-top: 12px; border: 0; border-radius: 12px; background: #FF453A; color: #fff; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+body.harta-3d .apel .investigheaza:hover { filter: brightness(1.1); }
+#investigatie { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.55); }
+#investigatie[hidden] { display: none; }
+.investigatie-cutie { display: flex; flex-direction: column; gap: 12px; width: 70vw; height: 82vh; padding: 18px; border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 20px;
+  background: rgba(28, 28, 30, 0.92); color: #F5F5F7; font-family: system-ui, sans-serif; }
+.investigatie-antet { display: flex; align-items: flex-start; justify-content: space-between; }
+.investigatie-titlu { margin: 4px 0 0; font-size: 20px; font-weight: 600; }
+.investigatie-antet .inchide { width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.08); color: #F5F5F7; font-size: 16px; cursor: pointer; }
+.investigatie-imagine { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 12px; background: #000; cursor: zoom-in; }
+.investigatie-imagine canvas { width: 100%; height: 100%; object-fit: contain; transition: transform 120ms ease-out; }
+.zoom-comenzi { position: absolute; left: 12px; bottom: 12px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(0, 0, 0, 0.55); }
+.zoom-comenzi button { width: 32px; height: 32px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.1); color: #fff; font-size: 18px; cursor: pointer; }
+.zoom-comenzi .nivel-zoom { min-width: 44px; color: #fff; font: 600 13px system-ui, sans-serif; text-align: center; font-variant-numeric: tabular-nums; }
+.investigatie-subsol { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.investigatie-subsol .indiciu-incident { color: #A1A1A6; font-size: 13px; }
+.investigatie-subsol .butoane-apel { display: flex; gap: 10px; }
+.investigatie-subsol .butoane-apel button { min-width: 160px; height: 48px; border-radius: 12px; font: 600 16px system-ui, sans-serif; cursor: pointer; }
+.investigatie-subsol .confirma { border: 0; background: #FF453A; color: #fff; }
+.investigatie-subsol .fals { border: 1px solid rgba(255, 255, 255, 0.2); background: transparent; color: #F5F5F7; }
+@media (prefers-reduced-motion: reduce) { .investigatie-imagine canvas { transition: none; } }
