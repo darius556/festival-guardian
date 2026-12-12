@@ -20,6 +20,10 @@ const RAZA_TURN_PX = 5;            // px
 const FONT_HARTA = '16px system-ui'; // aceeasi marime ca --text-mic din stil.css
 const DECALAJ_TEXT = 8;            // px intre un obiect si eticheta lui
 const VITEZE_ZI = [1, 30, 60, 120]; // butoanele de viteza: cat de repede merge ceasul zilei
+const NUME_MODURI = { doc: 'In doc', decolare: 'Decoleaza', patrula: 'Patrulare', 'spre-tinta': 'Spre alerta',
+  asteapta: 'Verifica', far: 'Far', intoarcere: 'Se intoarce' };
+const PRAG_BATERIE_ROSU = 25;      // % sub care bara e rosie (drona se intoarce)
+const PRAG_BATERIE_GALBEN = 50;    // % sub care bara e galbena
 const NUME_LOCURI = { scena: 'Scena', barStanga: 'Bar', barDreapta: 'Bar', umbra: 'Umbra', cort: 'Cort medical' };
 
 const ctxHarta = document.getElementById('harta').getContext('2d');
@@ -32,8 +36,30 @@ function construiestePanou() {
     '<div class="eticheta">Acoperire</div><div id="acoperire" class="valoare-mare"></div>' +
     '<div class="eticheta">Viteza</div><div id="viteze" class="butoane-viteza">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
-    '<button id="pauza">Pauza</button></div>';
+    '<button id="pauza">Pauza</button></div>' +
+    '<div class="eticheta">Drone</div>' + Festival.drone.map(randDrona).join('');
   document.getElementById('viteze').addEventListener('click', apasaButonViteza);
+}
+
+function randDrona(d) {
+  return '<div class="rand-drona"><span>' + d.id + '</span><span id="mod-' + d.id + '" class="eticheta"></span>' +
+    '<span id="baterie-' + d.id + '"></span></div>' +
+    '<div class="bara"><div id="umplere-' + d.id + '" class="umplere"></div></div>';
+}
+
+function nivelBaterie(baterie) {
+  if (baterie < PRAG_BATERIE_ROSU) return 'rosu';
+  return baterie < PRAG_BATERIE_GALBEN ? 'galben' : 'verde';
+}
+
+function actualizeazaDronePanou() {
+  Festival.drone.forEach(function (d) {
+    document.getElementById('mod-' + d.id).textContent = NUME_MODURI[d.mod];
+    document.getElementById('baterie-' + d.id).textContent = Math.round(d.baterie) + '%';
+    const umplere = document.getElementById('umplere-' + d.id);
+    umplere.style.width = d.baterie + '%';
+    umplere.className = 'umplere ' + nivelBaterie(d.baterie);
+  });
 }
 
 function apasaButonViteza(e) {
@@ -146,6 +172,7 @@ function actualizeazaPanou() {
     b.classList.toggle('activ', Number(b.dataset.viteza) === Festival.timp.viteza);
   });
   document.getElementById('pauza').textContent = Festival.timp.pauza ? 'Continua' : 'Pauza';
+  actualizeazaDronePanou();
 }
 
 function deseneazaTot() {

@@ -83,3 +83,9 @@ Format (English, Romanian if the human prefers):
 - **Test it:** Start, click x30: the clock slows to half a minute per second; x120: fast again. Pauza: everything stops and the button says Continua. White squares sit in the Cort medical.
 - **Camera:** dispecerat.js now calls A's camera (`Festival.camera.aplica` before the map, `gata` after), so keys 1 / 2 / 3 / T change the view.
 - **Key words:** `apasaButonViteza`: changes `Festival.timp.viteza` or `Festival.timp.pauza`; `deseneazaMedici`.
+
+## 11:11  B  drona.js + dispecerat.js + stil.css  battery, return home, D3 takes over
+- **What changed:** flying drains the battery 0.4% per sim-minute. Below 25% a drone hands its half of the map to the fullest drone waiting in a dock and flies home; in the dock it recharges up to 95% (about 27 sim-minutes). The panel shows each drone's state (Patrulare, Se intoarce, In doc) and a battery bar: green, amber under 50%, red under 25%.
+- **Why:** demo 52-60 s: D2 starts at 67%, hits 25% around 13:45, flies home and D3 takes off; coverage stays 100%.
+- **Test it:** Start and wait ~55 s (or click x120): at 13:46 D2's bar is red, it says "Se intoarce", D3 takes off and patrols the right half. Acoperire stays 100%. The log line "D2 baterie 25%, se intoarce la doc; D3 preia sectorul" is in `Festival.jurnal`.
+- **Key words:** `predaSector`: hands the sector to the fullest docked drone; `PRAG_INTOARCERE = 25`; `actualizeazaBaterie`.

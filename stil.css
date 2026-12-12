@@ -8,6 +8,9 @@
   --text: #d8dee4;
   --text-slab: #8b96a3;
   --accent: #3b82c4;
+  --verde: #3fa66b;
+  --galben: #d9a33f;
+  --rosu: #d4483f;
   --text-mic: 16px;
   --text-mediu: 20px;
   --text-mare: 28px;
@@ -101,3 +104,24 @@ button.activ,
   font-size: var(--text-mare);
   padding: 16px 48px;
 }
+
+.rand-drona {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+
+.bara {
+  height: 8px;
+  background: var(--linie);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.umplere {
+  height: 100%;
+}
+
+.umplere.verde { background: var(--verde); }
+.umplere.galben { background: var(--galben); }
+.umplere.rosu { background: var(--rosu); }
