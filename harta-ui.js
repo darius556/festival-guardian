@@ -85,8 +85,16 @@
   function construiesteJosStanga() {
     const el = card('ui-jos-stanga', 'fara-fundal', '');
     el.innerHTML = '<div class="card-ui legenda"><span class="rampa"></span>' +
-      '<span class="eticheta-ui">Risc 0-100 · marime = densitate</span></div>' +
+      '<span class="eticheta-ui">Risc 0-100 · camera termica</span></div>' +
       '<div id="ui-jurnal" class="card-ui"></div>';
+  }
+
+  // linkurile spre telefon / echipaj / ecran / raport (antetul dispecerat.js e ascuns) + cardul QR din panou
+  function construiesteAplicatii() {
+    const el = card('ui-aplicatii', 'pastila-aplicatii', '');
+    el.appendChild(document.querySelector('#antet nav'));
+    const qr = document.querySelector('#panou .card-qr');
+    if (qr) document.getElementById('ui-flota').appendChild(qr);
   }
 
   function construiesteComenzi() {
@@ -191,6 +199,7 @@
   construiesteFlota();
   construiesteJosStanga();
   construiesteComenzi();
+  construiesteAplicatii();
   actualizeazaUi();
   Harta.onStep(actualizeazaUi);
   // pana la Start bucla nu ruleaza: butoanele de viteza/pauza tot trebuie sa se vada apasate

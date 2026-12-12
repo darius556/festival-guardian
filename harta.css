@@ -108,10 +108,20 @@ body.harta-3d svg { flex: none; }
 #ui-flota .stare-pacient { color: var(--galben); }
 #ui-flota .pacient.rezolvat .stare-pacient { color: var(--verde); }
 
+/* ---- sus dreapta: aplicatiile conectate (telefon, echipaj, ecran scena, raport) */
+.pastila-aplicatii { top: var(--margine); right: var(--margine); padding: 4px; border-radius: 999px; }
+.pastila-aplicatii nav { display: flex; gap: 2px; }
+.pastila-aplicatii .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); font-weight: 450; }
+.pastila-aplicatii .link-antet:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+body.prezentare .pastila-aplicatii { display: none; }
+#ui-flota .card-qr { position: static; margin-top: 12px; padding: 12px 0 0; min-height: 0; border-top: 1px solid var(--linie); background: none; color: var(--text-2); font-size: var(--t-mic); }
+#ui-flota .card-qr .nume { color: var(--text); font-size: var(--t-mic); }
+#ui-flota .card-qr img { width: 48px; height: 48px; border-radius: 6px; background: #fff; }
+
 /* ---- jos stanga: legenda risc + jurnal (3 linii, cele vechi estompate) */
 #ui-jos-stanga { left: var(--margine); bottom: var(--margine); width: 360px; display: flex; flex-direction: column; gap: 8px; }
 .legenda { display: flex; align-items: center; gap: 12px; padding: 8px 12px; align-self: flex-start; }
-.rampa { width: 120px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #30D158, #FFD60A 40%, #FF9F0A 70%, #FF453A); } /* singurul gradient: e legenda unei rampe de date */
+.rampa { width: 120px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #1E6BFF, #00D2FF 30%, #00E676 50%, #FFEB3B 70%, #FF9100 85%, #FF1744); } /* singurul gradient: legenda rampei termice din harta.js */
 .legenda .eticheta-ui { text-transform: none; letter-spacing: 0; }
 #ui-jurnal { padding: 8px 12px; font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
 #ui-jurnal:empty { display: none; }
@@ -219,6 +229,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 @media (max-width: 1360px) {
   #ui-flota { width: 280px; }
   body.harta-3d .apel { width: 340px; }
+  .marca-ui { display: none; }
   .segmente-ui button span { display: none; }
   #ui-vederi button { min-width: 36px; padding: 0 10px; }
 }
