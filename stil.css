@@ -1,0 +1,84 @@
+/* stil.css: aspect de consola de dispecerat (AGENTS.md sectiunea 11).
+   Harta in stanga, panoul operatorului in dreapta, butoane mari lizibile de la 3 m. */
+
+:root {
+  --fundal: #0f1419;
+  --suprafata: #161c23;
+  --linie: #2a323c;
+  --text: #d8dee4;
+  --text-slab: #8b96a3;
+  --accent: #3b82c4;
+  --verde: #3fa66b;
+  --galben: #d9a33f;
+  --rosu: #d4483f;
+  --text-mic: 16px;
+  --text-mediu: 20px;
+  --text-mare: 28px;
+}
+
+body {
+  margin: 0;
+  background: var(--fundal);
+  color: var(--text);
+  font: var(--text-mic) / 1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+#aplicatie {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  align-items: flex-start;
+}
+
+/* Latimea in procente pastreaza proportia 1000x600 a canvasului */
+#harta {
+  width: 70%;
+  max-width: 1000px;
+  height: auto;
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+}
+
+#panou {
+  flex: 1;
+  min-width: 280px;
+  padding: 16px;
+  background: var(--suprafata);
+  border: 1px solid var(--linie);
+  border-radius: 4px;
+}
+
+#panou h1 {
+  margin: 0 0 16px;
+  font-size: var(--text-mediu);
+  font-weight: 600;
+}
+
+.valoare-mare {
+  font-size: var(--text-mare);
+  font-variant-numeric: tabular-nums;
+}
+
+.eticheta {
+  color: var(--text-slab);
+}
+
+button {
+  font: inherit;
+  font-size: var(--text-mediu);
+  padding: 12px 24px;
+  color: #fff;
+  background: var(--accent);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#start {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: var(--text-mare);
+  padding: 16px 48px;
+}

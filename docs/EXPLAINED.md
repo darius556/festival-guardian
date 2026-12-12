@@ -16,3 +16,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** B and every other file plug into this loop; nothing moves without it.
 - **Test it:** double-click index.html in Chrome, click Start, F12 Console: type `Festival.timp.min` twice a few seconds apart, the number grows (720 = 12:00).
 - **Key words:** `Festival.pasi`: list of update functions the loop calls each step; `Festival.rand`: seeded random, use instead of Math.random.
+
+## 10:53  B  stil.css + dispecerat.js  layout and draw loop skeleton
+- **What changed:** stil.css gives the page the dark dispatch-console look: map on the left, operator panel on the right, a big Start button in the middle. dispecerat.js draws the empty map (muted ground + a faint 10 x 10 m grid) and shows the clock and temperature in the panel, refreshed by A's loop 10 times a second.
+- **Why:** every later drawing (people, zones, drones, alert cards) plugs into this one draw function.
+- **Test it:** open index.html in Safari: dark page, grey map with grid, panel showing 12:00 and 28.0 °C. Click Start: the clock runs (about 2 minutes per second) and the console has no red errors.
+- **Key words:** `deseneazaTot`: redraws the whole screen each step; `Festival.deseneaza`: the slot the loop calls, filled by this file.
