@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Festival Guardian - Prezentare juriu</title>
+  <link rel="stylesheet" href="prezentare.css">
+</head>
+<body>
+  <header class="antet">
+    <div class="antet-interior">
+      <div class="marca">
+        <span class="sigla">Festival Guardian</span>
+        <span class="eticheta">HACKSTAGE Bucuresti · Live &amp; Festivals</span>
+      </div>
+      <span class="pastila">Echipa DMT</span>
+    </div>
+  </header>
+
+  <main class="continut">
+    <section class="card hero" aria-labelledby="titlu-principal">
+      <p class="supratitlu">Monitorizare termica si ghidare SMURD pentru festivaluri</p>
+      <h1 id="titlu-principal">Festival Guardian</h1>
+      <p class="problema">
+        La festivalurile mari de vara, cea mai grea parte pentru echipajele SMURD nu este tratamentul, ci sa gaseasca rapid o persoana cazuta intr-o multime fierbinte si sa opreasca o strivire inainte sa se formeze.
+      </p>
+      <p class="date-reale numar">
+        Date reale Romania: Beach, Please 2024 (1.500+ interventii medicale, 99 cazuri de lesin) · Untold 2016 (1.640 asistati, 35 spitalizati)
+      </p>
+
+      <nav class="actiuni" aria-label="Acces rapid demonstratie">
+        <a href="index.html?auto=1" class="buton-mare primar">
+          <span class="buton-titlu">Deschide demo</span>
+          <span class="buton-subtitlu">Simulare automata 90 s · Seed 42</span>
+        </a>
+        <a href="telefon.html" class="buton-mare secundar">
+          <span class="buton-titlu">Telefon juriu</span>
+          <span class="buton-subtitlu">Vizualizare dedicata pe mobil</span>
+        </a>
+        <a href="raport.html" class="buton-mare secundar">
+          <span class="buton-titlu">Raport organizator</span>
+          <span class="buton-subtitlu">Statistici zi, grafice si export PDF</span>
+        </a>
+      </nav>
+    </section>
+
+    <section aria-label="Cum functioneaza sistemul">
+      <div class="grila-piloni">
+        <article class="card pilon">
+          <div class="pilon-sus">
+            <span class="avatar albastru" aria-hidden="true">01</span>
+            <h2>Detectie</h2>
+          </div>
+          <p class="pilon-text">
+            O flota autonoma de drone patruleaza pe benzi si calculeaza harta de risc pe zone (50% caldura WBGT, 30% densitate, 20% timp de sedere). Sub 25% baterie drona revine in doc, iar o rezerva preia imediat sectorul, pastrand acoperirea 100%.
+          </p>
+          <p class="pilon-cifre numar">
+            DJI Dock 3 + Matrice 4TD: 54 min zbor (lab), 27 min incarcare 15-95%, termic 640x512, IP55 · ~7 drone + 7 docuri / 10 ha
+          </p>
+        </article>
+
+        <article class="card pilon">
+          <div class="pilon-sus">
+            <span class="avatar portocaliu" aria-hidden="true">02</span>
+            <h2>Ceata</h2>
+          </div>
+          <p class="pilon-text">
+            Zonele rosii activeaza automat turnuri de ceata de la sol amplasate matematic (acoperire maxima greedy); dronele nu cara niciodata apa. Daca densitatea trece de 3 oameni/m2, ceata este blocata si sistemul ridica alerta Deschideti culoar.
+          </p>
+          <p class="pilon-cifre numar">
+            Tun de ceata la sol (Electric Zoo): raza ~30 m, ~2.900 m2/unitate · Regula stricta: fara ceata in strivire
+          </p>
+        </article>
+
+        <article class="card pilon">
+          <div class="pilon-sus">
+            <span class="avatar verde" aria-hidden="true">03</span>
+            <h2>Om in bucla</h2>
+          </div>
+          <p class="pilon-text">
+            Sistemul doar semnaleaza persoanele culcate si nemiscate, fara recunoastere faciala. Operatorul SMURD verifica livestream-ul dronei si apasa Confirma sau Alarma falsa; la confirmare drona devine far aerian (rosu/albastru + beep) pentru medici.
+          </p>
+          <p class="pilon-cifre">
+            Implementare in 2 faze: camere termice fixe + ceata imediat; drone dupa autorizare AACR (EU 2019/947) si DPIA GDPR
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section class="grila-info" aria-label="Echipa si transparenta">
+      <article class="card">
+        <h2>Echipa DMT</h2>
+        <p class="text-sectiune">
+          Proiect construit integral la <strong>HACKSTAGE Bucuresti</strong> (12-13 Decembrie 2026), categoria <strong>Live &amp; Festivals</strong>.
+        </p>
+        <p class="text-sectiune">
+          Simularea ruleaza local direct in Chrome si Safari, fara server si fara pas de build, pe un scenariu determinist (seed 42, 100.000 de oameni, interval 12:00 - 15:00 comprimat in 90 de secunde).
+        </p>
+        <p class="legatura-manual">
+          Pentru control manual al camerei si deciziilor operatorului: <a href="index.html">Deschide consola in mod manual</a>.
+        </p>
+      </article>
+
+      <article class="card">
+        <h2>Disclosure</h2>
+        <ul class="lista-disclosure">
+          <li><strong>Fara librarii externe:</strong> HTML, CSS si JavaScript pur (scripturi clasice, fara npm, fara framework-uri, fara chei API in cod).</li>
+          <li><strong>Unelte AI folosite:</strong> Claude Code, Gemini / Antigravity si Codex pentru scriere, revizuire cod si documentatie.</li>
+          <li><strong>Media AI etichetata:</strong> clipurile video b-roll generate cu Veo sunt etichetate vizibil "Generat cu AI (Veo)"; prototipul este inregistrare reala din browser.</li>
+          <li><strong>Date fictive:</strong> fara fete, voci, nume reale sau muzica terti; doar cifre publice documentate in proiect.</li>
+        </ul>
+      </article>
+    </section>
+
+    <footer class="subsol">
+      <span>Festival Guardian · Echipa DMT</span>
+      <span>HACKSTAGE 2026 · Bucuresti</span>
+    </footer>
+  </main>
+</body>
+</html>
