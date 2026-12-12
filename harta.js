@@ -28,7 +28,7 @@ const SCOR_MIN_VIZIBIL = 20;          // celule goale sub acest scor nu se desen
 const MINUTE_SCANARE = 10;            // min sim: cat ramane "plina" o celula dupa ce a vazut-o o drona
 const RAZA_SCANARE = 25 / 3;          // m harta (25 m reali): ce vede camera unei drone
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
-const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: 24 }; // 162 grade: scena principala jos-centru, ca pe harta oficiala
+const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 60, bottom: 90, left: 40, right: 400 } }; // dreapta: loc pentru panou // 162 grade: scena principala jos-centru, ca pe harta oficiala
 const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
 const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
 const DURATA_URMARIRE = 100;          // ms, un pas de simulare
@@ -203,7 +203,7 @@ function adaugaStraturiRisc() {
   m.addLayer({ id: 'celule', type: 'circle', source: 'celule', paint: {
     'circle-color': ['interpolate', ['linear'], ['get', 'scor'], 0, CULORI.verde, 40, CULORI.galben, 70, CULORI.portocaliu, 100, CULORI.rosu],
     'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, ['interpolate', ['linear'], ['get', 'densitate'], 0, 2, 4, 9], 19, ['interpolate', ['linear'], ['get', 'densitate'], 0, 8, 4, 36]],
-    'circle-opacity': ['*', ['interpolate', ['linear'], ['get', 'scor'], 0, 0.15, 100, 0.85], ['case', ['==', ['get', 'scanata'], 1], 1, 0.1]],
+    'circle-opacity': ['*', ['interpolate', ['linear'], ['get', 'scor'], 0, 0.15, 100, 0.85], ['case', ['==', ['get', 'scanata'], 1], 1, 0]],
     'circle-blur': 0.35,
     'circle-color-transition': { duration: 600 }, 'circle-radius-transition': { duration: 600 } } });
 }
