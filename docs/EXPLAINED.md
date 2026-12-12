@@ -479,3 +479,9 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **What changed:** Document nou: atacuri informatice (criptarea legaturii, AES-256 DJI, studiul NDSS 2023 pe DJI, GPS jamming/spoofing, Remote ID), atacuri fizice (sticla aruncata, laser, sabotaj la doc), failsafe-uri (RTH, parasuta, geofence, fara zbor peste miezul multimii) si o matrice de risc. Fiecare afirmatie e marcata verificat / neverificat.
 - **Why:** intrebare sigura de la juriu: "ce se intampla daca cineva arunca cu o sticla sau bruiaza drona?".
 - **Test it:** citeste docs/securitate.md; atentie la randul despre far: in simulare drona coboara la 8-15 m, adica in raza unei sticle aruncate.
+
+## 19:45  B  harta-ui.js + harta.css  alerta sub cardul Echipaj, fara comutator dublu
+- **What changed:** Cardul de alerta nu mai acopera cardul Echipaj SMURD: se aseaza dedesubt, iar cele doua camere (termica si optica) se micsoreaza cat sa incapa tot pe ecran. Linkurile Telefon / Raport au urcat in antetul cardului Echipaj, ca el sa fie mai scund. Butonul Termic / Optic de pe imaginea termica dispare cand se vede si camera optica.
+- **Why:** Martin: alerta ascundea disponibilitatea echipajelor, iar comutatorul nu avea rost cu ambele camere pe ecran.
+- **Test it:** harta.html, Start, asteapta alerta de la 12:32: sus-dreapta vezi Echipaj SMURD si imediat dedesubt alerta, cu butonul Investigheaza vizibil, fara comutator pe imaginea termica.
+- **Key words:** `--sus-apel` (unde incepe alerta, pus de `urmaresteApeluri`), `cu-optica` (clasa care ascunde comutatorul).

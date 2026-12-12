@@ -113,16 +113,16 @@ body.harta-3d svg { flex: none; }
 #ui-flota .stare-pacient { color: var(--galben); }
 #ui-flota .pacient.rezolvat .stare-pacient { color: var(--verde); }
 
-/* ---- sus dreapta: cardul Echipaj SMURD (harta-ui.js), cu linkurile Telefon / Raport jos; cat e deschisa alerta, ea ii ia locul */
-#ui-echipaj { top: var(--margine); right: var(--margine); width: 300px; display: flex; flex-direction: column; gap: 12px; }
-body:has(> .apel) #ui-echipaj { display: none; }
+/* ---- sus dreapta: cardul Echipaj SMURD (harta-ui.js), linkurile Telefon / Raport in antetul lui; alerta se aseaza dedesubt (--sus-apel) */
+#ui-echipaj { top: var(--margine); right: var(--margine); width: 380px; display: flex; flex-direction: column; gap: 12px; }
+.antet-echipaj { display: flex; align-items: center; justify-content: space-between; margin: -4px 0; }
 .rand-echipaj { display: grid; grid-template-columns: 16px auto 1fr; align-items: center; gap: 12px; }
 .rand-echipaj svg { color: var(--rosu); }
 .rand-echipaj .mod { text-align: right; }
 .buton-echipaj { display: flex; align-items: center; justify-content: center; height: 44px; border-radius: var(--raza-buton); background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
 .buton-echipaj:hover { filter: brightness(1.1); }
-#ui-echipaj nav { display: flex; gap: 2px; padding-top: 8px; border-top: 1px solid var(--linie); }
-#ui-echipaj .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); }
+#ui-echipaj nav { display: flex; gap: 2px; margin-right: -8px; }
+#ui-echipaj .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); }
 #ui-echipaj .link-antet:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
 body.prezentare #ui-echipaj { display: none; }
 #ui-flota .card-qr { position: static; margin-top: 12px; padding: 12px 0 0; min-height: 0; border-top: 1px solid var(--linie); background: none; color: var(--text-2); font-size: var(--t-mic); }
@@ -219,7 +219,7 @@ body.harta-3d .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group { position: fi
 /* ---- card alerta (dispecerat.js .apel), dreapta, intra in 240 ms */
 body.harta-3d .apel {
   position: fixed;
-  inset: 72px var(--margine) auto auto;
+  inset: var(--sus-apel, 72px) var(--margine) auto auto;
   z-index: 10;
   display: block;
   width: 380px;
@@ -231,7 +231,8 @@ body.harta-3d .apel {
 }
 body.harta-3d .telefon {
   width: 100%;
-  max-height: calc(100vh - 160px);
+  max-height: calc(100vh - var(--sus-apel, 72px) - var(--margine));
+  overflow-y: auto;
   padding: 16px;
   background: var(--material);
   -webkit-backdrop-filter: var(--sticla);
@@ -244,6 +245,9 @@ body.harta-3d .telefon {
 body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu); font-size: var(--t-mic); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 body.harta-3d .camera-optica { position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; }
 body.harta-3d .camera-optica canvas { display: block; width: 100%; height: auto; }
+body.harta-3d .apel .live canvas, body.harta-3d .camera-optica canvas { max-height: calc((100vh - var(--sus-apel, 72px) - var(--rest-apel)) / 2); object-fit: cover; } /* cele 2 camere impart inaltimea ramasa */
+body.harta-3d .apel { --rest-apel: 300px; } /* px: titlu, indiciu, buton si margini din cardul de alerta, fara camere */
+body.harta-3d .apel.cu-optica .live button { display: none; } /* comutatorul Termic/Optic: cu ambele camere pe ecran nu mai trebuie */
 body.harta-3d .camera-optica button { display: none; } /* comutatorul Termic/Optic al livestream-ului: casuta ramane mereu optica */
 body.harta-3d .eticheta-optica { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; font-size: var(--t-mic); font-weight: 600; letter-spacing: 0.04em; }
 body.harta-3d .apelant { margin: 4px 0; font-size: var(--t-mare); font-weight: 600; letter-spacing: 0; }
@@ -276,7 +280,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 @media (max-width: 1360px) {
   #ui-flota { width: 280px; }
   #ui-jos-stanga { width: 280px; }
-  body.harta-3d .apel { width: 340px; }
+  body.harta-3d .apel, #ui-echipaj { width: 340px; }
   .marca-ui { display: none; }
   #ui-vederi button { padding: 0 10px; }
   body.harta-3d #viteze button { min-width: 36px; padding: 0 8px; }

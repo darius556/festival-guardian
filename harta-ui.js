@@ -49,6 +49,7 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
+  const DISTANTA_CARDURI = 8;          // px intre cardul Echipaj si cardul de alerta de sub el
   const OPTIC_LATIME = 640;             // px panza camerei optice din cardul de alerta (CSS o micsoreaza, ca la termic)
   const OPTIC_INALTIME = 300;           // mai joasa decat termica (640x400), ca sa incapa cardul pe 800 px inaltime
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
@@ -136,14 +137,14 @@
 
   // Sus dreapta: cardul Echipaj SMURD (stare + buton spre aplicatia echipajului), cu linkurile Telefon / Raport dedesubt; cardul QR merge in Flota
   function construiesteEchipaj() {
-    const el = card('ui-echipaj', '', '<h2 class="eticheta-ui">Echipaj SMURD</h2>' +
+    const el = card('ui-echipaj', '', '<div class="antet-echipaj"><h2 class="eticheta-ui">Echipaj SMURD</h2></div>' +
       '<div class="lista-echipaj">' + Festival.medici.map(function (m, i) {
         return '<div class="rand-echipaj">' + icon('users', 16) + '<span>' + m.id.replace('Echipaj ', '') + '</span><span id="ui-echipaj-' + i + '" class="mod"></span></div>';
       }).join('') + '</div>' +
       '<a href="echipaj.html" target="_blank" class="buton-echipaj">Deschide aplicatia echipajului</a>');
     const nav = document.querySelector('#antet nav');
     nav.querySelector('a[href="echipaj.html"]').remove(); // e butonul mare de mai sus
-    el.appendChild(nav);
+    el.querySelector('.antet-echipaj').appendChild(nav);
     const qr = document.querySelector('#panou .card-qr');
     if (qr) document.getElementById('ui-flota').appendChild(qr);
   }
@@ -344,10 +345,13 @@
     live.after(caseta);
     Festival.pornesteLivestream(panza, { alerta: alerta });
     caseta.querySelector('button').click(); // livestream-ul porneste pe Termic; butonul lui il trece pe Optic
+    card.classList.add('cu-optica');        // cu ambele camere pe ecran, comutatorul de pe cea termica nu mai are rost (harta.css il ascunde)
   }
 
   function urmaresteApeluri() {
     new MutationObserver(function () {
+      // alerta se aseaza sub cardul Echipaj (nu peste el); harta.css micsoreaza camerele ca sa incapa tot
+      document.body.style.setProperty('--sus-apel', document.getElementById('ui-echipaj').getBoundingClientRect().bottom + DISTANTA_CARDURI + 'px');
       document.querySelectorAll('body > .apel').forEach(adaugaCameraOptica);
     }).observe(document.body, { childList: true });
   }
