@@ -98,9 +98,13 @@
   }
 
   function construiesteFlota() {
-    const el = card('ui-flota', '', '<h2 class="eticheta-ui">Flota</h2>' +
-      '<div class="lista-flota">' + Festival.drone.map(randFlota).join('') + '</div>' +
-      '<div class="rand-turnuri">' + icon('droplets', 16) + '<span>Turnuri</span><span id="ui-turnuri" class="cifra"></span></div>');
+    const el = card('ui-flota', '', '<button class="antet-flota" aria-expanded="true" aria-controls="ui-flota-corp"><h2 class="eticheta-ui">Flota</h2>' + icon('chevron', 16) + '</button>' +
+      '<div id="ui-flota-corp"><div class="lista-flota">' + Festival.drone.map(randFlota).join('') + '</div>' +
+      '<div class="rand-turnuri">' + icon('droplets', 16) + '<span>Turnuri</span><span id="ui-turnuri" class="cifra"></span></div></div>');
+    el.querySelector('.antet-flota').addEventListener('click', function () { // strange / desface lista dronelor (animatia e in harta.css)
+      const strans = el.classList.toggle('strans');
+      this.setAttribute('aria-expanded', String(!strans));
+    });
     el.querySelector('.lista-flota').addEventListener('click', function (e) {
       const rand = e.target.closest('.rand-drona');
       if (rand) Harta.urmareste(rand.dataset.id);

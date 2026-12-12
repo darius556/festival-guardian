@@ -75,7 +75,16 @@ body.harta-3d svg { flex: none; }
 
 /* ---- Flota, sus stanga */
 #ui-flota { top: var(--margine); left: var(--margine); width: 300px; max-height: calc(100vh - 3 * var(--margine) - var(--jos-stanga, 140px)); /* --jos-stanga: harta-ui.js */ overflow-y: auto; scrollbar-width: none; }
-#ui-flota h2 { margin-bottom: 8px; }
+#ui-flota h2 { margin: 0; }
+.antet-flota { display: flex; align-items: center; justify-content: space-between; width: calc(100% + 16px); height: 32px; margin: 0 -8px 8px; padding: 0 8px;
+  border: 0; border-radius: var(--raza-buton); background: transparent; color: var(--text-2); cursor: pointer; transition: background-color var(--miscare), margin var(--miscare-lunga); }
+.antet-flota:hover { background: rgba(255, 255, 255, 0.04); }
+.antet-flota svg { transition: transform var(--miscare); }
+#ui-flota.strans .antet-flota { margin-bottom: 0; }
+#ui-flota.strans .antet-flota svg { transform: rotate(-90deg); }
+/* lista dronelor se strange lin (ca Analiza): inaltimea si opacitatea trec impreuna */
+#ui-flota-corp { max-height: 420px; overflow: hidden; transition: max-height var(--miscare-lunga), opacity var(--miscare); }
+#ui-flota.strans #ui-flota-corp { max-height: 0; opacity: 0; }
 .lista-flota { display: flex; flex-direction: column; }
 .rand-drona {
   display: grid;
@@ -332,7 +341,7 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 body.harta-3d #start:active, body.harta-3d .apel .investigheaza:active { transform: scale(0.97); }
 
 @media (prefers-reduced-motion: reduce) {
-  #ui-analiza-corp, #ui-flota, #ui-flota.ascuns, .segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj { transition: none; }
+  #ui-analiza-corp, #ui-flota, #ui-flota.ascuns, #ui-flota-corp, .antet-flota, .antet-flota svg, .segmente-ui button, body.harta-3d #viteze button, .rand-drona, .antet-analiza, .buton-echipaj { transition: none; }
   body.harta-3d .apel, .toast { animation: none; transition: none; }
   .bara span, .antet-analiza svg { transition: none; }
 }
