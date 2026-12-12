@@ -289,13 +289,15 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
   body.harta-3d #viteze button { min-width: 36px; padding: 0 8px; }
 }
 
-/* ---- tableta (sub 1180 px): statusul ramane sus pe un rand, Flota si Echipaj coboara sub el; Analiza + jurnal ascunse, vederile doar cu iconite */
+/* ---- tableta (sub 1180 px): statusul ramane sus pe un rand, Flota si Echipaj coboara sub el; Analiza (fara jurnal) jos-stanga deasupra barelor, vederile doar cu iconite */
 @media (max-width: 1180px) {
   #ui-flota, #ui-echipaj { top: 72px; }
-  #ui-flota { max-height: calc(100vh - 220px); }
-  #ui-jos-stanga { display: none; }
+  #ui-flota { max-height: calc(100vh - 72px - 128px - var(--jos-stanga, 40px) - 16px); }
+  #ui-jos-stanga { bottom: 128px; } /* deasupra vederilor si perspectivelor (~124 px) */
+  #ui-jurnal { display: none; }
+  #ui-analiza-corp { max-height: calc(100vh - 72px - 128px - 64px); overflow-y: auto; scrollbar-width: none; }
   #ui-vederi span { display: none; }
-  #ui-toasturi { top: auto; bottom: 128px; } /* sus s-ar suprapune peste Echipaj */
+  #ui-toasturi { top: auto; bottom: 176px; } /* sus s-ar suprapune peste Echipaj, jos peste Analiza */
   body.harta-3d .apel { --rest-apel: 380px; } /* alerta se opreste deasupra barelor de jos (vederi + perspective, ~124 px) */
   body.harta-3d .telefon { max-height: calc(100vh - var(--sus-apel, 72px) - 124px); }
 }
@@ -312,7 +314,13 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
   body.harta-3d .apel { --rest-apel: 330px; }
   body.harta-3d .telefon { padding: 12px; max-height: calc(100vh - var(--sus-apel, 72px) - 64px); } /* doar vederile raman jos */
   #ui-vederi { left: var(--margine); transform: none; }
-  #ui-toasturi { bottom: 64px; width: calc(100% - 16px); }
+  #ui-jos-stanga { left: var(--margine); right: var(--margine); bottom: 60px; width: auto; } /* Analiza pe toata latimea, deasupra vederilor */
+  #ui-vederi button { min-width: 40px; padding: 0 8px; } /* vederile si Pauza/Restart incap pe acelasi rand la 390 px */
+  body.harta-3d #viteze #pauza { width: 84px; }
+  body.harta-3d #viteze #reporneste { width: 76px; }
+  #ui-analiza-corp { max-height: calc(100vh - 60px - 48px - 300px); } /* se opreste sub cardul Echipaj */
+  body.harta-3d .telefon { max-height: calc(100vh - var(--sus-apel, 72px) - 112px); } /* alerta nu acopera pastila Analiza */
+  #ui-toasturi { bottom: 112px; width: calc(100% - 16px); }
   .toast { white-space: normal; }
 }
 

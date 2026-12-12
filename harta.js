@@ -46,6 +46,8 @@ const RAPORT_SENZOR = 512 / 640;      // senzor termic 640 x 512: urma pe sol e 
 const RAZA_SCANARE = ALTITUDINE_ZBOR_REALA * Math.tan(UNGHI_CAMERA / 2 * Math.PI / 180) / 3; // m harta: jumatate din latimea urmei (~25 m reali)
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
 const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: { top: 72, bottom: 130, left: 330, right: 40 } }; // stanga: cardul Flota (harta-ui.js)
+const PADDING_TELEFON = { top: 250, bottom: 110, left: 16, right: 16 }; // sub 700 px: Flota e ascunsa, sus e cardul Echipaj, jos Analiza + vederile
+const LATIME_TELEFON = 700;           // px, aceeasi limita ca @media din harta.css
 const ZOOM_MODEL_3D = 17.5;           // sub acest zoom drona e pin albastru 2D (modelul 3D e prea mic), peste el ramane modelul 3D din modele3d.js // 162 grade: scena principala jos-centru, ca pe harta oficiala
 const VEDERI = { urmarire: { zoomPlus: 1.6, pitch: 60 }, drona: { zoomPlus: 3.2, pitch: 72 } }; // urmarire: destul de departe ca drona sa se vada cu zona din jur
 const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
@@ -463,12 +465,16 @@ function limiteFestival() {
 
 function vedereGenerala(durata) {
   seteazaElevatie(0);
-  const cam = Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding, bearing: VEDERE_GENERALA.bearing });
+  const cam = Harta.harta.cameraForBounds(limiteFestival(), { padding: paddingGeneral(), bearing: VEDERE_GENERALA.bearing });
   Harta.harta.flyTo({ center: cam.center, zoom: cam.zoom, pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, duration: MISCARE_REDUSA ? 0 : durata, curve: 1.2 });
 }
 
 function zoomGeneral() {
-  return Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding }).zoom;
+  return Harta.harta.cameraForBounds(limiteFestival(), { padding: paddingGeneral() }).zoom;
+}
+
+function paddingGeneral() {
+  return window.innerWidth <= LATIME_TELEFON ? PADDING_TELEFON : VEDERE_GENERALA.padding;
 }
 
 // Aceeasi altitudine ca modelul din modele3d.js (patrulare 30 m reali, mai jos la verificare / far)
