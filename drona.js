@@ -6,6 +6,7 @@
 // Siguranta zborului: cu vant > 12 m/s sau ploaie toate dronele stau la sol (Festival.vreme, test: ?vant=13 sau ?ploaie=1).
 // Geofence: verificarea si farul plutesc la >= 5 m de scena si de turnuri; altitudini: patrulare 40 m, verificare 15 m, far 8 m (drone[].altitudine).
 // Rezerva de intoarcere: drona pastreaza mereu bateria pana la doc + 15%; la far, o rezerva preia farul inainte ca drona sa plece.
+// Incredere detectie 0-1 din distanta si altitudine (alerte[].incredere); sub 0,6 alerta e 'de verificat' in loc de 'nou'.
 // Citeste: cfg, harta, turnuri, docuri, timp, alerte. Scrie: vreme, eveniment (daca lipseste), drone[].status, drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
@@ -38,6 +39,13 @@ const ALT_MIN_MULTIME = 15;             // m: cel mai jos peste multime (verific
 const REZERVA_INTOARCERE = 15;          // %: peste bateria necesara drumului pana la doc (vant din fata, aterizare reluata); marja noastra
 const DESCARCARE_PLUTIRE_PE_MIN = 0.4;  // % pe minut sim in plutire: un multirotor consuma pe loc cam cat in zbor (nu are aripi care sa-l poarte)
 const MARJA_SCHIMB_FAR = 5;             // % peste minim la care pleaca inlocuitorul farului, ca sa ajunga inainte ca drona sa fie nevoita sa plece
+// Increderea detectiei: cu cat camera e mai departe (distanta pe oblic = orizontal + altitudine), cu atat omul acopera mai putini
+// pixeli din cei 640x512 ai camerei termice, deci AI-ul e mai putin sigur (ideea criteriilor Johnson). Pragurile sunt regula noastra.
+const INCREDERE_MAXIMA = 0.95;          // nicio detectie automata nu e sigura 100%: decide operatorul
+const INCREDERE_MINIMA = 0.3;           // sub atat nu mai e detectie, e zgomot
+const DISTANTA_SIGURA = 40;             // m reali pe oblic: drept deasupra, de la altitudinea de patrulare
+const DISTANTA_MAXIMA = 100;            // m reali pe oblic unde increderea ajunge la minim
+const PRAG_INCREDERE = 0.6;             // sub el alerta e 'de verificat' (drona merge sa vada, dar fara alarma la operator)
 const ALT_FAR = 8;                      // m: farul coboara langa pacient ca medicii sa-l vada; doar in punctul permis de geofence
 
 // Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera. Ultimul punct se leaga de primul (ciclu inchis).
@@ -230,9 +238,36 @@ function inSector(drona, punct) {
 
 // Alertele 'cazut' noi merg la drona care patruleaza acel sector (altfel la cea mai apropiata).
 // Drona lasa sectorul (o rezerva il preia imediat) si zboara in linie dreapta, drumul cel mai scurt.
+// Increderea scade liniar cu distanta pe oblic de la cea mai apropiata drona in aer (camera ei a vazut persoana)
+function incredereDetectie(punct) {
+  let distanta = Infinity;
+  Festival.drone.forEach(function (d) {
+    if (d.mod === 'doc') return;
+    const orizontal = Math.hypot(d.x - punct.x, d.y - punct.y) * Festival.cfg.SCARA;
+    distanta = Math.min(distanta, Math.hypot(orizontal, d.altitudine || ALT_PATRULA));
+  });
+  const f = (distanta - DISTANTA_SIGURA) / (DISTANTA_MAXIMA - DISTANTA_SIGURA);
+  const v = INCREDERE_MAXIMA - Math.min(1, Math.max(0, f)) * (INCREDERE_MAXIMA - INCREDERE_MINIMA);
+  return Math.round(v * 100) / 100;
+}
+
+function stareFaraDrona(a) {
+  return a.incredere < PRAG_INCREDERE ? 'de verificat' : 'nou';
+}
+
+// Alerta noua de la risc.js: ii punem increderea reala; sub 0,6 devine 'de verificat'
+function evalueazaAlerteNoi() {
+  Festival.alerte.forEach(function (a) {
+    if (a.tip !== 'cazut' || a.stare !== 'nou' || a.incredereDetectie !== undefined) return;
+    a.incredere = a.incredereDetectie = incredereDetectie(a);
+    a.stare = stareFaraDrona(a);
+    if (a.stare === 'de verificat') Festival.log('Detectie nesigura (' + Math.round(a.incredere * 100) + '%), drona merge sa verifice');
+  });
+}
+
 function trimiteDroneLaAlerte() {
   Festival.alerte.forEach(function (a) {
-    if (a.tip !== 'cazut' || a.stare !== 'nou' || a.dronaId) return;
+    if (a.tip !== 'cazut' || (a.stare !== 'nou' && a.stare !== 'de verificat') || a.dronaId) return;
     const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula' && d.sector !== null && d.baterie >= PRAG_INTOARCERE; });
     if (!libere.length) return;
     libere.sort(function (d1, d2) {
@@ -290,6 +325,7 @@ function urmeazaAlerta(drona, dt) {
   if (drona.mod === 'spre-tinta' && zboaraSpre(drona, punctPermis(a), dt)) {
     drona.mod = 'asteapta';
     a.stare = 'verificare';
+    a.incredere = Math.max(a.incredere, incredereDetectie(a)); // de aproape, la 15 m, operatorul vede imaginea mai clara
     a.tGasit = Festival.timp.min;
     Festival.log(drona.id + ' deasupra persoanei, asteapta operatorul');
   }
@@ -316,7 +352,7 @@ function patruleaza(drona, dt) {
 function elibereazaAlerta(drona) {
   const a = drona.alerta;
   if (a && a.stare !== 'confirmat') {
-    a.stare = 'nou';
+    a.stare = stareFaraDrona(a);
     a.dronaId = null;
   }
   drona.alerta = null;
@@ -525,6 +561,7 @@ actualizeazaFlota();
 
 Festival.pasi.push(function (dt) {
   const zbor = zborPermis();
+  evalueazaAlerteNoi(); // si cu dronele la sol: fara camera in aer, increderea e minima
   if (zbor) trimiteDroneLaAlerte();
   else aterizeazaToate();
   Festival.drone.forEach(function (d) { actualizeazaDrona(d, dt); });
