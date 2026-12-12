@@ -6,16 +6,16 @@ Obiectiv: in 3 minute aratam juriului ca **gasim o persoana cazuta si prevenim s
 
 1. Pe laptop: deschide `harta.html?prezentare=1` in Chrome, fullscreen (`F11`). Verifica sa nu fie pe mute (ca sa se auda soneria si beep-ul farului).
 2. Pe masa, langa laptop: pune afisul A4 printat din `qr.html` (cu codul QR spre `darius556.github.io/festival-guardian/telefon.html`).
-3. Optional pe al doilea telefon/tableta: `echipaj.html` sau `ecran.html`.
+3. Pe al doilea telefon/tableta langa laptop: deschide `echipaj.html` deja deblocat cu cheia de acces oferita de organizator si lasa deschisa fila **Echipaje** (arata live toate cele 4 echipaje: `SMURD 1` si `SMURD 2` la cort, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
 
 ---
 
 ## Pas cu pas (3 minute exact)
 
 ### 0:00 - 0:25 | Problema + QR pe telefonul juratului
-- **Ce facem:** Invitam un jurat sa scaneze afisul QR de pe masa (`qr.html`), sa deschida `telefon.html` si sa apese **Start / Activeaza** (tine telefonul cu ecranul aprins).
+- **Ce facem:** Invitam un jurat sa scaneze afisul QR de pe masa (`qr.html`), sa deschida `telefon.html` si sa apese **Activeaza** (tine telefonul cu ecranul aprins).
 - **Ce spunem:**
-  > "La Beach, Please 2024 au fost peste 1.500 de interventii medicale si 99 de lesinuri; la Untold 2016, 1.640 de asistati. Partea grea pentru SMURD nu e tratamentul, ci sa gaseasca un om cazut intr-o mare de 100.000 de oameni. Va rog sa scanati QR-ul de pe masa si sa apasati Start - in doua minute o sa va sune telefonul exact ca unui operator SMURD."
+  > "La Beach, Please 2024 au fost peste 1.500 de interventii medicale si 99 de lesinuri; la Untold 2016, 1.640 de asistati. Partea grea pentru SMURD nu e tratamentul, ci sa gaseasca un om cazut intr-o mare de 100.000 de oameni. Va rog sa scanati QR-ul de pe masa si sa apasati Activeaza - in doua minute o sa va sune telefonul exact ca unui operator SMURD."
 
 ### 0:25 - 0:50 | Flota autonoma 3D si harta de risc (`Shift+1`)
 - **Ce apasam:** `Shift+1` (12:00, Harta de caldura) -> **Porneste demo** -> viteza `x120`. Click pe chip-ul **Tot** sau tasta `2` (Urmarire D1) si scurt `T` (Termic), apoi inapoi `T` si `1` (Ansamblu).
@@ -29,7 +29,7 @@ Obiectiv: in 3 minute aratam juriului ca **gasim o persoana cazuta si prevenim s
 
 ### 1:15 - 1:45 | Turnuri de ceata si regula anti-strivire (`Shift+3`, apoi `Shift+4`)
 - **Ce apasam:**
-  - `Shift+3` (12:55, Turnuri de ceata) -> **Porneste demo** (`x120`): aratam turnurile turcoaz care pornesc automat in zonele fierbinti.
+  - `Shift+3` (12:55, Turnuri de ceata) -> **Porneste demo** (`x120`): aratam turnurile turcoaz care pornesc automat in zonele fierbinti, cu **puf vizibil de abur deasupra turnului timp de 2-3 s**.
   - `Shift+4` (13:25, Culoar de evacuare) -> **Porneste demo** (`x120`): aratam poligonul rosu din fata scenei + eticheta `Estimare multime - Densitate mare`.
 - **Ce spunem:**
   > "Dronele nu cara niciodata apa, pentru ca legal si tehnic e impracticabil. Cand o zona se incinge si densitatea e sigura, pornesc automat turnurile de ceata de la sol, racind cu ~3 grade. Dar in fata scenei densitatea trece de 3 oameni pe metru patrat: regula noastra blocheaza automat ceata ca sa nu provoace panica si ridica alerta Deschideti culoar."
@@ -44,9 +44,10 @@ Obiectiv: in 3 minute aratam juriului ca **gasim o persoana cazuta si prevenim s
   - La ~14:04 drona detecteaza persoana cazuta langa Bar 2 si intra in verificare.
   - **MOMENTUL CHEIE:** **telefonul juratului suna live** (si vibreaza) cu alerta `Persoana cazuta`! Juratul apasa **Accepta** pe telefon si vede transmisia termica live a dronei.
   - Pe laptop apasam **Confirma** (rosu).
-  - Dam zoom aproape pe Bar 2 (sau click pe drona far): se vede drona 3D coborata la 8 m clipind **rosu/albastru** ca far aerian (cu beep) si **ambulanta 3D SMURD** cu girofar albastru venind pe traseul rosu din cortul medical pana la `Rezolvat`.
+  - Dam zoom aproape pe Bar 2 (sau click pe drona far): se vede drona 3D coborata la 8 m clipind **rosu/albastru** ca far aerian (cu beep), iar pe harta **SMURD 1** pleaca din cort cu eticheta rosie **`S1`** pana la pacient.
+  - Aratam telefonul/tableta cu `echipaj.html` (fila **Echipaje**, unde sunt toate cele 4 echipaje: `SMURD 1-2` cort, `SMURD 3` post Scena A, `SMURD 4` post Scena B): **SMURD 1** afiseaza live **`In drum spre Bar 2`**, apoi dupa preluare trece automat in **`Revine la post`**.
 - **Ce spunem:**
-  > "Acum cade o persoana langa Bar 2. Uitati-va la telefonul dumneavoastra: suna exact cand drona ajunge deasupra. Operatorul vede imaginea termica, apasa Confirma, drona coboara la 8 metri si devine far luminos si sonor, iar echipajul SMURD merge direct la ea fara sa caute prin multime. In 7 minute pacientul este preluat."
+  > "Acum cade o persoana langa Bar 2. Uitati-va la telefonul dumneavoastra: suna exact cand drona ajunge deasupra. Operatorul vede imaginea termica, apasa Confirma, drona coboara la 8 metri ca far luminos si sonor, pe harta eticheta rosie S1 pleaca din cort, iar in aplicatia SMURD vedeti live cele 4 echipaje: SMURD 1 trece pe In drum spre Bar 2, apoi pe Revine la post dupa preluare."
 
 ### 2:45 - 3:00 | Raport organizator + concluzie
 - **Ce apasam:** Deschidem tab-ul `raport.html` (deja preincarcat sau click din link). Aratam cele 7 KPI (`100.000 oameni`, `2,5 min detectie`, `7,2 min medici`, `99,8% acoperire`) si butonul `Printeaza / PDF`.
