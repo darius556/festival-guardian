@@ -1,6 +1,7 @@
 // echipaj.js: aplicatia echipajului SMURD 1. Ecran de acces: cheia de la organizator decripteaza window.DATE_SMURD (smurd-date.js,
 // AES-256-GCM cu cheie PBKDF2-SHA256), cu echipe, puncte medicale, porti, protocol si contacte. Apoi misiunea live pe window.FG.canal (comun.js):
 // primeste 'misiune:zona:x:y' (unitati harta lume.js, 200 x 120, scara 3), raspunde 'echipaj:accept' / 'echipaj:ajuns' / 'echipaj:preluat'.
+// Fila Echipaje (seful SMURD): 'echipaje:' + JSON de la harta.html (harta-ui.js trimiteEchipaje), unde e fiecare echipaj si spre ce zona merge.
 // Nu citeste si nu modifica window.Festival. Istoricul misiunilor sta doar pe acest telefon (localStorage).
 'use strict';
 
@@ -39,7 +40,8 @@ let inAsteptare = null;     // misiune primita cat timp echipajul e Ocupat
 let stare = 'idle';         // idle | oferta | drum | ajuns
 let trimite = false;
 let pozitie = { x: BAZA.x, y: BAZA.y };
-let filaCurenta = 'teren';
+let filaCurenta = 'echipaje';
+let echipajeLive = null;   // { ora, echipaje: [{ id, stare, x, y, tx, ty, zona }] }, ultimul mesaj de la dispecerat
 
 // ---------- Acces: cheia decripteaza datele (fara cheie corecta, AES-GCM refuza) ----------
 
@@ -217,9 +219,31 @@ function arataFila(nume) {
   filaCurenta = nume;
   document.querySelectorAll('.file button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.fila === nume)); });
   el.fila.innerHTML = FILE[nume]();
+  if (nume === 'echipaje') deseneazaEchipaje();
+}
+
+// Un mesaj de pe canal: misiune pentru acest echipaj sau pozitiile tuturor echipajelor (pentru seful SMURD)
+function primesteMesaj(mesaj) {
+  if (typeof mesaj === 'string' && mesaj.indexOf('echipaje:') === 0) {
+    try { echipajeLive = JSON.parse(mesaj.slice('echipaje:'.length)); } catch (_) { return; }
+    if (date && filaCurenta === 'echipaje') arataFila('echipaje');
+    return;
+  }
+  primesteMisiune(mesaj);
 }
 
 const FILE = {
+  echipaje: function () {
+    const live = echipajeLive ? echipajeLive.echipaje : [];
+    return '<h2>Toate echipajele</h2><p class="nota">' + (echipajeLive ? 'Pozitii de la dispecerat, ora simularii ' + text(echipajeLive.ora) : 'Asteptam pozitiile de la dispecerat (pornesc odata cu simularea).') + '</p>' +
+      '<canvas id="harta-echipaje" width="1000" height="600" role="img" aria-label="Harta: unde sunt echipajele si spre ce pacient merg"></canvas>' +
+      '<ul class="lista">' + date.echipe.map(function (e) {
+        const l = live.find(function (x) { return x.id === e.id; });
+        const stareText = !l ? 'Fara pozitie live' : l.stare === 'drum' ? 'In drum spre ' + l.zona + ', ' + metri(l, { x: l.tx, y: l.ty }) + ' m' : 'Disponibil';
+        return '<li><div><strong>' + text(e.id) + '</strong><small>' + text(e.componenta) + '</small><small>' + text(e.vehicul) + ' · ' + text(e.radio) + '</small></div>' +
+          '<span class="dreapta ' + (l && l.stare === 'drum' ? 'in-drum' : l ? 'liber' : '') + '">' + text(stareText) + '</span></li>';
+      }).join('') + '</ul>';
+  },
   teren: function () {
     return '<h2>Puncte medicale, porti si DEA</h2><ul class="lista">' + ['medical', 'acces', 'dea'].map(function (tip) {
       return cuDistanta(tip, BAZA).map(function (p) {
@@ -232,12 +256,6 @@ const FILE = {
   protocol: function () {
     return '<h2>' + text(date.protocol.titlu) + '</h2><p class="nota">' + text(date.protocol.nota) + '</p><ol class="pasi">' +
       date.protocol.pasi.map(function (p, i) { return '<li><label><input type="checkbox" id="pas-' + i + '"><span>' + text(p) + '</span></label></li>'; }).join('') + '</ol>';
-  },
-  echipe: function () {
-    return '<h2>Echipe medicale</h2><ul class="lista">' + date.echipe.map(function (e) {
-      return '<li><div><strong>' + text(e.id) + '</strong><small>' + text(e.componenta) + '</small><small>' + text(e.vehicul) + ' · ' + text(e.baza) + '</small></div>' +
-        '<span class="dreapta">' + text(e.radio) + '</span></li>';
-    }).join('') + '</ul>';
   },
   contacte: function () {
     return '<h2>Contacte si radio</h2><ul class="lista">' + date.contacte.map(function (c) {
@@ -293,7 +311,7 @@ function text(s) { // datele vin decriptate, dar le scriem tot ca text, nu ca HT
 }
 
 function conecteaza() {
-  window.FG.canal.subscribe(primesteMisiune, function (stareCanal) {
+  window.FG.canal.subscribe(primesteMesaj, function (stareCanal) {
     el.conexiune.textContent = TEXT_STARE_CANAL[stareCanal] || stareCanal;
     el['punct-conexiune'].classList.toggle('conectat', stareCanal === 'conectat' || stareCanal === 'test');
   });
@@ -352,6 +370,34 @@ function deseneazaTeren(ctx) {
     ctx.fillText(r.nume, (a.x + b.x) / 2, (a.y + b.y) / 2 + 8);
   });
   date.puncte.filter(function (p) { return p.tip === 'acces'; }).forEach(function (p) { cerc(ctx, peCanvas(p), 9, CULORI.verde); });
+}
+
+// Harta sefului: fiecare echipaj (albastru), iar cele in drum au linie punctata spre pacient (rosu)
+function deseneazaEchipaje() {
+  const panza = document.getElementById('harta-echipaje');
+  const ctx = panza.getContext('2d');
+  deseneazaTeren(ctx);
+  ctx.font = '700 24px Inter, system-ui, sans-serif';
+  (echipajeLive ? echipajeLive.echipaje : []).forEach(function (e, i) {
+    const p = peCanvas(e);
+    if (e.stare === 'drum') {
+      const t = peCanvas({ x: e.tx, y: e.ty });
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(t.x, t.y);
+      ctx.strokeStyle = CULORI.albastru;
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 10]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      cerc(ctx, t, 12, CULORI.rosu);
+    }
+    cerc(ctx, p, 14, '#ffffff');
+    cerc(ctx, p, 10, CULORI.albastru);
+    ctx.fillStyle = '#F5F5F7';
+    ctx.textAlign = p.x > panza.width / 2 ? 'right' : 'left';
+    ctx.fillText(e.id, p.x + (p.x > panza.width / 2 ? -20 : 20), p.y - 14 + i * 30); // a doua eticheta mai jos: in cort stau unul langa altul
+  });
 }
 
 function deseneazaHarta(timp) {

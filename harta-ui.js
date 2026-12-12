@@ -1,5 +1,6 @@
 // harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, Echipaj SMURD, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri;
 // cardul de alerta se aseaza sub Echipaj).
+// Trimite: starea echipajelor pe canalul echipajului (trimiteEchipaje, pentru seful SMURD din echipaj.html).
 // Citeste: Festival (timp, meteo, drone, medici, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
@@ -154,6 +155,22 @@
       scrieText('ui-echipaj-' + i, !a ? 'Disponibil' : a.stare === 'rezolvat' ? 'Pacient preluat' :
         raspunsEchipaj ? raspunsEchipaj.replace(/^SMURD \d+ /, '') : 'In misiune, ' + distanta + ' m');
     });
+  }
+
+  // Seful SMURD vede in echipaj.html toate echipajele: la fiecare schimbare (pleaca / ajunge) trimitem pe canalul echipajului
+  // 'echipaje:' + JSON [{ id, stare: liber|drum, x, y, tx, ty, zona }] (m harta, ca in lume.js). Doar la schimbare: ntfy public are limita zilnica.
+  function trimiteEchipaje() {
+    if (document.getElementById('start')) return; // inainte de Start nu trimitem nimic
+    const lista = Festival.medici.map(function (m) {
+      const a = m.tinta;
+      return { id: m.id.replace('Echipaj ', ''), stare: a ? 'drum' : 'liber', x: Math.round(m.x), y: Math.round(m.y),
+        tx: a ? Math.round(a.x) : null, ty: a ? Math.round(a.y) : null, zona: a ? zonaLanga(a.x, a.y) : null };
+    });
+    const semnatura = JSON.stringify(lista.map(function (e) { return [e.id, e.stare, e.zona]; }));
+    if (!seSchimba('echipaje-trimise', semnatura)) return;
+    const mesaj = 'echipaje:' + JSON.stringify({ ora: ora(Festival.timp.min), echipaje: lista });
+    if (canalLocal) canalLocal.postMessage(mesaj);
+    fetch(SUBIECT_ECHIPAJ, { method: 'POST', body: mesaj }).catch(function () {}); // fara net, demo-ul merge mai departe
   }
 
   function construiesteComenzi() {
@@ -339,6 +356,7 @@
     actualizeazaStatus();
     actualizeazaFlota();
     actualizeazaEchipaj();
+    trimiteEchipaje();
     actualizeazaJurnal();
     actualizeazaAnaliza();
     actualizeazaVederi();

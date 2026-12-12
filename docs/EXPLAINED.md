@@ -517,3 +517,12 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Security, onest:** GitHub Pages nu poate rula un server, deci "backend-ul" e un fisier criptat: fara cheie nu se poate citi nici din cod (cheie de 100 de biti, PBKDF2 310.000 iteratii). Cheia NU e in repo. Mesajele de misiune pe ntfy raman necriptate (zona + coordonate, date simulate).
 - **Test it:** deschide echipaj.html?test=1, introdu cheia, peste 1,5 s vine o misiune de test. Cheie gresita → "Cheie gresita". Iesire → cere din nou cheia.
 - **Key words:** `decripteaza` (cheia → datele), `primesteMisiune`, `reperePentru` (poarta / DEA / punct medical cel mai apropiat de pacient).
+
+## 21:30  B  drona.js  schimb de drona sub 25% in timpul alertei
+- **What changed:** Cand drona care verifica o persoana sau tine farul coboara sub 25%, o rezerva pleaca spre pacient si preia alerta; drona veche pleaca abia cand rezerva e deasupra (pacientul nu ramane nicio clipa fara drona). Inainte, schimbul pornea doar cand bateria abia mai ajungea pana la doc.
+- **Test it:** harta.html, Start, nu apasa nimic la alerta de la 12:32: pe la 13:47 jurnalul scrie "D8 pleaca sa preia verificarea de la D2 (baterie 25%)", apoi D8 tine alerta.
+
+## 21:30  B  harta-ui.js + echipaj.*  seful SMURD vede toate echipajele
+- **What changed:** Harta trimite pe canalul echipajului starea tuturor echipajelor (unde sunt, daca merg spre un pacient si spre ce zona), doar cand se schimba ceva. In aplicatia SMURD, prima fila "Echipaje" arata harta cu fiecare echipaj si linia spre pacient, plus lista: "In drum spre Bar 2, 114 m" (rosu) / "Disponibil" (verde).
+- **Test it:** deschide harta.html si echipaj.html (cu cheia) in doua taburi, apasa Start pe harta: fila Echipaje arata SMURD 1 si SMURD 2 in cort; dupa Confirma la persoana cazuta, unul apare "In drum spre ...".
+- **Key words:** `trimiteEchipaje` (harta-ui.js), `primesteMesaj` + `deseneazaEchipaje` (echipaj.js).

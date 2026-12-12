@@ -400,7 +400,7 @@ function revinoDupaAlerta(drona) {
   Festival.log(drona.id + (drona.mod === 'intoarcere' ? ' se intoarce la doc' : ' revine in sectorul ' + (i + 1)));
 }
 
-// Farul ar cobori bateria sub minimul de intoarcere: o rezerva pleaca spre pacient si preia farul cand ajunge
+// Drona de pe alerta are sub 25% sau farul ar cobori bateria sub minimul de intoarcere: o rezerva pleaca spre pacient si preia farul cand ajunge
 function cheamaInlocuitorFar(drona) {
   if (Festival.drone.some(function (alta) { return alta.schimbaFar === drona; })) return;
   const rezerva = ceaMaiApropiataRezerva(drona);
@@ -408,7 +408,7 @@ function cheamaInlocuitorFar(drona) {
   rezerva.alerta = drona.alerta;
   rezerva.schimbaFar = drona;
   rezerva.mod = 'spre-tinta';
-  Festival.log(rezerva.id + ' pleaca sa preia farul de la ' + drona.id + ' (baterie ' + Math.round(drona.baterie) + '%)');
+  Festival.log(rezerva.id + ' pleaca sa preia ' + (drona.mod === 'far' ? 'farul' : 'verificarea') + ' de la ' + drona.id + ' (baterie ' + Math.round(drona.baterie) + '%)');
 }
 
 // Inlocuitorul ajunge deasupra pacientului si abia atunci pleaca drona veche: pacientul nu ramane nicio clipa fara drona
@@ -447,7 +447,8 @@ function urmeazaAlerta(drona, dt) {
   }
   const plutire = drona.mod === 'asteapta' || drona.mod === 'far';
   if (plutire) consumaPlutire(drona, dt);
-  if (plutire && drona.baterie < minim + MARJA_SCHIMB_FAR) cheamaInlocuitorFar(drona);
+  // sub 25% (sau aproape de minimul pana la doc) o rezerva vine si preia alerta / farul; drona veche pleaca abia cand rezerva e deasupra pacientului
+  if (plutire && drona.baterie < Math.max(PRAG_INTOARCERE, minim + MARJA_SCHIMB_FAR)) cheamaInlocuitorFar(drona);
   if (drona.mod === 'spre-tinta' && zboaraSpre(drona, punctPermis(alerta), dt)) {
     drona.mod = 'asteapta';
     alerta.stare = 'verificare';
