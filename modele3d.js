@@ -9,12 +9,14 @@
   const SCARA_ZOOM_MAX = 6;              // factor maxim de scalare pentru drone la zoom mic
   const SCARA_AMB_MAX = 3;               // factor maxim de scalare pentru ambulanta la zoom mic
   const PRAG_SCHIMBARE_SCARA = 0.02;     // delta minim de scara pentru redesenare la zoom
-  const PAS_SIM_MS = 100;                // ms: durata unui pas de simulare (10 pasi/s)
+  const PERIOADA_SETDATA_MS = 250;       // ms: maxim ~4 apeluri setData/s pe sursele 3D (fara lag la x120)
   const PERIOADA_FAR_MS = 250;           // ms: alternanta rosu/albastru in mod far
-  const PERIOADA_GIROFAR_MS = 200;       // ms: clipire girofar albastru pe ambulanta
+  const PERIOADA_GIROFAR_MS = 250;       // ms: clipire girofar albastru pe ambulanta
+  const PRAG_POZITIE_M = 0.2;            // m reali: deplasare minima pentru redesenare setData
+  const PRAG_ALT_M = 0.1;                // m reali: schimbare minima de altitudine pentru redesenare
   const PRAG_MISCARE = 0.02;             // m harta: deplasare minima pentru actualizarea directiei
-  const FACTOR_ROTATIE = 0.35;           // 0..1: rotatie lina a dronei spre noua directie
-  const FACTOR_ALTITUDINE = 0.25;        // 0..1: urcare/coborare lina intre altitudini
+  const FACTOR_ROTATIE = 0.55;           // 0..1: rotatie lina a dronei spre noua directie (la 4/s)
+  const FACTOR_ALTITUDINE = 0.45;        // 0..1: urcare/coborare lina intre altitudini (la 4/s)
   const PAS_ELICE_RAD = Math.PI / 6;     // rad (30 grade): rotatia elicelor la fiecare pas
   const UNGHI_NORD = -Math.PI / 2;       // rad: directie implicita spre nord (spre scena)
   const OPACITATE_SOLID = 0.96;          // opacitatea corpurilor 3D (drone si ambulanta)
@@ -106,11 +108,16 @@
   const STRAT_TRASEE = 'trasee';
   const MISCARE_REDUSA = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
-  const stareDrone = {};                 // id -> { x, y, unghi, alt, unghiElice }
-  const stareMedici = {};                // id -> { x0, y0, x1, y1, vx, vy, unghi, tPas, activ }
+  const stareDrone = {};                 // id -> { x, y, unghi, alt, unghiElice, mod, dxDesen, dyDesen }
+  const stareMedici = {};                // id -> { x, y, unghi, xDesen, yDesen }
   let initializat = false;
   let scaraZoom = 1;
-  let idAnimatie = 0;
+  let scaraDesenata = 0;
+  let ultimSetDataDrone = -Infinity;
+  let ultimSetDataAmb = -Infinity;
+  let ultimaFazaFar = -1;
+  let ultimaFazaGirofar = -1;
+  let ultimeleAmbulante = 0;
 
   // ---------- geometrie low-poly in metri reali
 
@@ -172,11 +179,19 @@
     return Math.min(ALT_ZBOR, d.altitudine);
   }
 
+  function miscatPestePrag(x0, y0, x1, y1) {
+    return Math.hypot(x1 - x0, y1 - y0) * Festival.cfg.SCARA > PRAG_POZITIE_M;
+  }
+
+  function esteInPauza() {
+    return Boolean(Festival.timp && Festival.timp.pauza);
+  }
+
   function actualizeazaStareDrona(d, avanseaza) {
     const tintaAlt = altitudineTinta(d);
     let st = stareDrone[d.id];
     if (!st) {
-      st = { x: d.x, y: d.y, unghi: UNGHI_NORD, alt: tintaAlt, unghiElice: 0 };
+      st = { x: d.x, y: d.y, unghi: UNGHI_NORD, alt: tintaAlt, unghiElice: 0, mod: d.mod, dxDesen: NaN, dyDesen: NaN };
       stareDrone[d.id] = st;
       return st;
     }
@@ -189,10 +204,27 @@
       st.unghi += MISCARE_REDUSA ? delta : delta * FACTOR_ROTATIE;
     }
     st.alt += MISCARE_REDUSA ? (tintaAlt - st.alt) : (tintaAlt - st.alt) * FACTOR_ALTITUDINE;
-    if (d.mod !== 'doc' && !MISCARE_REDUSA) st.unghiElice = (st.unghiElice + PAS_ELICE_RAD) % (2 * Math.PI);
+    if (d.mod !== 'doc' && !MISCARE_REDUSA && !esteInPauza()) st.unghiElice = (st.unghiElice + PAS_ELICE_RAD) % (2 * Math.PI);
     st.x = d.x;
     st.y = d.y;
+    st.mod = d.mod;
     return st;
+  }
+
+  function droneNecesitaSetData(acum, fortat) {
+    if (fortat) return true;
+    if (acum - ultimSetDataDrone < PERIOADA_SETDATA_MS) return false;
+    if (Math.abs(scaraZoom - scaraDesenata) >= PRAG_SCHIMBARE_SCARA) return true;
+    const fazaFar = Math.floor(Date.now() / PERIOADA_FAR_MS) % 2;
+    const ruleaza = !esteInPauza();
+    return Festival.drone.some(function (d) {
+      const st = stareDrone[d.id];
+      if (!st || isNaN(st.dxDesen)) return true;
+      if (d.mod !== st.mod || Math.abs(altitudineTinta(d) - st.alt) > PRAG_ALT_M) return true;
+      if (d.mod === 'far' && fazaFar !== ultimaFazaFar) return true;
+      if (ruleaza && d.mod !== 'doc' && !MISCARE_REDUSA) return true;
+      return miscatPestePrag(st.dxDesen, st.dyDesen, d.x, d.y);
+    });
   }
 
   function culoareFar(d) {
@@ -259,7 +291,8 @@
     }));
   }
 
-  function actualizeazaDrone(map, avanseaza) {
+  function actualizeazaDrone(map, avanseaza, acum, fortat) {
+    if (!droneNecesitaSetData(acum, fortat)) return;
     const solide = [];
     const elice = [];
     const umbre = [];
@@ -271,20 +304,24 @@
       adaugaCorpDrona(d, st, sc, scV, far, solide);
       adaugaBrateSiElice(d, st, sc, scV, far, solide, elice);
       adaugaUmbraDrona(d, st, sc, umbre);
+      st.dxDesen = d.x;
+      st.dyDesen = d.y;
     });
     map.getSource(SURSA_DRONE).setData(colectie(solide));
     map.getSource(SURSA_ELICE).setData(colectie(elice));
     map.getSource(SURSA_UMBRE).setData(colectie(umbre));
+    ultimSetDataDrone = acum;
+    ultimaFazaFar = Math.floor(Date.now() / PERIOADA_FAR_MS) % 2;
   }
 
-  // ---------- model 3D ambulanta SMURD (interpolata lin pe traseu)
+  // ---------- model 3D ambulanta SMURD (actualizata pe pas, fara rAF)
 
   function inCortMedical(m) {
     const c = Festival.harta && Festival.harta.cort;
     return Boolean(c && m.x >= c.x && m.x <= c.x + c.w && m.y >= c.y && m.y <= c.y + c.h);
   }
 
-  function sincronizeazaMedici(acum) {
+  function sincronizeazaMedici() {
     const vizibili = {};
     Festival.medici.forEach(function (m) {
       if (!m.tinta && inCortMedical(m)) return;
@@ -292,17 +329,11 @@
       const s = stareMedici[m.id];
       if (!s) {
         const u = m.tinta ? Math.atan2(m.tinta.y - m.y, m.tinta.x - m.x) : UNGHI_NORD;
-        stareMedici[m.id] = { x0: m.x, y0: m.y, x1: m.x, y1: m.y, vx: m.x, vy: m.y, unghi: u, tPas: acum, activ: Boolean(m.tinta) };
+        stareMedici[m.id] = { x: m.x, y: m.y, unghi: u, xDesen: NaN, yDesen: NaN };
       } else {
-        s.activ = Boolean(m.tinta);
-        if (Math.hypot(m.x - s.x1, m.y - s.y1) > PRAG_MISCARE) {
-          s.x0 = s.vx;
-          s.y0 = s.vy;
-          s.x1 = m.x;
-          s.y1 = m.y;
-          s.unghi = Math.atan2(m.y - s.y0, m.x - s.x0);
-          s.tPas = acum;
-        }
+        if (Math.hypot(m.x - s.x, m.y - s.y) > PRAG_MISCARE) s.unghi = Math.atan2(m.y - s.y, m.x - s.x);
+        s.x = m.x;
+        s.y = m.y;
       }
     });
     Object.keys(stareMedici).forEach(function (id) { if (!vizibili[id]) delete stareMedici[id]; });
@@ -312,16 +343,16 @@
     const x0 = AMB_CUTIE_X0 * sc;
     const x1 = AMB_CUTIE_X1 * sc;
     const y = AMB_LATIME * sc / 2;
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_AMB_ALB, baza: 0, inaltime: AMB_H_JOS * scV
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_FAR_ROSU, baza: AMB_H_JOS * scV, inaltime: AMB_H_DUNGA * scV
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_AMB_ALB, baza: AMB_H_DUNGA * scV, inaltime: AMB_H_CUTIE * scV
     }));
-    lista.push(poligon(cruceRotita(s.vx, s.vy, s.unghi, AMB_CRUCE_X * sc, AMB_CRUCE_LUNG * sc / 2, AMB_CRUCE_GROS * sc / 2), {
+    lista.push(poligon(cruceRotita(s.x, s.y, s.unghi, AMB_CRUCE_X * sc, AMB_CRUCE_LUNG * sc / 2, AMB_CRUCE_GROS * sc / 2), {
       culoare: CUL_FAR_ROSU, baza: AMB_H_CUTIE * scV, inaltime: (AMB_H_CUTIE + AMB_H_CRUCE) * scV
     }));
   }
@@ -330,65 +361,67 @@
     const x0 = AMB_CUTIE_X1 * sc;
     const x1 = AMB_CABINA_X1 * sc;
     const y = AMB_LATIME_CABINA * sc / 2;
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_AMB_ALB, baza: 0, inaltime: AMB_H_JOS * scV
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_FAR_ROSU, baza: AMB_H_JOS * scV, inaltime: AMB_H_DUNGA_CAB * scV
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_CAMERA, baza: AMB_H_DUNGA_CAB * scV, inaltime: AMB_H_GEAM * scV
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, x0, x1, -y, y), {
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, x0, x1, -y, y), {
       culoare: CUL_AMB_ALB, baza: AMB_H_GEAM * scV, inaltime: AMB_H_CABINA * scV
     }));
   }
 
-  function adaugaGirofarAmbulanta(s, sc, scV, lista) {
-    const fazare = Math.floor(Date.now() / PERIOADA_GIROFAR_MS) % 2;
+  function adaugaGirofarAmbulanta(s, sc, scV, faza, lista) {
     const gx0 = AMB_GIROFAR_X0 * sc;
     const gx1 = AMB_GIROFAR_X1 * sc;
     const gy = AMB_GIROFAR_Y * sc;
     const gol = AMB_GIROFAR_GOL * sc;
     const bazaG = AMB_H_CUTIE * scV;
     const varfG = (AMB_H_CUTIE + AMB_H_GIROFAR) * scV;
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, gx0, gx1, -gy, -gol), {
-      culoare: fazare === 0 ? CUL_FAR_ALBASTRU : CUL_GIROFAR_STINS, baza: bazaG, inaltime: varfG
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, gx0, gx1, -gy, -gol), {
+      culoare: faza === 0 ? CUL_FAR_ALBASTRU : CUL_GIROFAR_STINS, baza: bazaG, inaltime: varfG
     }));
-    lista.push(poligon(dreptunghiRotit(s.vx, s.vy, s.unghi, gx0, gx1, gol, gy), {
-      culoare: fazare === 1 ? CUL_GIROFAR_LUMINOS : CUL_GIROFAR_STINS, baza: bazaG, inaltime: varfG
+    lista.push(poligon(dreptunghiRotit(s.x, s.y, s.unghi, gx0, gx1, gol, gy), {
+      culoare: faza === 1 ? CUL_GIROFAR_LUMINOS : CUL_GIROFAR_STINS, baza: bazaG, inaltime: varfG
     }));
   }
 
-  function actualizeazaAmbulante(map, acum) {
+  function ambulanteNecesitaSetData(iduri, faza, acum, fortat) {
+    if (!iduri.length && ultimeleAmbulante === 0) return false;
+    if (iduri.length !== ultimeleAmbulante) return true;
+    if (fortat) return true;
+    if (acum - ultimSetDataAmb < PERIOADA_SETDATA_MS) return false;
+    if (Math.abs(scaraZoom - scaraDesenata) >= PRAG_SCHIMBARE_SCARA) return true;
+    if (faza !== ultimaFazaGirofar) return true;
+    return iduri.some(function (id) {
+      const s = stareMedici[id];
+      return isNaN(s.xDesen) || miscatPestePrag(s.xDesen, s.yDesen, s.x, s.y);
+    });
+  }
+
+  function actualizeazaAmbulante(map, acum, fortat) {
+    const iduri = Object.keys(stareMedici);
+    const faza = Math.floor(Date.now() / PERIOADA_GIROFAR_MS) % 2;
+    if (!ambulanteNecesitaSetData(iduri, faza, acum, fortat)) return;
     const lista = [];
     const sc = Math.min(SCARA_AMB_MAX, scaraZoom);
     const scV = Math.min(SCARA_V_MAX, sc);
-    Object.keys(stareMedici).forEach(function (id) {
+    iduri.forEach(function (id) {
       const s = stareMedici[id];
-      const f = MISCARE_REDUSA ? 1 : Math.max(0, Math.min(1, (acum - s.tPas) / PAS_SIM_MS));
-      s.vx = s.x0 + (s.x1 - s.x0) * f;
-      s.vy = s.y0 + (s.y1 - s.y0) * f;
       adaugaCutieAmbulanta(s, sc, scV, lista);
       adaugaCabinaAmbulanta(s, sc, scV, lista);
-      adaugaGirofarAmbulanta(s, sc, scV, lista);
+      adaugaGirofarAmbulanta(s, sc, scV, faza, lista);
+      s.xDesen = s.x;
+      s.yDesen = s.y;
     });
     map.getSource(SURSA_AMBULANTA).setData(colectie(lista));
-  }
-
-  function areAmbulanteActive() {
-    return Object.keys(stareMedici).some(function (id) { return stareMedici[id].activ; });
-  }
-
-  function pornesteAnimatie(map) {
-    if (idAnimatie || MISCARE_REDUSA || !areAmbulanteActive()) return;
-    function cadru(acum) {
-      idAnimatie = 0;
-      if (!areAmbulanteActive()) return;
-      actualizeazaAmbulante(map, acum);
-      idAnimatie = requestAnimationFrame(cadru);
-    }
-    idAnimatie = requestAnimationFrame(cadru);
+    ultimSetDataAmb = acum;
+    ultimaFazaGirofar = faza;
+    ultimeleAmbulante = iduri.length;
   }
 
   // ---------- straturi MapLibre si etichete 2D curate
@@ -427,32 +460,37 @@
     if (map.getLayer(STRAT_UMBRE_2D)) map.setPaintProperty(STRAT_UMBRE_2D, 'circle-opacity', 0);
   }
 
-  function laZoom(map) {
+  function laZoom(map, fortat) {
     const noua = calculeazaScaraZoom(map);
-    if (Math.abs(noua - scaraZoom) < PRAG_SCHIMBARE_SCARA) return;
+    if (Math.abs(noua - scaraDesenata) < PRAG_SCHIMBARE_SCARA) return;
+    const acum = performance.now();
+    if (!fortat && acum - ultimSetDataDrone < PERIOADA_SETDATA_MS) return;
     scaraZoom = noua;
-    actualizeazaDrone(map, false);
-    actualizeazaAmbulante(map, performance.now());
+    actualizeazaDrone(map, false, acum, Boolean(fortat));
+    actualizeazaAmbulante(map, acum, Boolean(fortat));
+    scaraDesenata = scaraZoom;
   }
 
   function initializeaza(map) {
     injecteazaStilEtichete();
     adaugaStraturi(map);
     scaraZoom = calculeazaScaraZoom(map);
-    map.on('zoom', function () { laZoom(map); });
+    map.on('zoom', function () { laZoom(map, false); });
+    map.on('zoomend', function () { laZoom(map, true); });
     initializat = true;
   }
 
   function laPas(map) {
     const harta = map || (window.Harta && Harta.map);
     if (!harta) return;
-    if (!initializat) initializeaza(harta);
+    const prima = !initializat;
+    if (prima) initializeaza(harta);
     scaraZoom = calculeazaScaraZoom(harta);
     const acum = performance.now();
-    actualizeazaDrone(harta, true);
-    sincronizeazaMedici(acum);
-    actualizeazaAmbulante(harta, acum);
-    pornesteAnimatie(harta);
+    actualizeazaDrone(harta, true, acum, prima);
+    sincronizeazaMedici();
+    actualizeazaAmbulante(harta, acum, prima);
+    if (ultimSetDataDrone === acum) scaraDesenata = scaraZoom;
   }
 
   if (window.Harta) {
