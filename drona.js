@@ -2,7 +2,8 @@
 // fiecare drona zboara in zig-zag (benzi dus-intors) pe fasia ei. Sub 30% o rezerva (peste 60%) o schimba din zbor, pe acelasi traseu.
 // La o alerta 'cazut' drona sectorului zboara in linie dreapta la persoana si o rezerva ii preia sectorul de unde a ramas; dupa alerta il reia din zbor.
 // Daca nu mai e nicio rezerva, vecinii isi largesc fasiile peste sectorul gol.
-// Citeste: cfg, docuri, timp, alerte. Scrie: drone, sectoare, acoperire, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
+// Festival.flota = statistici pentru raportul organizatorului (zboruri, km, schimburi de baterie, acoperire medie / minima).
+// Citeste: cfg, docuri, timp, alerte. Scrie: drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
 const NR_REZERVE = 2;                   // drone incarcate care asteapta in doc
@@ -94,6 +95,7 @@ function zboaraSpre(drona, tinta, dt) {
   const distanta = Math.hypot(dx, dy);
   const pasMetri = Math.min(distanta, VITEZA_DRONA * Festival.cfg.VITEZA_MISCARE * dt);
   drona.baterie = Math.max(0, drona.baterie - pasMetri * DESCARCARE_PE_METRU);
+  metriZburati += pasMetri;
   if (distanta <= pasMetri) {
     drona.x = tinta.x;
     drona.y = tinta.y;
@@ -111,6 +113,7 @@ function elibereazaSector(drona) {
 }
 
 function predaSector(drona) {
+  schimburiBaterie++;
   Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
   elibereazaSector(drona);
   drona.mod = 'intoarcere';
@@ -184,6 +187,7 @@ function urmeazaSchimb(drona, dt) {
   }
   zboaraSpre(drona, titular, dt);
   if (Math.hypot(titular.x - drona.x, titular.y - drona.y) > DISTANTA_PREDARE) return;
+  if (titular.baterie < PRAG_SCHIMB) schimburiBaterie++; // altfel e o drona care revine dupa o alerta
   drona.sector = titular.sector;
   drona.fasie = titular.fasie;
   drona.traseu = titular.traseu;
@@ -300,6 +304,27 @@ function actualizeazaDrona(drona, dt) {
   else patruleaza(drona, dt);
 }
 
+// Statistici pentru raport. Acoperirea se numara de la primul 100% (inainte flota inca decoleaza).
+function actualizeazaFlota() {
+  Festival.drone.forEach(function (d) {
+    if (d.inDoc && d.mod !== 'doc') zboruri++;
+    d.inDoc = d.mod === 'doc';
+  });
+  if (Festival.acoperire >= 100) acoperireNumarata = true;
+  if (acoperireNumarata) {
+    sumaAcoperire += Festival.acoperire;
+    pasiAcoperire++;
+    acoperireMinima = Math.min(acoperireMinima, Festival.acoperire);
+  }
+  Festival.flota = {
+    zboruri: zboruri,
+    km: Math.round(metriZburati * Festival.cfg.SCARA / 100) / 10, // km reali (harta e la scara 1:3)
+    schimburiBaterie: schimburiBaterie,
+    acoperireMedie: pasiAcoperire ? Math.round(sumaAcoperire / pasiAcoperire * 10) / 10 : 0,
+    acoperireMin: pasiAcoperire ? acoperireMinima : 0
+  };
+}
+
 // Tine minte, pe patratele de 2 m, ultima secunda in care le-a vazut o camera (orice drona in aer)
 function marcheazaVazut(drona) {
   const C = CELULA_ACOPERIRE;
@@ -341,16 +366,24 @@ const coloaneScanare = Math.ceil(Festival.cfg.W / CELULA_ACOPERIRE);
 const randuriScanare = Math.ceil(Festival.cfg.H / CELULA_ACOPERIRE);
 const vazutLa = new Array(coloaneScanare * randuriScanare).fill(-Infinity);
 let ceasScanare = 0;
+let metriZburati = 0;
+let zboruri = 0;
+let schimburiBaterie = 0;
+let acoperireNumarata = false;
+let sumaAcoperire = 0;
+let pasiAcoperire = 0;
+let acoperireMinima = 100;
 
 adaugaDocuri(NR_PATRULE + NR_REZERVE);
 Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null
+    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true
   };
 });
 Festival.acoperire = 0;
+actualizeazaFlota();
 
 Festival.pasi.push(function (dt) {
   trimiteDroneLaAlerte();
@@ -358,4 +391,5 @@ Festival.pasi.push(function (dt) {
   acoperaSectoareLibere();
   largesteVecinii();
   calculeazaAcoperire(dt);
+  actualizeazaFlota();
 });
