@@ -4,7 +4,8 @@
 // Daca nu mai e nicio rezerva, vecinii isi largesc fasiile peste sectorul gol.
 // Festival.flota = statistici pentru raportul organizatorului (zboruri, km, schimburi de baterie, acoperire medie / minima).
 // Siguranta zborului: cu vant > 12 m/s sau ploaie toate dronele stau la sol (Festival.vreme, test: ?vant=13 sau ?ploaie=1).
-// Citeste: cfg, docuri, timp, alerte. Scrie: vreme, eveniment (daca lipseste), drone[].status, drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
+// Geofence: verificarea si farul plutesc la >= 5 m de scena si de turnuri; altitudini: patrulare 40 m, verificare 15 m, far 8 m (drone[].altitudine).
+// Citeste: cfg, harta, turnuri, docuri, timp, alerte. Scrie: vreme, eveniment (daca lipseste), drone[].status, drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
 const NR_REZERVE = 2;                   // drone incarcate care asteapta in doc
@@ -30,6 +31,10 @@ const VANT_MAXIM = 12;                  // m/s: limita DJI Dock 3 cu Matrice 4D/
 const VANT_IMPLICIT = 4;                // m/s: vant slab de vara, cand pagina nu are ?vant=
 const OPRIRE_LA_PLOAIE = true;          // Matrice 4TD e IP55 si poate zbura in ploaie, dar picaturile si apa pe lentila orbesc camera termica: regula noastra, la sol
 const TEXT_LA_SOL = 'La sol - vant/ploaie';
+const DISTANTA_GEOFENCE = 5;            // m reali: nu stam pe loc deasupra structurii scenei (truss, lumini, pirotehnie) si a turnurilor de ceata (jetul de apa); marja noastra
+const ALT_PATRULA = 40;                 // m: patrulare, aceeasi valoare ca in HUD-ul din dispecerat.js
+const ALT_MIN_MULTIME = 15;             // m: cel mai jos peste multime (verificare). In UE (Reg. 2019/947) zborul peste aglomerari de oameni cere autorizare AACR in categoria specifica; 15 m e regula noastra
+const ALT_FAR = 8;                      // m: farul coboara langa pacient ca medicii sa-l vada; doar in punctul permis de geofence
 
 // Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera. Ultimul punct se leaga de primul (ciclu inchis).
 // Distanta reala dintre benzi = latime / nr benzi, adica cel mult DISTANTA_BENZI.
@@ -265,7 +270,7 @@ function urmeazaAlerta(drona, dt) {
     lasaAlerta(drona);
     return;
   }
-  if (drona.mod === 'spre-tinta' && zboaraSpre(drona, a, dt)) {
+  if (drona.mod === 'spre-tinta' && zboaraSpre(drona, punctPermis(a), dt)) {
     drona.mod = 'asteapta';
     a.stare = 'verificare';
     a.tGasit = Festival.timp.min;
@@ -324,6 +329,39 @@ function aterizeazaToate() {
   });
 }
 
+// Daca punctul e in zona interzisa, il mutam pe marginea ei (cel mai apropiat punct permis)
+function iesiDinScena(p, marja) {
+  const s = Festival.harta.scena;
+  if (p.x < s.x - marja || p.x > s.x + s.w + marja || p.y > s.y + s.h + marja) return p;
+  const variante = [{ x: s.x - marja, y: p.y }, { x: s.x + s.w + marja, y: p.y }, { x: p.x, y: s.y + s.h + marja }];
+  variante.sort(function (a, b) { return Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y); });
+  return variante[0];
+}
+
+function iesiDinTurn(p, turn, marja) {
+  const d = Math.hypot(p.x - turn.x, p.y - turn.y);
+  if (d >= marja) return p;
+  if (d === 0) return { x: turn.x, y: turn.y + marja };
+  return { x: turn.x + (p.x - turn.x) / d * marja, y: turn.y + (p.y - turn.y) / d * marja };
+}
+
+// Geofence: punctul de plutire (verificare / far) cel mai apropiat de persoana, la >= 5 m reali de scena si de turnuri
+function punctPermis(p) {
+  const marja = DISTANTA_GEOFENCE / Festival.cfg.SCARA;
+  let q = { x: p.x, y: p.y };
+  for (let k = 0; k < 3; k++) { // de 3 ori: iesirea dintr-o zona poate intra in alta
+    q = iesiDinScena(q, marja);
+    Festival.turnuri.forEach(function (t) { q = iesiDinTurn(q, t, marja); });
+  }
+  return q;
+}
+
+function altitudineDrona(drona) {
+  if (drona.mod === 'doc') return 0;
+  if (drona.mod === 'far') return ALT_FAR;
+  return drona.mod === 'asteapta' ? ALT_MIN_MULTIME : ALT_PATRULA;
+}
+
 function actualizeazaDrona(drona, dt) {
   if (drona.mod === 'doc') {
     incarcaInDoc(drona, dt);
@@ -338,6 +376,7 @@ function actualizeazaDrona(drona, dt) {
     if (zboaraSpre(drona, doc, dt)) drona.mod = 'doc';
   } else if (drona.alerta) urmeazaAlerta(drona, dt);
   else patruleaza(drona, dt);
+  drona.altitudine = altitudineDrona(drona);
 }
 
 // Statistici pentru raport. Acoperirea se numara de la primul 100% (inainte flota inca decoleaza).
@@ -415,7 +454,7 @@ Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true, status: ''
+    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true, status: '', altitudine: 0
   };
 });
 Festival.acoperire = 0;
