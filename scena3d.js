@@ -10,9 +10,7 @@
     podea: '#2A2E34', truss: '#4A505A', acoperis: '#3A4049', boxe: '#1C1F24', cladire: '#2E333A', gard: '#3A3F46',
     copac: '#1F2E24', copac2: '#243528', trunchi: '#2B2622', roata: '#4A505A', cabina: '#3A4049', cruce: '#FF453A'
   };
-  const CULORI_LED = ['#7B3CFF', '#E0389A', '#2F6BFF']; // mov -> magenta -> albastru, in bucla
-  const PERIOADA_LED = 12000;           // ms pentru o bucla completa de culori
-  const PAS_LED = 100;                  // ms intre doua actualizari de culoare
+  const CULORI_LED = ['#7B3CFF', '#E0389A', '#2F6BFF']; // mov (scena A), magenta (scena B), albastru (aripi si scena C) - statice, fara redesenare continua
   const ZOOM_DETALII = [15, 16];        // sub 15 doar volume mari; intre 15 si 16 detaliile apar treptat; peste 16 complet
   const OPACITATE_3D = 0.95;
   const FILTRU_CLADIRI_PASTRATE = ['any', ['has', 'turn'], ['==', ['get', 'medical'], 1], ['<', ['get', 'inaltime'], 2]]; // turnuri, cort, docuri
@@ -41,7 +39,6 @@
   const TARABA = { numar: 6, lat: 18, adanc: 10, inaltime: 2.8, acoperis: 3.5, streasina: 1 };
   const GARD = { gros: 0.3, inaltime: 2 };
   const COPAC = { trunchi: 0.8, inaltimeTrunchi: 2.2, coroana: 5, coroana2: 2.5, raza2: 0.6, laturi: 6 };
-  const MISCARE_REDUSA_3D = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   let scaraHarta = 3;                   // m reali / m harta, citit din Festival.cfg la pornire
 
@@ -101,7 +98,7 @@
     lista.push.apply(lista, truss(cx, cy, sp.truss.lat, sp.truss.adanc, sp.truss.latura, sp.truss.inaltime, sp.truss.grosimeGrinda, 0));
     lista.push(cutie(cx, cy + sp.led.spate / scaraHarta, sp.led.lat, sp.led.gros, sp.led.baza, sp.led.varf, CULORI_LED[0], 'ecran'));
     [-1, 1].forEach(function (k) {
-      lista.push(cutie(cx + k * sp.aripi.departare / scaraHarta, cy, sp.aripi.lat, sp.aripi.gros, sp.aripi.baza, sp.aripi.varf, CULORI_LED[0], 'ecran'));
+      lista.push(cutie(cx + k * sp.aripi.departare / scaraHarta, cy, sp.aripi.lat, sp.aripi.gros, sp.aripi.baza, sp.aripi.varf, CULORI_LED[2], 'ecran'));
       lista.push(cutie(cx + k * sp.lineArray.departare / scaraHarta, cy + sp.lineArray.fata / scaraHarta, sp.lineArray.latura, sp.lineArray.latura,
         sp.lineArray.baza, sp.lineArray.varf, CULORI_3D.boxe, 'detaliu'));
       sp.containere.departare.forEach(function (d) {
@@ -114,8 +111,9 @@
   function scenaMica(z) {
     const sm = SCENA_MICA, u = ORIENTARE_SCENE[z.id], cx = z.x + z.w / 2, cy = z.y + z.h / 2;
     const led = local(cx, cy, 0, -sm.podea.adanc / 2 + sm.led.gros, u);
+    const culoareLed = z.id === 'scenaB' ? CULORI_LED[1] : CULORI_LED[2];
     const lista = [cutie(cx, cy, sm.podea.lat, sm.podea.adanc, 0, sm.podea.inaltime, CULORI_3D.podea, 'mare', u),
-      cutie(led[0], led[1], sm.led.lat, sm.led.gros, sm.led.baza, z.inaltime - 1, CULORI_LED[0], 'ecran', u)];
+      cutie(led[0], led[1], sm.led.lat, sm.led.gros, sm.led.baza, z.inaltime - 1, culoareLed, 'ecran', u)];
     return lista.concat(truss(cx, cy, sm.podea.lat - 2, sm.podea.adanc - 2, sm.latura, z.inaltime, sm.grinda, u));
   }
 
@@ -237,20 +235,6 @@
     if (typeof map.setSky === 'function') map.setSky(CER_SEARA);
   }
 
-  function culoareIntre(a, b, f) {
-    const ca = parseInt(a.slice(1), 16), cb = parseInt(b.slice(1), 16);
-    const canal = function (deplasare) { return Math.round(((ca >> deplasare) & 255) * (1 - f) + ((cb >> deplasare) & 255) * f); };
-    return 'rgb(' + canal(16) + ',' + canal(8) + ',' + canal(0) + ')';
-  }
-
-  // Peretele LED trece lent mov -> magenta -> albastru -> mov
-  function animaLed(map) {
-    setInterval(function () {
-      const t = (Date.now() % PERIOADA_LED) / PERIOADA_LED * CULORI_LED.length, i = Math.floor(t);
-      map.setPaintProperty('scena3d-ecrane', 'fill-extrusion-color', culoareIntre(CULORI_LED[i], CULORI_LED[(i + 1) % CULORI_LED.length], t - i));
-    }, PAS_LED);
-  }
-
   function construiesteScena() {
     const map = Harta.map;
     scaraHarta = Festival.cfg.SCARA;
@@ -261,7 +245,6 @@
     stratVolume(map, 'scena3d-detalii', 'detaliu', ['interpolate', ['linear'], ['zoom'], ZOOM_DETALII[0], 0, ZOOM_DETALII[1], OPACITATE_3D]);
     stratVolume(map, 'scena3d-ecrane', 'ecran', 1);
     aplicaSeara(map);
-    if (!MISCARE_REDUSA_3D) animaLed(map);
   }
 
   if (Harta.map) construiesteScena();
