@@ -490,3 +490,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - Urmarire: camera se apropie lin de drona la fiecare cadru (60/s), nu sare de 10 ori pe secunda; e si mai departe, ca drona sa se vada cu zona din jur.
 - Investigheaza: zoom-ul mareste doar imaginea camerei; textele HUD raman la locul lor (camera.js primeste zoom-ul operatorului).
 - Porneste demo: butonul umple capsula si e centrat. Logo-ul echipei cu numele sub el sta sus in cardul Flota. La pornire apare "Se incarca harta 3D" in loc de ecran gol.
+
+## A, ~20:00: racirea se vede pe harta
+- Cand porneste un turn de ceata, harta de risc se raceste treptat in raza lui de 30 m (in ~6 minute simulate), iar deasupra turnului apare eticheta "Racire activa T3" cu WBGT inainte / dupa (-3 °C, regula din risc.js) si riscul inainte / dupa. Sub nor, culoarea scade mai mult decat media zonei, fiindca aerul din jetul de ceata e mai rece decat restul zonei.
+- Cardul cu logo are "Protected by" deasupra si "by DMT" mic in coltul de jos.

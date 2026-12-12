@@ -30,6 +30,8 @@ const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare, ca o 
   0, 'rgba(0,0,255,0)', 0.08, 'rgba(30,60,255,0.55)', 0.25, '#1E6BFF', 0.4, '#00D2FF', 0.55, '#00E676',
   0.7, '#FFEB3B', 0.85, '#FF9100', 1, '#FF1744'];
 const OPACITATE_TERMICA = 0.78;
+const MINUTE_RACIRE = 6;             // min sim: cat dureaza pana se vede toata racirea pe harta (~3 s real la x120)
+const SCADERE_VIZUALA_CEATA = 0.55;   // sub nor caldura de pe harta scade cu pana la 55%: aerul din jetul de ceata e mult mai rece decat media zonei
 const SCOR_ZERO_HARTA = 25;          // sub acest scor de risc zona ramane transparenta / albastra
 const INTENSITATE_HARTA_RISC = 1.4;   // calibrat in browser: scor ~50 = verde-galben, ~70 = portocaliu, 90+ = rosu
 const MINUTE_SCANARE = 30;            // min sim: cat ramane vizibila caldura unei celule dupa ce a vazut-o o drona
@@ -212,6 +214,14 @@ function noteazaScanari() {
   });
 }
 
+// Cat de racit e un punct: 0 fara ceata, urca lin la 1 in primele MINUTE_RACIRE dupa pornirea turnului (risc.js tPornit)
+function racireLa(x, y) {
+  return Festival.turnuri.reduce(function (max, t) {
+    if (!t.pornit || Math.hypot(t.x - x, t.y - y) > RAZA_TURN) return max;
+    return Math.max(max, Math.min(1, (Festival.timp.min - t.tPornit) / MINUTE_RACIRE));
+  }, 0);
+}
+
 function celulaRisc(i, puncte, coloane, latura) {
   const c = i % coloane, r = Math.floor(i / coloane);
   const zona = Festival.zone[Math.floor(r / SUBCELULE)] && Festival.zone[Math.floor(r / SUBCELULE)][Math.floor(c / SUBCELULE)];
@@ -221,7 +231,8 @@ function celulaRisc(i, puncte, coloane, latura) {
     PONDERI.sedere * procent3d(zona.sedere, 0, SEDERE_MAX);
   if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
   const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
-  const greutate = scanata ? procent3d(scor, SCOR_ZERO_HARTA, 100) / 100 * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI) : 0; // culoarea urmeaza scorul; doar unde a privit o drona
+  const racire = racireLa((c + 0.5) * latura, (r + 0.5) * latura); // 0..1 sub norul unui turn pornit
+  const greutate = scanata ? procent3d(scor, SCOR_ZERO_HARTA, 100) / 100 * (puncte > 0 ? 1 : GREUTATE_FARA_OAMENI) * (1 - SCADERE_VIZUALA_CEATA * racire) : 0; // culoarea urmeaza scorul; doar unde a privit o drona
   return element('Point', { greutate: greutate, scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
     metriInLngLat((c + 0.5) * latura, (r + 0.5) * latura));
 }
@@ -275,6 +286,29 @@ function actualizeazaZoneDense(m) {
   }
   markeri.eticheta.setLngLat(metriInLngLat(cx, cy));
   markeri.eticheta.getElement().innerHTML = textEticheta(total);
+}
+
+// ---------- eticheta "Racire activa" deasupra fiecarui turn pornit: WBGT si risc inainte / dupa (risc.js BONUS_CEATA)
+
+function textRacire(t) {
+  const Z = Festival.cfg.ZONA, rand = Festival.zone[Math.floor(t.y / Z)], zona = rand && rand[Math.floor(t.x / Z)];
+  if (!zona) return '';
+  const scadereRisc = Math.round(PONDERI.caldura * (procent3d(zona.wbgt - BONUS_CEATA, WBGT_MIN, WBGT_MAX) - procent3d(zona.wbgt, WBGT_MIN, WBGT_MAX)));
+  return '<b>Racire activa ' + t.id + '</b><span>WBGT ' + (zona.wbgt - BONUS_CEATA).toFixed(1) + ' → ' + zona.wbgt.toFixed(1) + ' °C</span>' +
+    '<span>Risc ' + Math.round(zona.scor + scadereRisc) + ' → ' + Math.round(zona.scor) + '</span>';
+}
+
+function actualizeazaEticheteRacire(m) {
+  Festival.turnuri.forEach(function (t) {
+    const cheie = 'racire-' + t.id;
+    if (!t.pornit) { if (markeri[cheie]) { markeri[cheie].remove(); delete markeri[cheie]; } return; }
+    if (!markeri[cheie]) {
+      const el = document.createElement('div');
+      el.className = 'eticheta-racire';
+      markeri[cheie] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: DECALAJ_ETICHETA }).setLngLat(metriInLngLat(t.x, t.y)).addTo(m);
+    }
+    markeri[cheie].getElement().innerHTML = textRacire(t);
+  });
 }
 
 // ---------- oameni, turnuri pornite, trasee, umbre
@@ -450,7 +484,8 @@ function adaugaMarca() {
   if (!flota || flota.querySelector('.marca-harta')) return;
   const marca = document.createElement('div');
   marca.className = 'marca-harta';
-  marca.innerHTML = '<img src="assets/logo.webp" alt=""><span>Festival Guardian</span>';
+  marca.innerHTML = '<small class="protejat">Protected by</small><img src="assets/logo.webp" alt=""><span>Festival Guardian</span>';
+  flota.classList.add('cu-semnatura'); // "by DMT" mic in coltul de jos al cardului (harta-markeri.css)
   flota.prepend(marca);
 }
 
@@ -576,6 +611,7 @@ function actualizeazaHarta() {
     m.getSource('oameni').setData(oameni());
     m.getSource('turnuri-pornite').setData(turnuriPornite());
     actualizeazaZoneDense(m);
+    actualizeazaEticheteRacire(m);
   }
   // ce se misca odata cu dronele se actualizeaza la fiecare pas, altfel pare ca sare
   m.getSource('trasee').setData(trasee());
