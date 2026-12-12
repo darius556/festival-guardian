@@ -5,6 +5,7 @@
 // Festival.flota = statistici pentru raportul organizatorului (zboruri, km, schimburi de baterie, acoperire medie / minima).
 // Siguranta zborului: cu vant > 12 m/s sau ploaie toate dronele stau la sol (Festival.vreme, test: ?vant=13 sau ?ploaie=1).
 // Geofence: verificarea si farul plutesc la >= 5 m de scena si de turnuri; altitudini: patrulare 40 m, verificare 15 m, far 8 m (drone[].altitudine).
+// Rezerva de intoarcere: drona pastreaza mereu bateria pana la doc + 15%; la far, o rezerva preia farul inainte ca drona sa plece.
 // Citeste: cfg, harta, turnuri, docuri, timp, alerte. Scrie: vreme, eveniment (daca lipseste), drone[].status, drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
@@ -34,6 +35,9 @@ const TEXT_LA_SOL = 'La sol - vant/ploaie';
 const DISTANTA_GEOFENCE = 5;            // m reali: nu stam pe loc deasupra structurii scenei (truss, lumini, pirotehnie) si a turnurilor de ceata (jetul de apa); marja noastra
 const ALT_PATRULA = 40;                 // m: patrulare, aceeasi valoare ca in HUD-ul din dispecerat.js
 const ALT_MIN_MULTIME = 15;             // m: cel mai jos peste multime (verificare). In UE (Reg. 2019/947) zborul peste aglomerari de oameni cere autorizare AACR in categoria specifica; 15 m e regula noastra
+const REZERVA_INTOARCERE = 15;          // %: peste bateria necesara drumului pana la doc (vant din fata, aterizare reluata); marja noastra
+const DESCARCARE_PLUTIRE_PE_MIN = 0.4;  // % pe minut sim in plutire: un multirotor consuma pe loc cam cat in zbor (nu are aripi care sa-l poarte)
+const MARJA_SCHIMB_FAR = 5;             // % peste minim la care pleaca inlocuitorul farului, ca sa ajunga inainte ca drona sa fie nevoita sa plece
 const ALT_FAR = 8;                      // m: farul coboara langa pacient ca medicii sa-l vada; doar in punctul permis de geofence
 
 // Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera. Ultimul punct se leaga de primul (ciclu inchis).
@@ -246,6 +250,11 @@ function trimiteDroneLaAlerte() {
 
 // Sub 25% drona lasa alerta: neconfirmata, o ia alta drona; confirmata, medicii sunt deja pe drum
 function lasaAlerta(drona) {
+  const inlocuitor = Festival.drone.find(function (d) { return d.schimbaFar === drona; });
+  if (inlocuitor) { // alerta merge la inlocuitorul care e deja in drum, nu se reseteaza
+    drona.alerta.dronaId = inlocuitor.id;
+    drona.alerta = null;
+  }
   elibereazaAlerta(drona);
   drona.mod = 'intoarcere';
   Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
@@ -256,8 +265,8 @@ function revinoDupaAlerta(drona) {
   const i = drona.sectorAcasa;
   drona.alerta = null;
   drona.sectorAcasa = null;
-  const titular = Festival.drone.find(function (d) { return d.sector === i; });
-  if (drona.baterie < PRAG_SCHIMB) drona.mod = 'intoarcere';
+  const titular = Festival.drone.find(function (d) { return i !== null && d.sector === i; });
+  if (i === null || drona.baterie < PRAG_SCHIMB) drona.mod = 'intoarcere'; // inlocuitorul unui far nu are sector propriu
   else if (titular) pornesteSchimb(drona, titular);
   else iaSector(drona, i);
   Festival.log(drona.id + (drona.mod === 'intoarcere' ? ' se intoarce la doc' : ' revine in sectorul ' + (i + 1)));
@@ -266,10 +275,18 @@ function revinoDupaAlerta(drona) {
 // spre-tinta -> asteapta (deasupra, card la operator) -> far daca e confirmat; la fals / rezolvat revine in sector
 function urmeazaAlerta(drona, dt) {
   const a = drona.alerta;
-  if (drona.baterie < PRAG_INTOARCERE) {
+  if (drona.schimbaFar) {
+    preiaFarul(drona, dt);
+    return;
+  }
+  const minim = bateriePentruDoc(drona);
+  if (drona.baterie < minim) { // regula de siguranta: drona pleaca oricum, cu sau fara inlocuitor
     lasaAlerta(drona);
     return;
   }
+  const plutire = drona.mod === 'asteapta' || drona.mod === 'far';
+  if (plutire) consumaPlutire(drona, dt);
+  if (plutire && drona.baterie < minim + MARJA_SCHIMB_FAR) cheamaInlocuitorFar(drona);
   if (drona.mod === 'spre-tinta' && zboaraSpre(drona, punctPermis(a), dt)) {
     drona.mod = 'asteapta';
     a.stare = 'verificare';
@@ -281,7 +298,7 @@ function urmeazaAlerta(drona, dt) {
 }
 
 function patruleaza(drona, dt) {
-  if (drona.baterie < PRAG_INTOARCERE) {
+  if (drona.baterie < Math.max(PRAG_INTOARCERE, bateriePentruDoc(drona))) {
     predaSector(drona); // schimbul din zbor n-a reusit la timp
     return;
   }
@@ -354,6 +371,49 @@ function punctPermis(p) {
     Festival.turnuri.forEach(function (t) { q = iesiDinTurn(q, t, marja); });
   }
   return q;
+}
+
+// Bateria minima ca drona sa ajunga la docul ei, plus REZERVA_INTOARCERE
+function bateriePentruDoc(drona) {
+  const doc = Festival.docuri.find(function (d) { return d.dronaId === drona.id; });
+  return Math.hypot(drona.x - doc.x, drona.y - doc.y) * DESCARCARE_PE_METRU + REZERVA_INTOARCERE;
+}
+
+function consumaPlutire(drona, dt) {
+  drona.baterie = Math.max(0, drona.baterie - DESCARCARE_PLUTIRE_PE_MIN * dt * Festival.timp.viteza / 60);
+}
+
+// Farul ar cobori bateria sub minimul de intoarcere: o rezerva pleaca spre pacient si preia farul cand ajunge
+function cheamaInlocuitorFar(drona) {
+  if (Festival.drone.some(function (d) { return d.schimbaFar === drona; })) return;
+  const rezerva = ceaMaiApropiataRezerva(drona);
+  if (!rezerva) return;
+  rezerva.alerta = drona.alerta;
+  rezerva.schimbaFar = drona;
+  rezerva.mod = 'spre-tinta';
+  Festival.log(rezerva.id + ' pleaca sa preia farul de la ' + drona.id + ' (baterie ' + Math.round(drona.baterie) + '%)');
+}
+
+// Inlocuitorul ajunge deasupra pacientului si abia atunci pleaca drona veche: pacientul nu ramane nicio clipa fara drona
+function preiaFarul(drona, dt) {
+  const a = drona.alerta;
+  if (a.stare === 'fals' || a.stare === 'rezolvat') {
+    drona.alerta = null;
+    drona.schimbaFar = null;
+    drona.mod = 'intoarcere';
+    return;
+  }
+  if (!zboaraSpre(drona, punctPermis(a), dt)) return;
+  const veche = drona.schimbaFar;
+  if (veche.alerta === a) {
+    veche.alerta = null;
+    veche.sectorAcasa = null;
+    veche.mod = 'intoarcere';
+  }
+  drona.schimbaFar = null;
+  drona.mod = a.stare === 'confirmat' ? 'far' : 'asteapta';
+  a.dronaId = drona.id;
+  Festival.log(drona.id + ' a preluat farul, ' + veche.id + ' se intoarce la doc');
 }
 
 function altitudineDrona(drona) {
@@ -454,7 +514,7 @@ Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true, status: '', altitudine: 0
+    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true, status: '', altitudine: 0, schimbaFar: null
   };
 });
 Festival.acoperire = 0;
