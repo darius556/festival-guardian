@@ -14,7 +14,7 @@ Flota din calcule: DJI Matrice 4TD in DJI Dock 3, patrulare la 40 m, viteza 5 m/
 | GPS jamming / spoofing | Cu GNSS bruiat drona pierde pozitia; cu spoofing poate fi "mutata" fals | Detectie: salt de pozitie fata de IMU/viteza → aterizare la doc sau pe loc; zona festivalului in afara multimii ca punct de aterizare | Comportamentul exact al M4TD la spoofing **[neverificat]** |
 | Bruiaj radio (legatura cu docul) | Pierderea semnalului declanseaza RTH (intoarcere acasa) | RTH la altitudine fixa, pe un traseu care ocoleste multimea | RTH la pierderea semnalului **[verificat ca functie DJI standard]**; traseul ocolitor e regula noastra |
 | Remote ID | UE: identificarea directa la distanta (Reg. 2019/945, modificat de 2024/1108) transmite periodic, pe protocol deschis, ID-ul si pozitia, citibile de pe telefon | Bun pentru transparenta (politia vede ca e drona SMURD); dezavantaj: oricine vede unde e drona | **[verificat]** |
-| Consola web (acest prototip) | Canalul demo foloseste ntfy.sh public, fara autentificare | Doar pentru demo. Productie: server propriu, TLS, autentificare operator, jurnal de audit | **[verificat]** in cod (`comun.js`) |
+| Consola web (acest prototip) | Canalul demo foloseste ntfy public (ntfy.envs.net), fara autentificare | Doar pentru demo. Productie: server propriu, TLS, autentificare operator, jurnal de audit | **[verificat]** in cod (`comun.js`) |
 
 ## 2. Atacuri fizice
 

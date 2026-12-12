@@ -70,7 +70,7 @@ Toate datele sunt fictive si deterministe (`SEED: 42`), iar harta 3D functioneaz
 - **qrcode-generator 1.4.4** (MIT) - vendorizat local in `assets/vendor/qrcode/` pentru generarea codului QR in `qr.html`.
 - **Lucide Icons** (ISC) - pictograme SVG inline.
 - **Inter** (OFL - SIL Open Font License 1.1) - font local in `assets/fonts/`.
-- **ntfy.sh** - relay public fara cont si fara chei API, folosit exclusiv cu date simulate pentru sincronizarea live cu `telefon.html` si `echipaj.html`.
+- **ntfy (ntfy.envs.net)** - relay public fara cont si fara chei API, folosit exclusiv cu date simulate pentru sincronizarea live cu `telefon.html` si `echipaj.html`.
 
 Cifre de referinta reale folosite in calibrare: **DJI Dock 3 + Matrice 4TD** (54 min zbor maxim in laborator, 27 min incarcare 15-95%, camera termica 640x512, IP55), tun de ceata tip **Electric Zoo** (~30 m aruncare, ~2.900 m2/unitate), context festivaluri (**Beach, Please! 2024**: 1.500+ interventii, 99 lesinuri; **Untold 2016**: 1.640 asistati, 35 spitalizati).
 

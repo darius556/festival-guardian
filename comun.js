@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const TOPIC = 'festival-guardian-hs26-k7q9'; // acelasi canal ca dashboard-ul
-  const URL_NTFY = 'https://ntfy.sh/' + TOPIC;
+  const URL_NTFY = 'https://ntfy.envs.net/' + TOPIC; // server ntfy public; ntfy.sh nu mai raspundea din reteaua noastra
   const CANAL_LOCAL = 'festival-guardian'; // compatibil cu BroadcastChannel din dashboard
   const TEST = new URLSearchParams(location.search).get('test') === '1';
   const PAUZA_INITIALA = 1000; // ms; reconectare si retry POST

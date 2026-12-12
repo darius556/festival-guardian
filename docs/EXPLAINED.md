@@ -551,3 +551,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## 23:45  B  dispecerat.js + harta.css + stil.css  buton Restart langa Pauza
 - **What changed:** In pastila din dreapta-jos, langa Pauza/Continua, e acum butonul Restart. Reincarca pagina: demo-ul porneste din nou de la 12:00 (aceeasi seed, deci identic), cu butonul Porneste demo.
 - **Test it:** harta.html → Porneste demo → dupa cateva secunde Restart → revii la Porneste demo, ora 12:00.
+
+## 23:59  B  comun.js, dispecerat.js  apelul spre telefon prin ntfy.envs.net
+- **What changed:** ntfy.sh nu mai raspundea deloc din reteaua noastra (conexiunea expira; probabil ne-a blocat dupa pozitiile trimise la 2 s), asa ca alerta nu pleca niciodata spre telefon. Toate paginile folosesc acum serverul public ntfy.envs.net (acelasi tip de server, fara cont). telefon.html si echipaj.html au primit ?v=, ca telefoanele sa nu tina versiunea veche.
+- **Test it (verificat cu telefon si harta in browsere separate):** telefon.html → Activeaza; harta → Start → Investigheaza → Confirma: telefonul suna.
