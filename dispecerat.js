@@ -51,6 +51,8 @@ const CU_VIDEO = new URLSearchParams(location.search).get('video') === '1';
 const ZOOM_LIVESTREAM = 3;         // cat de aproape arata imaginea de la drona
 const PERIOADA_SONERIE_MS = 2000;  // apelul suna de doua ori la 2 s, ca un telefon
 const FRECVENTE_SONERIE = [480, 620]; // Hz, doua tonuri
+const URL_TELEFON = 'https://darius556.github.io/festival-guardian/telefon.html'; // pagina pentru telefonul juriului
+const IMAGINE_QR = 'qr.png';       // QR facut o data cu orice generator, pus langa index.html
 const LINII_JURNAL = 5;            // cate mesaje recente arata panoul
 const STARI_ACTIVE = ['nou', 'verificare', 'confirmat'];
 
@@ -98,7 +100,9 @@ function construiestePanou() {
     lista('drone', Festival.drone.map(randDrona).join('')) +
     lista('echipaje', Festival.medici.map(function (m, i) { return randObiect('S' + (i + 1), 'rosu', m.id, 'medic-' + i, '<span class="eticheta">Acum</span>'); }).join('')) +
     lista('incidente', '<div id="monitorizare"></div><div id="fara-alerte" class="eticheta gol">Niciun pacient. Dronele patruleaza.</div>' +
-      '<h2>Jurnal</h2><div id="jurnal"></div>');
+      '<h2>Jurnal</h2><div id="jurnal"></div>') +
+    '<div class="card-qr"><img src="' + IMAGINE_QR + '" alt="" onerror="this.remove()">' +
+    '<div><div class="nume">Urmariti pe telefon</div><div class="eticheta">' + URL_TELEFON.replace('https://', '') + '</div></div></div>';
   document.getElementById('file').addEventListener('click', function (e) { if (e.target.dataset.fila) selecteazaFila(e.target.dataset.fila); });
 }
 

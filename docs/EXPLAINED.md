@@ -230,3 +230,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~12:50: sectoarele dronelor pe harta
 - Ce: fiecare sector din drona.js e un contur albastru punctat, cu eticheta "Sector 1 · D1" (drona care il acopera acum). La schimbul de baterie eticheta trece pe D3.
 - Test: Start, x120; sus pe harta vezi "Sector 1 · D1" si "Sector 2 · D2"; dupa 13:45 Sector 2 arata D3.
+
+## A, ~13:00: medici in 7 min + card telefon
+- Ce: echipajul SMURD merge de doua ori mai repede (mesajul final: "medici in 7 min", ca in poveste). Jos in panou: card "Urmariti pe telefon" cu linkul paginii telefon.html; daca pui qr.png langa index.html apare si codul QR.
+- Test: Start, x120, Confirma la 14:06 -> 14:14 Rezolvat ... medici in 7 min.
