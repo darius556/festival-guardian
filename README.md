@@ -35,6 +35,10 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 | `film.html` | **Mod film automat (2 min)** - regizor automat de camera peste harta 3D MapLibre pentru inregistrare video fara click-uri. |
 | `qr.html` | **Afis A4 printabil cu QR** - cod QR generat 100% local spre `telefon.html`, gata de printat pe masa juriului. |
 
+### Aplicatia SMURD
+
+`echipaj.html` se deschide doar cu o cheie de acces oferita de organizator (nu se salveaza niciodata in repository). Datele operationale ale echipajelor sunt stocate criptat in `smurd-date.js` si decriptate local in browser dupa introducerea cheii. Fila **Echipaje** afiseaza live toate cele 4 echipaje din teren (`SMURD 1` si `SMURD 2` la cortul medical, `SMURD 3` la post Scena A, `SMURD 4` la post Scena B).
+
 ---
 
 ## Cum rulezi local
@@ -49,14 +53,15 @@ Toate datele sunt fictive si deterministe (`SEED: 42`), iar harta 3D functioneaz
 
 ---
 
-## Tehnologii si librarii
+## Tehnologii si librarii (Disclosure)
 
 - **HTML, CSS si JavaScript pur** (scripturi clasice, fara build step, compatibil `file://`).
-- **MapLibre GL JS 5.24.1** (BSD-3-Clause) - vendorizat local in `assets/vendor/maplibre/` pentru randare 3D offline.
+- **WebCrypto** (nativ din browser, AES-256-GCM, fara librarie externa) - folosit de aplicatia SMURD (`echipaj.html` / `smurd-date.js`) pentru protejarea datelor operationale.
+- **MapLibre GL JS 5.24.1** (BSD) - vendorizat local in `assets/vendor/maplibre/` pentru randare 3D offline.
 - **qrcode-generator 1.4.4** (MIT) - vendorizat local in `assets/vendor/qrcode/` pentru generarea codului QR in `qr.html`.
 - **Lucide Icons** (ISC) - pictograme SVG inline.
-- **Inter** (SIL Open Font License 1.1) - font local in `assets/fonts/`.
-- **ntfy.sh** - relay public gratuit, fara cont si fara chei API, folosit optional pentru sincronizarea live cu `telefon.html` si `echipaj.html`.
+- **Inter** (OFL - SIL Open Font License 1.1) - font local in `assets/fonts/`.
+- **ntfy.sh** - relay public fara cont si fara chei API, folosit exclusiv cu date simulate pentru sincronizarea live cu `telefon.html` si `echipaj.html`.
 
 Cifre de referinta reale folosite in calibrare: **DJI Dock 3 + Matrice 4TD** (54 min zbor maxim in laborator, 27 min incarcare 15-95%, camera termica 640x512, IP55), tun de ceata tip **Electric Zoo** (~30 m aruncare, ~2.900 m2/unitate), context festivaluri (**Beach, Please! 2024**: 1.500+ interventii, 99 lesinuri; **Untold 2016**: 1.640 asistati, 35 spitalizati).
 
