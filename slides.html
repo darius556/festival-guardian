@@ -1,47 +1,65 @@
 <!DOCTYPE html>
+<!-- slides.html: 8 slide-uri full-screen pentru prezentarea la juriu, stil sobru control-room (docs/ui-spec.md).
+     Fara librarii externe, fara diacritice, navigare cu sageti, Space, taste 1-8 si tasta F (ecran complet). -->
 <html lang="ro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Festival Guardian - Slide-uri prezentare</title>
+  <title>Festival Guardian - Prezentare Juriu</title>
+  <link rel="icon" href="assets/logo.webp">
   <style>
-    /* slides.html: 6 slide-uri full-screen, stil sobru luminos (Find My),
-       fara librarii externe, navigare cu sageti, taste 1-6 si buton Fullscreen. */
     :root {
-      --fundal: #f2f2f7;
-      --suprafata: #ffffff;
-      --suprafata-2: #f7f7fa;
-      --linie: #e5e5ea;
-      --text: #1c1c1e;
-      --text-slab: #6e6e73;
-      --accent: #007aff;
-      --verde: #248a3d;
-      --portocaliu: #ff9500;
-      --rosu: #d70015;
+      --fundal: #0B0D10;
+      --suprafata: #15181C;
+      --suprafata-2: #1C1F24;
+      --linie: rgba(255, 255, 255, 0.09);
+      --text: #F5F5F7;
+      --text-2: #A1A1A6;
+      --text-3: #6E6E73;
+      --accent: #0A84FF;
+      --verde: #30D158;
+      --galben: #FF9F0A;
+      --rosu: #FF453A;
+      --ceata: #64D2FF;
       --raza: 12px;
-      --raza-mare: 18px;
-      --umbra: 0 2px 14px rgba(0, 0, 0, 0.06);
+      --raza-buton: 8px;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     html, body {
       height: 100%;
-      margin: 0;
       overflow: hidden;
       background: var(--fundal);
       color: var(--text);
-      font: 18px / 1.45 -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
+      font: 450 16px/1.5 Inter, system-ui, -apple-system, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
 
-    .numar { font-variant-numeric: tabular-nums; }
-    .eticheta { color: var(--text-slab); }
+    body {
+      display: flex;
+      flex-direction: column;
+    }
 
-    /* Container principal al slide-urilor */
+    .numar { font-variant-numeric: tabular-nums; }
+    .meta { color: var(--text-2); }
+    .nota-placeholder {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 159, 10, 0.45);
+      background: rgba(255, 159, 10, 0.12);
+      color: var(--galben);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
     .pachet {
+      flex: 1;
+      min-height: 0;
       position: relative;
-      height: calc(100% - 60px);
       width: 100%;
     }
 
@@ -49,249 +67,262 @@
       display: none;
       height: 100%;
       width: 100%;
-      padding: 40px 56px 28px;
+      padding: 36px 56px 24px;
       align-items: center;
       justify-content: center;
+      overflow-y: auto;
     }
 
     .slide.activ { display: flex; }
 
     .interior {
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
+      margin: auto;
       display: flex;
       flex-direction: column;
       gap: 24px;
     }
 
+    .antet-slide {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .marca {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .marca img {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+    }
+
     .supratitlu {
-      margin: 0;
-      font-size: 14px;
+      font-size: 12px;
       font-weight: 600;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
       color: var(--accent);
     }
 
     h1 {
-      margin: 0;
-      font-size: clamp(42px, 5.5vw, 68px);
-      font-weight: 700;
-      line-height: 1.08;
+      font-size: clamp(36px, 4.6vw, 56px);
+      font-weight: 600;
+      line-height: 1.1;
       letter-spacing: -0.025em;
     }
 
     h2 {
-      margin: 0;
-      font-size: clamp(28px, 3.6vw, 44px);
-      font-weight: 700;
+      font-size: clamp(26px, 3.2vw, 40px);
+      font-weight: 600;
       line-height: 1.15;
       letter-spacing: -0.02em;
     }
 
     h3 {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.3;
     }
 
-    .subtitlu-mare {
-      margin: 0;
+    .subtitlu {
+      font-size: clamp(16px, 1.8vw, 20px);
+      color: var(--text-2);
       max-width: 860px;
-      font-size: clamp(20px, 2.2vw, 26px);
-      line-height: 1.4;
-      color: var(--text-slab);
     }
-
-    .card {
-      padding: 24px 26px;
-      background: var(--suprafata);
-      border-radius: var(--raza-mare);
-      box-shadow: var(--umbra);
-    }
-
-    .card.accent-stanga { border-left: 4px solid var(--accent); }
 
     .grila-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 20px;
+      gap: 16px;
     }
 
     .grila-3 {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      gap: 16px;
+    }
+
+    .grila-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
     }
 
     .grila-5 {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      gap: 14px;
+      gap: 12px;
     }
 
-    /* Statistici mari (Slide 2) */
-    .stat-numar {
-      font-size: clamp(40px, 4.6vw, 56px);
-      font-weight: 700;
-      line-height: 1.05;
-      color: var(--rosu);
-      letter-spacing: -0.02em;
+    .card {
+      padding: 20px 22px;
+      background: var(--suprafata);
+      border: 1px solid var(--linie);
+      border-radius: var(--raza);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
     }
 
-    .stat-titlu {
-      margin-top: 8px;
-      font-size: 19px;
+    .card.accent { border-left: 3px solid var(--accent); }
+    .card.rosu { border-left: 3px solid var(--rosu); }
+    .card.verde { border-left: 3px solid var(--verde); }
+    .card.galben { border-left: 3px solid var(--galben); }
+
+    .stat {
+      font-size: clamp(32px, 3.8vw, 48px);
       font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
     }
 
-    .stat-sursa {
-      margin-top: 4px;
-      font-size: 14px;
-      color: var(--text-slab);
+    .stat.rosu { color: var(--rosu); }
+    .stat.albastru { color: var(--accent); }
+    .stat.verde { color: var(--verde); }
+    .stat.ceata { color: var(--ceata); }
+
+    .eticheta {
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-2);
     }
 
-    .lista-curata {
-      margin: 0;
-      padding-left: 22px;
+    .lista {
+      list-style: none;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 18px;
+      font-size: 15px;
+      color: var(--text-2);
     }
 
-    .lista-mica {
-      margin: 12px 0 0;
-      padding-left: 20px;
+    .lista li {
+      padding-left: 14px;
+      position: relative;
+    }
+
+    .lista li::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+
+    .lista strong { color: var(--text); font-weight: 600; }
+
+    /* Bucla solutiei (Slide 2) */
+    .pas-bucla {
+      padding: 18px 16px;
+      background: var(--suprafata);
+      border: 1px solid var(--linie);
+      border-radius: var(--raza);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      font-size: 16px;
     }
 
-    /* Carduri piloni (Slide 3) */
-    .pilon {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .pilon-cap {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .cerc {
-      display: flex;
+    .numar-pas {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      flex: none;
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      font-size: 15px;
-      font-weight: 700;
-      color: #ffffff;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
-    .cerc.albastru { background: var(--accent); }
-    .cerc.portocaliu { background: var(--portocaliu); }
-    .cerc.verde { background: var(--verde); }
+    .numar-pas.rosu { background: var(--rosu); }
+    .numar-pas.verde { background: var(--verde); color: #0B0D10; }
+    .numar-pas.galben { background: var(--galben); color: #0B0D10; }
 
-    .pilon p {
-      margin: 0;
-      font-size: 16px;
+    .pas-bucla p {
+      font-size: 14px;
+      color: var(--text-2);
       line-height: 1.45;
     }
 
-    .pilon .cifra {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid var(--linie);
-      font-size: 13px;
-      color: var(--text-slab);
-    }
-
-    /* Timeline Demo (Slide 4) */
-    .pas-demo {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      padding: 18px;
-      background: var(--suprafata);
+    .banda-cheie {
+      padding: 14px 20px;
+      background: var(--suprafata-2);
+      border: 1px solid var(--linie);
+      border-left: 3px solid var(--accent);
       border-radius: var(--raza);
-      box-shadow: var(--umbra);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
     }
 
-    .timp-pas {
+    .pastila {
       display: inline-block;
       align-self: flex-start;
-      padding: 3px 9px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--accent);
-      background: #e8f2ff;
+      padding: 3px 10px;
       border-radius: 999px;
+      background: rgba(10, 132, 255, 0.14);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
     }
 
-    .pas-demo h3 { font-size: 16px; }
-    .pas-demo p { margin: 0; font-size: 14px; color: var(--text-slab); line-height: 1.4; }
-
-    .actiuni-slide {
+    .actiuni {
       display: flex;
       flex-wrap: wrap;
       gap: 12px;
     }
 
-    .link-buton {
+    .buton-link {
       display: inline-flex;
       align-items: center;
-      padding: 12px 20px;
-      font-size: 16px;
-      font-weight: 600;
-      text-decoration: none;
-      border-radius: var(--raza);
+      padding: 12px 18px;
+      border-radius: var(--raza-buton);
       border: 1px solid var(--linie);
       background: var(--suprafata);
       color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
     }
 
-    .link-buton.primar {
+    .buton-link.primar {
       background: var(--accent);
       border-color: var(--accent);
-      color: #ffffff;
+      color: #FFFFFF;
     }
 
-    .link-buton:focus-visible,
+    .buton-link:focus-visible,
     .bara-jos button:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* Mentiune / citat final */
-    .linie-cheie {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 20px;
-      background: var(--suprafata);
-      border-left: 4px solid var(--accent);
-      border-radius: var(--raza);
-      box-shadow: var(--umbra);
-      font-size: 20px;
-      font-weight: 600;
-    }
-
     /* Bara de navigare jos */
     .bara-jos {
+      flex: none;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 16px;
-      height: 60px;
-      padding: 0 28px;
-      background: rgba(255, 255, 255, 0.92);
+      min-height: 58px;
+      padding: 10px 28px;
+      background: var(--suprafata);
       border-top: 1px solid var(--linie);
     }
 
@@ -299,29 +330,37 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      font-size: 13px;
-      color: var(--text-slab);
+      font-size: 12px;
+      color: var(--text-2);
     }
 
     .puncte {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .punct-nav {
-      width: 10px;
-      height: 10px;
-      padding: 0;
+      width: 24px;
+      height: 32px;
       border: none;
-      border-radius: 50%;
-      background: #d1d1d6;
+      background: transparent;
       cursor: pointer;
+      position: relative;
     }
 
-    .punct-nav.activ {
-      width: 26px;
-      border-radius: 999px;
+    .punct-nav::after {
+      content: '';
+      position: absolute;
+      left: 8px;
+      top: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .punct-nav.activ::after {
       background: var(--accent);
     }
 
@@ -332,299 +371,333 @@
     }
 
     .bara-jos button.nav {
-      padding: 7px 14px;
-      font: 600 14px / 1.2 inherit;
-      color: var(--text);
-      background: var(--suprafata-2);
+      padding: 8px 14px;
+      border-radius: var(--raza-buton);
       border: 1px solid var(--linie);
-      border-radius: 8px;
+      background: var(--suprafata-2);
+      color: var(--text);
+      font: 600 13px/1.2 Inter, system-ui, -apple-system, sans-serif;
       cursor: pointer;
     }
 
-    .bara-jos button.nav:hover { background: var(--linie); }
-    .bara-jos button.nav:disabled { opacity: 0.4; cursor: default; }
+    .bara-jos button.nav:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
 
-    @media (max-width: 900px) {
-      .slide { padding: 24px 20px; overflow-y: auto; align-items: flex-start; }
-      .grila-2, .grila-3, .grila-5 { grid-template-columns: 1fr; }
-      .stanga-jos span.indiciu { display: none; }
+    @media (max-width: 960px) {
+      .slide { padding: 20px 16px; align-items: flex-start; }
+      .grila-2, .grila-3, .grila-4, .grila-5 { grid-template-columns: 1fr; }
+      .indiciu { display: none; }
     }
 
     @media print {
       @page { size: A4 landscape; margin: 10mm; }
-      html, body { height: auto; overflow: visible; background: #ffffff; }
+      html, body { height: auto; overflow: visible; background: #FFFFFF; color: #0B0D10; }
       .pachet { height: auto; }
-      .slide { display: flex !important; min-height: 180mm; page-break-after: always; padding: 16px; }
+      .slide { display: flex !important; min-height: 182mm; padding: 12mm; page-break-after: always; }
       .slide:last-child { page-break-after: auto; }
-      .bara-jos { display: none; }
-      .card, .pas-demo, .linie-cheie { box-shadow: none; border: 1px solid #d1d1d6; }
+      .card, .pas-bucla, .banda-cheie { background: #FFFFFF; border-color: #D1D1D6; color: #0B0D10; }
+      .meta, .subtitlu, .lista, .pas-bucla p, .eticheta { color: #3A3A3C; }
+      .lista strong { color: #0B0D10; }
+      .bara-jos, .actiuni { display: none; }
     }
-/* Festival Guardian: aceleasi culori, raze, spatiere si font pe paginile secundare.
-   Copiat intentionat: fiecare pagina ramane independenta, fara biblioteci. */
-:root {
-  --navy: #0B1B3A;
-  --alb: #ffffff;
-  --rosu: #E5484D;
-  --albastru: #2F80ED;
-  --fundal: #f3f6fb;
-  --suprafata: var(--alb);
-  --suprafata-2: #eaf1fc;
-  --linie: #dce4f0;
-  --text: var(--navy);
-  --text-slab: #53627a;
-  --accent: var(--albastru);
-  --accent-hover: var(--navy);
-  --verde: var(--albastru);
-  --portocaliu: var(--rosu);
-  --galben: var(--navy);
-  --verde-fond: #eaf1fc;
-  --galben-fond: #eaf1fc;
-  --rosu-fond: #fdeced;
-  --albastru-fond: #eaf1fc;
-  --raza: 16px;
-  --raza-mare: 24px;
-  --spatiu-mic: 8px;
-  --spatiu: 16px;
-  --spatiu-mare: 24px;
-  --umbra: none;
-  --font: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  color-scheme: light;
-}
-* { box-sizing: border-box; }
-body { font-family: var(--font); color: var(--text); }
-button, input, select { font-family: var(--font); }
-button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
-button, a[class*="buton"], .nav { min-height: 48px; border-radius: var(--raza); line-height: 1.4; white-space: normal; }
-button:focus-visible, a:focus-visible { outline: 3px solid var(--albastru); outline-offset: 3px; }
-h1, h2, h3, p, a, li, th, td { overflow-wrap: anywhere; }
-.card, .card-kpi, .pas-demo { border: 1px solid var(--linie); border-radius: var(--raza-mare); box-shadow: none; }
-.card { padding: var(--spatiu-mare); }
-.card, .card-kpi, .interior, .marca, .actiuni, .pilon, .text-directie { min-width: 0; }
-[hidden] { display: none !important; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-
-html, body { height: 100%; overflow: hidden; }
-body { display: flex; flex-direction: column; }
-.pachet { flex: 1; min-height: 0; height: auto; }
-.slide { overflow-y: auto; padding: 32px 48px; }
-.interior { margin: auto; gap: 24px; }
-.grila-2, .grila-3, .grila-5 { gap: 24px; }
-.cerc.verde { background: var(--navy); }
-.bara-jos { flex: none; height: auto; min-height: 80px; gap: 16px; padding: 16px 24px; flex-wrap: wrap; }
-.bara-jos button.nav { min-height: 48px; border-radius: var(--raza); font: 600 14px/1.4 var(--font); padding: 12px 16px; }
-.punct-nav, .punct-nav.activ { width: 32px; height: 48px; border-radius: 16px; background: transparent; position: relative; }
-.punct-nav::after { content: ''; position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--linie); left: 12px; top: 20px; }
-.punct-nav.activ::after { background: var(--accent); }
-.puncte { gap: 0; }
-@media (max-width: 900px) {
-  .slide { padding: 24px 16px; align-items: flex-start; }
-  .interior { margin: 0; }
-  .bara-jos { display: grid; grid-template-columns: auto 1fr; gap: 8px; padding: 8px 16px max(8px, env(safe-area-inset-bottom)); }
-  .puncte { justify-self: end; }
-  .controles-jos { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; }
-  .bara-jos button.nav { padding: 8px; }
-  .card, .pas-demo { padding: 24px; }
-  h1 { font-size: 40px; }
-  h2 { font-size: 30px; }
-  .actiuni-slide > * { width: 100%; justify-content: center; text-align: center; }
-}
-@media print {
-  html, body { display: block; height: auto; overflow: visible; }
-  .pachet { height: auto; }
-  .slide { overflow: visible; height: auto; }
-  .bara-jos { display: none; }
-}
   </style>
 </head>
 <body>
   <main class="pachet" id="pachet" aria-live="polite">
-    <!-- Slide 1: Titlu (0:00 - 0:10 | Darius) -->
-    <section class="slide activ" data-index="0" aria-label="Slide 1: Titlu">
+    <!-- Slide 1: Problema -->
+    <section class="slide activ" data-index="0" aria-label="Slide 1: Problema">
       <div class="interior">
-        <p class="supratitlu">0:00 · Darius · HACKSTAGE Bucuresti · Track Live &amp; Festivals</p>
-        <h1>Festival Guardian</h1>
-        <p class="subtitlu-mare">
-          Flota autonoma de drone termice si turnuri de ceata care gasesc persoanele cazute si previn strivirea in multimi de 100.000 de oameni.
-        </p>
-        <div class="linie-cheie">
-          <span>AI-ul semnaleaza. Operatorul SMURD decide.</span>
+        <div class="antet-slide">
+          <div class="marca">
+            <img src="assets/logo.webp" alt="" onerror="this.remove()">
+            <p class="supratitlu">01 / Problema - HACKSTAGE Bucuresti - Track Live &amp; Festivals</p>
+          </div>
+          <h1>Partea grea pentru SMURD nu e tratamentul. E sa gasesti omul in multime.</h1>
+          <p class="subtitlu">Festival Guardian - flota autonoma de drone termice si turnuri de ceata pentru festivaluri de 100.000 de participanti.</p>
         </div>
-        <p class="eticheta">Echipa DMT (Darius &amp; Martin) · Prototip web offline (Chrome si Safari)</p>
+
+        <div class="grila-3">
+          <article class="card rosu">
+            <span class="eticheta">Beach, Please 2024</span>
+            <div class="stat rosu numar">1.500+</div>
+            <p class="meta">interventii medicale pe durata festivalului</p>
+          </article>
+          <article class="card rosu">
+            <span class="eticheta">Stres termic si aglomeratie</span>
+            <div class="stat rosu numar">99</div>
+            <p class="meta">cazuri de lesin in multime, la caldura mare</p>
+          </article>
+          <article class="card rosu">
+            <span class="eticheta">Cazuri grave</span>
+            <div class="stat rosu numar">20</div>
+            <p class="meta">participanti spitalizati (Untold 2016: 1.640 asistati, 35 spitalizati)</p>
+          </article>
+        </div>
+
+        <div class="banda-cheie">
+          De la nivelul solului, o persoana cazuta este invizibila, iar o strivire peste 3 oameni/m2 se formeaza inainte sa fie vazuta din afara.
+        </div>
       </div>
     </section>
 
-    <!-- Slide 2: Problema (0:10 - 0:25 | Darius) -->
-    <section class="slide" data-index="1" aria-label="Slide 2: Problema">
+    <!-- Slide 2: Solutia -->
+    <section class="slide" data-index="1" aria-label="Slide 2: Solutia">
       <div class="interior">
-        <p class="supratitlu">0:00 - 0:25 · Darius · Problema</p>
-        <h2>Partea grea pentru SMURD nu e tratamentul. E sa gasesti omul in multime.</h2>
-        <div class="grila-2">
-          <div class="card">
-            <div class="stat-numar numar">1.500+</div>
-            <div class="stat-titlu">interventii medicale si 99 de cazuri de lesin</div>
-            <div class="stat-sursa">Beach, Please 2024 (date publice)</div>
-          </div>
-          <div class="card">
-            <div class="stat-numar numar">1.640</div>
-            <div class="stat-titlu">persoane asistate si 35 spitalizate</div>
-            <div class="stat-sursa">Untold 2016 (date publice)</div>
-          </div>
+        <div class="antet-slide">
+          <p class="supratitlu">02 / Solutia - Bucla completa de interventie</p>
+          <h2>Drona -&gt; Risc -&gt; Operator -&gt; SMURD -&gt; Far</h2>
+          <p class="subtitlu">Detectie termica din aer, racire controlata la sol, decizie strict umana si ghidare directa catre pacient.</p>
         </div>
+
+        <div class="grila-5">
+          <article class="pas-bucla">
+            <span class="numar-pas">01</span>
+            <h3>Drona</h3>
+            <p>Flota autonoma cu camera termica 640x512 patruleaza peste multime si schimba bateriile din zbor prin docuri.</p>
+          </article>
+          <article class="pas-bucla">
+            <span class="numar-pas galben">02</span>
+            <h3>Risc</h3>
+            <p>Scor 0-100 (50% WBGT, 30% densitate, 20% stationare). Ceata porneste automat sub 3/m2; peste 3/m2 cere culoar.</p>
+          </article>
+          <article class="pas-bucla">
+            <span class="numar-pas">03</span>
+            <h3>Operator</h3>
+            <p>AI-ul doar semnaleaza. Operatorul SMURD vede live termic + optic si apasa Confirma sau Alarma falsa.</p>
+          </article>
+          <article class="pas-bucla">
+            <span class="numar-pas verde">04</span>
+            <h3>SMURD</h3>
+            <p>Misiunea pleaca instant pe telefonul echipajului din teren, cu distanta exacta si traseul cel mai scurt.</p>
+          </article>
+          <article class="pas-bucla">
+            <span class="numar-pas rosu">05</span>
+            <h3>Far</h3>
+            <p>Drona coboara la 8 m si devine far luminos rosu/albastru + beep, astfel incat medicii nu mai cauta in multime.</p>
+          </article>
+        </div>
+
+        <div class="banda-cheie">
+          Dronele nu cara niciodata apa. AI-ul nu decide singur. Racirea la sol si confirmarea umana elimina riscurile operarii autonome.
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Demo live -->
+    <section class="slide" data-index="2" aria-label="Slide 3: Demo live">
+      <div class="interior">
+        <div class="antet-slide">
+          <p class="supratitlu">03 / Demo live - 100.000 de oameni - Seed 42 - Harta 3D</p>
+          <h2>Scenariu complet in 3 minute, cu telefonul juriului conectat live</h2>
+        </div>
+
+        <div class="grila-5">
+          <article class="card">
+            <span class="pastila">Shift+1 - 12:00</span>
+            <h3>Flota si termic</h3>
+            <p class="meta">6 drone 3D decoleaza pe sectoare si picteaza harta termica de risc.</p>
+          </article>
+          <article class="card">
+            <span class="pastila">Shift+2 - 12:32</span>
+            <h3>Alarma falsa</h3>
+            <p class="meta">Om pe patura la soare: operatorul verifica live si respinge alarma.</p>
+          </article>
+          <article class="card">
+            <span class="pastila">Shift+3 / 4</span>
+            <h3>Ceata vs. culoar</h3>
+            <p class="meta">Turnurile racesc zonele fierbinti; peste 3/m2 ceata se blocheaza si apare alerta de culoar.</p>
+          </article>
+          <article class="card">
+            <span class="pastila">Shift+5 - 13:36</span>
+            <h3>Schimb din zbor</h3>
+            <p class="meta">D2 scade la pragul de rezerva; o rezerva din doc ii preia sectorul fara gol de acoperire.</p>
+          </article>
+          <article class="card rosu">
+            <span class="pastila">Shift+6 - 14:02</span>
+            <h3>Apel + far + SMURD</h3>
+            <p class="meta">Telefonul juratului suna live -> Confirma -> far 8 m si ambulanta 3D in 7 min.</p>
+          </article>
+        </div>
+
+        <div class="actiuni">
+          <a class="buton-link primar" href="harta.html?prezentare=1">Deschide harta 3D</a>
+          <a class="buton-link" href="qr.html">Afis QR telefon</a>
+          <a class="buton-link" href="telefon.html">Telefon juriu</a>
+          <a class="buton-link" href="echipaj.html">Echipaj SMURD</a>
+          <a class="buton-link" href="raport.html">Raport organizator</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Cifre reale (din docs/calcule.md) -->
+    <section class="slide" data-index="3" aria-label="Slide 4: Cifre reale">
+      <div class="interior">
+        <div class="antet-slide">
+          <p class="supratitlu">04 / Cifre reale - Sursa: docs/calcule.md si specificatii DJI Dock 3</p>
+          <h2>Dimensionare reala pentru 21,6 hectare si 100.000 de participanti</h2>
+        </div>
+
+        <div class="grila-4">
+          <article class="card accent">
+            <span class="eticheta">Suprafata festival</span>
+            <div class="stat albastru numar">21,6 ha</div>
+            <p class="meta">600 x 360 m (216.000 m2), varf 3-8 oameni/m2 la scena</p>
+          </article>
+          <article class="card accent">
+            <span class="eticheta">Flota recomandata (N+2)</span>
+            <div class="stat albastru numar">11 seturi</div>
+            <p class="meta">5 in aer (revizitare 3 min), 9 minim pe ciclu 40/70 min, +2 rezerve</p>
+          </article>
+          <article class="card">
+            <span class="eticheta">Cost hardware orientativ</span>
+            <div class="stat numar">~19,7k EUR</div>
+            <p class="meta">per set Dock 3 + Matrice 4TD (~217k EUR pentru 11 seturi)</p>
+          </article>
+          <article class="card verde">
+            <span class="eticheta">Fiabilitate N+2</span>
+            <div class="stat verde numar">98,5%</div>
+            <p class="meta">sansa de >=9 seturi active la 95% disponibilitate (99,9% la 98%)</p>
+          </article>
+        </div>
+
         <div class="card">
-          <ul class="lista-curata">
-            <li>Caldura si umiditatea ridicate transforma rapid zonele fara umbra in focare de lesin.</li>
-            <li>De la nivelul solului, un om cazut intr-o multime compacta este aproape invizibil pentru echipaje.</li>
-            <li>O aglomerare care trece de <strong>3 oameni/m2</strong> devine risc de strivire inainte sa fie observata din afara.</li>
+          <ul class="lista numar">
+            <li><strong>Acoperire senzor (40 m altitudine, 64 grade, 640x512):</strong> urma pe sol 50 x 40 m (2.000 m2); o drona la 5 m/s scaneaza 21,6 ha in 14,4 min.</li>
+            <li><strong>Ciclu DJI Dock 3 + Matrice 4TD:</strong> 54 min zbor max (lab) / 40 min util, 27 min incarcare 15-95% -> 57% timp efectiv in aer.</li>
+            <li><strong>Vreme si rezilienta:</strong> vant &gt; 12 m/s -> aterizare automata (IP55 drona, IP56 doc); la defectare in zbor, rezerva preia sectorul (acoperire medie simulata 99,8%, min 96%).</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- Slide 3: Solutia (0:25 - 0:55 | Martin) -->
-    <section class="slide" data-index="2" aria-label="Slide 3: Solutia">
+    <!-- Slide 5: Securitate (placeholder pana apare docs/securitate.md) -->
+    <section class="slide" data-index="4" aria-label="Slide 5: Securitate">
       <div class="interior">
-        <p class="supratitlu">0:25 - 0:55 · Martin · Solutia</p>
-        <h2>Detectie din aer, racire la sol, decizie umana</h2>
+        <div class="antet-slide">
+          <p class="supratitlu">05 / Securitate operationala si cibernetica</p>
+          <h2>Siguranta in aer, date protejate si rezilienta la incidente</h2>
+          <div><span class="nota-placeholder">Placeholder - de actualizat automat din docs/securitate.md</span></div>
+        </div>
+
+        <div class="grila-2">
+          <article class="card galben">
+            <h3>Siguranta zborului si perimetru</h3>
+            <ul class="lista">
+              <li><strong>Geofencing strict:</strong> ocolire automata a scenelor, turnurilor si zonelor interzise (marja 5 m).</li>
+              <li><strong>Rezerva energie + vreme:</strong> intoarcere automata la doc cu marja +15% si oprire la vant &gt; 12 m/s sau furtuna.</li>
+              <li><strong>[Placeholder docs/securitate.md]:</strong> proceduri fail-safe, pierdere semnal si interventie manuala pilot.</li>
+            </ul>
+          </article>
+
+          <article class="card galben">
+            <h3>Securitate date si comunicatii</h3>
+            <ul class="lista">
+              <li><strong>Fara chei API in client:</strong> zero secrete in cod; canale izolate intre consola, operator si echipaj.</li>
+              <li><strong>Flux video minimal:</strong> stream activ doar pe durata verificarii, fara arhivare continua.</li>
+              <li><strong>[Placeholder docs/securitate.md]:</strong> criptare end-to-end, autentificare operatori SMURD si audit log.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Legal si GDPR -->
+    <section class="slide" data-index="5" aria-label="Slide 6: Legal si GDPR">
+      <div class="interior">
+        <div class="antet-slide">
+          <p class="supratitlu">06 / Legal si GDPR - Conformitate din ziua 1</p>
+          <h2>Interes vital, DPIA obligatoriu si lansare legala in doua faze</h2>
+        </div>
+
+        <div class="grila-2">
+          <article class="card accent">
+            <h3>GDPR si confidentialitate</h3>
+            <ul class="lista">
+              <li><strong>Temei legal:</strong> interesul vital al persoanei (art. 6(1)(d) GDPR) pentru interventii medicale de urgenta.</li>
+              <li><strong>Evaluare DPIA:</strong> realizata inainte de fiecare editie impreuna cu DPO-ul organizatorului.</li>
+              <li><strong>Regula noua in termenii biletului:</strong> informare clara la achizitie si la portile de acces privind monitorizarea termica de siguranta.</li>
+              <li><strong>Fara recunoastere faciala:</strong> senzorul termic nu identifica biometric persoane si nu stocheaza inregistrari permanente.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <h3>Aviatie (EU 2019/947) si adoptie treptata</h3>
+            <ul class="lista">
+              <li><strong>Faza 1 (imediat, zero avize aviatice):</strong> camere termice fixe pe stalpi + turnuri de ceata + consola si telefon SMURD.</li>
+              <li><strong>Faza 2 (cu flota de drone):</strong> autorizare <strong>AACR</strong> in categoria Specifica pe baza analizei de risc <strong>SORA</strong>.</li>
+              <li><strong>Responsabilitate clara:</strong> AI-ul are rol strict de asistenta; decizia medicala apartine exclusiv operatorului SMURD.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Model de business -->
+    <section class="slide" data-index="6" aria-label="Slide 7: Model de business">
+      <div class="interior">
+        <div class="antet-slide">
+          <p class="supratitlu">07 / Model de business - Cine plateste si de ce</p>
+          <h2>Organizatorul plateste un serviciu sezonier, nu cumpara flota</h2>
+        </div>
+
         <div class="grila-3">
-          <article class="card pilon">
-            <div class="pilon-cap">
-              <span class="cerc albastru">01</span>
-              <h3>Detectie</h3>
-            </div>
-            <p>
-              6 drone termice pe sectoare + 2 rezerve in docuri calculeaza harta de risc: <strong>50% WBGT + 30% densitate + 20% stationare</strong>.
-              Schimb din zbor sub 30% baterie, rezerva +15%, geofence 5 m.
-            </p>
-            <p class="cifra numar">Acoperire multime 99,8% (min 96%) · Vant &gt; 12 m/s -> la sol</p>
+          <article class="card accent">
+            <span class="eticheta">Client platitor</span>
+            <h3>Organizatorul festivalului</h3>
+            <p class="meta">Contract B2B per editie (Safety-as-a-Service). Flota de 11 seturi este amortizata pe 8-12 festivaluri pe sezon.</p>
           </article>
+          <article class="card verde">
+            <span class="eticheta">Valoare imediata</span>
+            <h3>Risc medical si reputational redus</h3>
+            <p class="meta">Interventii mai rapide, preventie anti-strivire si argument solid in negocierea asigurarilor si avizelor ISU.</p>
+          </article>
+          <article class="card">
+            <span class="eticheta">Bonus operativ</span>
+            <h3>Raport de densitate si flux</h3>
+            <p class="meta">Raportul zilnic (raport.html) arata orele de varf si zonele fierbinti pentru optimizarea scenelor si barurilor.</p>
+          </article>
+        </div>
 
-          <article class="card pilon">
-            <div class="pilon-cap">
-              <span class="cerc portocaliu">02</span>
-              <h3>Ceata</h3>
-            </div>
-            <p>
-              Zonele rosii pornesc turnuri de ceata la sol amplasate matematic (<strong>greedy acoperire maxima</strong>). Dronele nu cara niciodata apa.
-              Peste <strong>3 oameni/m2</strong> ceata se blocheaza si apare alerta Deschideti culoar.
-            </p>
-            <p class="cifra numar">~4.600 m2 (tun 30 m) · Ecran LED scena + alerta culoar</p>
-          </article>
-
-          <article class="card pilon">
-            <div class="pilon-cap">
-              <span class="cerc verde">03</span>
-              <h3>Om in bucla</h3>
-            </div>
-            <p>
-              AI-ul doar semnaleaza persoanele culcate si nemiscate (&gt;= 3 min, risc &gt;= 40).
-              Operatorul SMURD vede livestream-ul si apasa <strong>Confirma</strong> sau <strong>Alarma falsa</strong>.
-              La confirmare, drona coboara la 8 m ca far (rosu/albastru + beep).
-            </p>
-            <p class="cifra">Fara recunoastere faciala · Misiune live spre echipaj SMURD</p>
-          </article>
+        <div class="banda-cheie">
+          Intrare rapida cu Faza 1 (camere fixe + turnuri + software), apoi upgrade la abonament complet cu flota autonoma de drone in Faza 2.
         </div>
       </div>
     </section>
 
-    <!-- Slide 4: Demo Live (0:55 - 2:55 | Darius & Martin) -->
-    <section class="slide" data-index="3" aria-label="Slide 4: Demo live">
+    <!-- Slide 8: Echipa si urmatorii pasi -->
+    <section class="slide" data-index="7" aria-label="Slide 8: Echipa si urmatorii pasi">
       <div class="interior">
-        <p class="supratitlu">0:55 - 2:55 · Darius &amp; Martin · Demo live (100.000 oameni, seed 42)</p>
-        <h2>3 ore de festival (12:00 - 15:00) si 4 ecrane conectate</h2>
-        <div class="grila-5">
-          <div class="pas-demo">
-            <span class="timp-pas numar">12:00 · Darius</span>
-            <h3>Decolare &amp; termic</h3>
-            <p>6 drone decoleaza pe sectoare, 10 turnuri greedy; tasta T arata harta termica.</p>
-          </div>
-          <div class="pas-demo">
-            <span class="timp-pas numar">12:32 · Darius</span>
-            <h3>Alarma falsa</h3>
-            <p>D2 verifica omul pe patura in soare: operatorul apasa Alarma falsa. Umbra nu da alerta.</p>
-          </div>
-          <div class="pas-demo">
-            <span class="timp-pas numar">13:00 / 13:31</span>
-            <h3>Ceata vs. culoar</h3>
-            <p>Bar 1 porneste ceata (-3 C) + ecran LED; Fata scenei (&gt;3/m2) cere Deschideti culoar.</p>
-          </div>
-          <div class="pas-demo">
-            <span class="timp-pas numar">13:36 · Martin</span>
-            <h3>Schimb din zbor</h3>
-            <p>D2 sub 30% -> D7 o schimba din zbor pe Sector 2. Rezerva +15%, acoperire 99,8%.</p>
-          </div>
-          <div class="pas-demo">
-            <span class="timp-pas numar">14:02 · Darius</span>
-            <h3>Far &amp; SMURD 7 min</h3>
-            <p>D6 la Bar 2, apel pe telefon -> Confirma -> far 8 m + echipaj SMURD 1 ajunge in 7 min.</p>
-          </div>
+        <div class="antet-slide">
+          <p class="supratitlu">08 / Echipa DMT si urmatorii pasi</p>
+          <h2>De la prototip functional la pilot real cu video live stream</h2>
         </div>
-        <div class="actiuni-slide">
-          <a class="link-buton primar" href="index.html">Deschide consola</a>
-          <a class="link-buton" href="telefon.html">Telefon juriu</a>
-          <a class="link-buton" href="echipaj.html">Echipaj SMURD</a>
-          <a class="link-buton" href="raport.html">Raport organizator</a>
-        </div>
-      </div>
-    </section>
 
-    <!-- Slide 5: Hardware, Legal & Rollout (2:55 - 3:35 | Martin) -->
-    <section class="slide" data-index="4" aria-label="Slide 5: Hardware si legal">
-      <div class="interior">
-        <p class="supratitlu">2:55 - 3:35 · Martin · Raport, hardware si cadru legal</p>
-        <h2>Hardware existent, siguranta zborului si adoptie in doua faze</h2>
         <div class="grila-2">
-          <article class="card">
-            <h3>Cifre reale (hardware &amp; telemetrie)</h3>
-            <ul class="lista-mica numar">
-              <li><strong>DJI Dock 3 + Matrice 4TD:</strong> 54 min zbor maxim (lab), 27 min incarcare 15-95%, termic 640x512, IP55.</li>
-              <li><strong>Tun de ceata la sol:</strong> raza ~30 m, acoperire ~4.600 m2 (tun 30 m).</li>
-              <li><strong>Dimensionare reala:</strong> ~7 drone + 7 docuri per 10 ha pentru acoperire continua.</li>
-              <li><strong>Telemetrie simulare:</strong> 10 zboruri, 39 km reali, 2 schimburi baterie, acoperire medie a multimii 99,8% (min 96%).</li>
+          <article class="card accent">
+            <h3>Urmatorii pasi</h3>
+            <ul class="lista">
+              <li><strong>Video live stream real:</strong> conectare flux video RTSP / WebRTC direct din DJI FlightHub 2 si camere termice reale in consola si pe telefonul SMURD.</li>
+              <li><strong>Pilot Faza 1:</strong> test in teren pe un festival de vara din Romania (camere termice fixe + turnuri + dispecerat).</li>
+              <li><strong>Autorizare si conformitate:</strong> dosar SORA la AACR, DPIA si clauza standard in termenii biletelor.</li>
             </ul>
           </article>
 
           <article class="card">
-            <h3>Adoptie sigura (GDPR si AACR)</h3>
-            <ul class="lista-mica">
-              <li><strong>Faza 1 (imediat):</strong> camere termice fixe + turnuri de ceata la sol + consola SMURD, fara aviz aviatic.</li>
-              <li><strong>Faza 2 (cu drone):</strong> flota autonoma dupa autorizare <strong>AACR</strong> in categoria Specifica (<strong>EU 2019/947</strong>).</li>
-              <li><strong>GDPR by design:</strong> evaluare <strong>DPIA</strong> obligatorie, fara recunoastere faciala, inregistrare doar la incident.</li>
-              <li><strong>Raport PDF:</strong> zone fierbinti, timpi echipaj SMURD si recomandari automate pentru ziua urmatoare.</li>
+            <h3>Echipa DMT si Disclosure HACKSTAGE</h3>
+            <ul class="lista">
+              <li><strong>Echipa:</strong> Darius &amp; Martin - construit la HACKSTAGE Bucuresti (12-13 Decembrie 2026), offline-first (Chrome si Safari).</li>
+              <li><strong>Librarii locale:</strong> MapLibre GL JS 5.24.1 (BSD-3), qrcode-generator 1.4.4 (MIT), Lucide (ISC), Inter (OFL).</li>
+              <li><strong>Unelte AI folosite:</strong> Claude, Gemini / Antigravity (agy), Codex si ChatGPT; date 100% fictive in simulare.</li>
             </ul>
           </article>
         </div>
-      </div>
-    </section>
 
-    <!-- Slide 6: Concluzie & Disclosure (3:35 - 4:00 | Darius) -->
-    <section class="slide" data-index="5" aria-label="Slide 6: Concluzie si disclosure">
-      <div class="interior">
-        <p class="supratitlu">3:35 - 4:00 · Darius · Concluzie</p>
-        <h2>Mai putine lesinuri, zero busculade, medici direct la pacient.</h2>
-        <div class="grila-2">
-          <article class="card accent-stanga">
-            <h3>Echipa DMT (Darius &amp; Martin)</h3>
-            <ul class="lista-mica">
-              <li>Construit integral la <strong>HACKSTAGE Bucuresti</strong> (12-13 Decembrie 2026), track Live &amp; Festivals.</li>
-              <li><strong>13 / 13 teste automate PASS</strong> (seed 42, 3 rulari identice, vant 13 m/s, geofence, rezerva baterie).</li>
-              <li>Functioneaza offline prin dublu-click pe <strong>prezentare.html</strong> in Chrome si Safari.</li>
-            </ul>
-          </article>
-
-          <article class="card">
-            <h3>Disclosure (transparenta)</h3>
-            <ul class="lista-mica">
-              <li><strong>Librarii:</strong> niciuna (HTML, CSS si JavaScript pur; zero chei API in cod; releu public ntfy.sh fara cheie).</li>
-              <li><strong>Unelte AI:</strong> Claude Code, Gemini / Antigravity si Codex pentru cod, review si documentatie.</li>
-              <li><strong>Media AI:</strong> clipurile b-roll generate cu Veo sunt etichetate "Generat cu AI (Veo)".</li>
-              <li><strong>Date:</strong> exclusiv fictive in simulare, fara fete, voci, nume reale sau muzica terti.</li>
-            </ul>
-          </article>
-        </div>
-        <div class="actiuni-slide">
-          <a class="link-buton primar" href="prezentare.html">Pagina de start</a>
-          <a class="link-buton" href="tests/run.html">Teste 13/13</a>
-          <a class="link-buton" href="raport.html">Raport PDF</a>
+        <div class="actiuni">
+          <a class="buton-link primar" href="harta.html?prezentare=1">Porneste demo 3D</a>
+          <a class="buton-link" href="prezentare.html">Pagina de start</a>
+          <a class="buton-link" href="raport.html">Raport PDF</a>
         </div>
       </div>
     </section>
@@ -632,8 +705,8 @@ body { display: flex; flex-direction: column; }
 
   <footer class="bara-jos" aria-label="Navigare slide-uri">
     <div class="stanga-jos">
-      <span id="contor" class="numar">1 / 6</span>
-      <span class="indiciu">Sageti stanga / dreapta · Taste 1-6 · F pentru ecran complet</span>
+      <span id="contor" class="numar">1 / 8</span>
+      <span class="indiciu">Sageti stanga/dreapta - Taste 1-8 - F ecran complet</span>
     </div>
     <div id="puncte" class="puncte" role="group" aria-label="Alege slide"></div>
     <div class="controles-jos">
@@ -644,58 +717,63 @@ body { display: flex; flex-direction: column; }
   </footer>
 
   <script>
-    const slideuri = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-    const contor = document.getElementById('contor');
-    const baraPuncte = document.getElementById('puncte');
-    const butonInapoi = document.getElementById('buton-inapoi');
-    const butonInainte = document.getElementById('buton-inainte');
-    const butonFullscreen = document.getElementById('buton-fullscreen');
-    let curent = 0;
+    // Navigare simpla pe slide-uri (sageti, Space, 1-8, F fullscreen).
+    (function () {
+      'use strict';
 
-    function construiestePuncte() {
-      baraPuncte.innerHTML = slideuri.map(function (_, i) {
-        return '<button type="button" class="punct-nav" data-idx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
-      }).join('');
-      baraPuncte.addEventListener('click', function (e) {
-        if (e.target.dataset.idx !== undefined) arataSlide(Number(e.target.dataset.idx));
-      });
-    }
+      const slideuri = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      const contor = document.getElementById('contor');
+      const baraPuncte = document.getElementById('puncte');
+      const butonInapoi = document.getElementById('buton-inapoi');
+      const butonInainte = document.getElementById('buton-inainte');
+      const butonFullscreen = document.getElementById('buton-fullscreen');
+      let curent = 0;
 
-    function arataSlide(index) {
-      curent = Math.max(0, Math.min(slideuri.length - 1, index));
-      slideuri.forEach(function (s, i) { s.classList.toggle('activ', i === curent); if (i === curent) s.scrollTop = 0; });
-      document.querySelectorAll('.punct-nav').forEach(function (p, i) { p.classList.toggle('activ', i === curent); });
-      contor.textContent = (curent + 1) + ' / ' + slideuri.length;
-      butonInapoi.disabled = curent === 0;
-      butonInainte.disabled = curent === slideuri.length - 1;
-    }
-
-    function comutaFullscreen() {
-      const el = document.documentElement;
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        return;
+      function construiestePuncte() {
+        baraPuncte.innerHTML = slideuri.map(function (_, i) {
+          return '<button type="button" class="punct-nav" data-idx="' + i + '" aria-label="Slide ' + (i + 1) + '"></button>';
+        }).join('');
+        baraPuncte.addEventListener('click', function (e) {
+          if (e.target.dataset.idx !== undefined) arataSlide(Number(e.target.dataset.idx));
+        });
       }
-      if (el.requestFullscreen) el.requestFullscreen();
-      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-    }
 
-    butonInapoi.addEventListener('click', function () { arataSlide(curent - 1); });
-    butonInainte.addEventListener('click', function () { arataSlide(curent + 1); });
-    butonFullscreen.addEventListener('click', comutaFullscreen);
+      function arataSlide(index) {
+        curent = Math.max(0, Math.min(slideuri.length - 1, index));
+        slideuri.forEach(function (s, i) { s.classList.toggle('activ', i === curent); if (i === curent) s.scrollTop = 0; });
+        document.querySelectorAll('.punct-nav').forEach(function (p, i) { p.classList.toggle('activ', i === curent); });
+        contor.textContent = (curent + 1) + ' / ' + slideuri.length;
+        butonInapoi.disabled = curent === 0;
+        butonInainte.disabled = curent === slideuri.length - 1;
+      }
 
-    document.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arataSlide(curent + 1); }
-      if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); arataSlide(curent - 1); }
-      if (e.key === 'Home') arataSlide(0);
-      if (e.key === 'End') arataSlide(slideuri.length - 1);
-      if (e.key === 'f' || e.key === 'F') comutaFullscreen();
-      if (e.key >= '1' && e.key <= String(slideuri.length)) arataSlide(Number(e.key) - 1);
-    });
+      function comutaFullscreen() {
+        const el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          if (document.exitFullscreen) document.exitFullscreen();
+          else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+          return;
+        }
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+      }
 
-    construiestePuncte();
-    arataSlide(0);
+      butonInapoi.addEventListener('click', function () { arataSlide(curent - 1); });
+      butonInainte.addEventListener('click', function () { arataSlide(curent + 1); });
+      butonFullscreen.addEventListener('click', comutaFullscreen);
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); arataSlide(curent + 1); }
+        if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); arataSlide(curent - 1); }
+        if (e.key === 'Home') arataSlide(0);
+        if (e.key === 'End') arataSlide(slideuri.length - 1);
+        if (e.key === 'f' || e.key === 'F') comutaFullscreen();
+        if (e.key >= '1' && e.key <= String(slideuri.length)) arataSlide(Number(e.key) - 1);
+      });
+
+      construiestePuncte();
+      arataSlide(0);
+    })();
   </script>
 </body>
 </html>
