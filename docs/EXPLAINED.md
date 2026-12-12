@@ -387,7 +387,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - Ce: in loc de buline galbene, riscul e acum un camp termic continuu (albastru rece -> cyan -> verde -> galben -> rosu fierbinte), ca o camera termica adevarata. Fiecare sub-celula de 3 m are greutatea scorului ei, iar MapLibre le topeste intr-o singura pata.
 - Test: harta.html, Start, la x120 vezi cum groapa din fata scenei si barurile se inrosesc.
 
-## 16:40  B  harta-ui.js + harta.css  carduri de control-room peste harta 3D
+## 16:20  B  harta-ui.js + harta.css  carduri de control-room peste harta 3D
 - **What changed:** Pe harta.html, antetul mare, panoul lateral si bara demo sunt ascunse. In locul lor sunt carduri mici de sticla care plutesc peste harta: pastila de status sus (ceas, temperatura, WBGT, acoperire, drone in aer), cardul Flota sus stanga (bara de baterie pe drona, click = camera o urmareste), legenda de risc si jurnalul de 3 linii jos stanga, plus viteza si vederile jos dreapta. Alerta intra din dreapta cu livestream si butoanele Confirma (rosu) si Alarma falsa. Mesajele scurte (turn pornit, echipaj trimis, rezolvat) apar ca toast-uri sub pastila.
 - **Why:** spec-ul UI (docs/ui-spec.md 2-5): harta e produsul, panourile doar plutesc peste ea, ca la Find My si FlightHub.
 - **Test it:** dublu-click pe harta.html, Porneste demo. Click pe D1 in Flota: camera zboara la ea. La ~12:35 cardul de alerta intra din dreapta. Merge la 1440x900 si la 1280x800 (acolo vederile raman doar cu iconite).
@@ -400,7 +400,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:45: campul vizual al dronelor
 - Ce: fiecare drona in zbor are pe sol urma camerei termice (dreptunghi albastru punctat, ~50 x 40 m reali, din altitudine 40 m si unghi 64 grade, senzor 640x512), rotita dupa directia de zbor. Harta termica apare doar unde a privit o drona si ramane 30 min sim, deci se vede cum flota "picteaza" festivalul. Caldura e mai neteda (raza mai mare, contrast mai mare).
 - Test: harta.html, Start, x120: urmele albastre maturand sectoarele, caldura aparand in urma lor.
-## 17:00  B  scena3d.js  festivalul in 3D low-poly
+## 16:28  B  scena3d.js  festivalul in 3D low-poly
 - **What changed:** Un fisier nou care construieste festivalul din cutii 3D gri-grafit pe harta MapLibre: scena mare (podea 3 m, truss pana la 18 m, perete LED 24x10 m care trece lent prin mov, magenta si albastru, ecrane pe aripi, boxe line array), scenele B si C, turnul FOH, bariera, barurile cu acoperis, crucea rosie pe cortul medical, copertinele, roata panoramica, poarta, gardul de 2 m si copacii low-poly. Lumina e de seara. Volumele simple din harta.js (cutia scenei, barurile, copacii) sunt ascunse, nu sterse.
 - **Why:** harta 3D trebuie sa arate ca un festival real vazut de sus, calm, cu un singur punct luminos (scena).
 - **Test it:** dublu-click pe harta.html. Scena mare e jos in centru, cu peretele LED colorat. Dai zoom out: truss-ul, boxele si copertinele dispar treptat sub zoom 16, volumele mari raman.
@@ -418,7 +418,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:05: turnurile de ceata se vad pe harta 3D
 - Ce: un turn pornit are acum nor de ceata turcoaz (#5EF2E0) pe raza lui, cu margine difuza, iar turnul insusi se aprinde turcoaz. Campul vizual al dronelor ramane albastru (#0A84FF), deci nu se mai confunda.
-## 17:20  B  harta-ui.js + harta.css  liquid glass + cardul Analiza
+## 16:36  B  harta-ui.js + harta.css  liquid glass + cardul Analiza
 - **What changed:** Cardurile de pe harta.html arata acum ca sticla Apple (blur 24, saturatie 180, colturi de 20 px). Doar cardurile primesc click-uri; oriunde altundeva tragi, rotesti si maresti harta liber. Vederile (Ansamblu / Urmarire / Drona / Termic) sunt jos in centru. Jos in stanga e un card Analiza care se strange cu un click: legenda Scazut -> Ridicat, ora de varf (cand a fost cea mai mare densitate si cat), totalul de vizitatori si un grafic mic cu densitatea maxima din ultimele 60 de minute de simulare, cu pragul de strivire (3 oameni/m2) punctat.
 - **Why:** juriul vede harta mare si libera, iar cifrele de analiza raman la un click distanta.
 - **Test it:** harta.html, Porneste demo. Trage si roteste harta printre carduri. Click pe Analiza: se deschide graficul. Pe ecrane mici (sub 860 px inaltime) porneste strans.
@@ -429,13 +429,13 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:25: inel de drona in vederea generala + harta centrata
 - Ce: modelele 3D raman la orice zoom; cand harta e departe (zoom sub 17.5) peste fiecare drona apare un inel albastru discret si eticheta, iar farul pulseaza rosu/albastru. Vederea generala lasa loc in stanga pentru cardul Flota si jos pentru bara de vederi, deci festivalul sta in centrul spatiului liber.
-## 17:55  B  drona.js + harta-ui.js  benzi in interiorul gardului, fara acoperisuri; UI mai usor
+## 16:52  B  drona.js + harta-ui.js  benzi in interiorul gardului, fara acoperisuri; UI mai usor
 - **What changed:** Benzile in zig-zag ale dronelor nu mai ating marginea hartii: raman la 6 m in interiorul gardului si intorc la marginea sectorului. O banda care ar trece peste acoperisul scenei sau al cortului medical se opreste inainte (cu 5 m marja, ca la geofence). Zona de sub acoperis si din spatele lui pana la gard (backstage, fara public) nu mai intra in calculul acoperirii. In harta-ui.js cardurile scriu in pagina doar cand o valoare chiar s-a schimbat (tin minte ultima valoare), iar graficul se redeseneaza doar la o masuratoare noua.
 - **Why:** dronele nu zboara peste scena/cort si nici la gard; browserul lucreaza mai putin la fiecare pas (10/s).
 - **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,2%). Pe harta.html liniile punctate ale dronelor nu mai urca peste scena.
 - **Key words:** `capeteBanda` (de unde pana unde merge o banda la un x dat), `faraPublic` (ce nu se numara la acoperire), `seSchimba` (harta-ui.js: scrie doar ce s-a schimbat).
 
-## 18:15  B  drona.js  dronele patruleaza unde e multimea
+## 16:57  B  drona.js  dronele patruleaza unde e multimea
 - **What changed:** Fiecare drona isi pastreaza sectorul (fasia verticala), dar face zig-zag doar peste dreptunghiul din fasie unde e lumea: zonele de public din lume.js (in fata scenelor, la baruri, food court, iarba din stanga) plus orice celula cu peste 0,5 oameni/m2. Marginile goale ale festivalului sunt traversate doar in drum. La fiecare 10 minute sim traseul se recalculeaza dupa unde e multimea acum. "Acoperire" inseamna acum cati oameni din multime au fost vazuti de o camera in ultimul ciclu, nu cata suprafata.
 - **Why:** Darius: dronele trebuie sa stea deasupra oamenilor, nu deasupra iarbei goale. Ciclurile sunt mai scurte, deci fiecare om e vazut mai des.
 - **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,8%). Pe harta, dronele din sectoarele scenei A raman in fata scenei. Demo-ul e intreg: alarma falsa 12:32, schimb D2 -> D7 13:36-13:40, persoana cazuta 14:02, Rezolvat 14:12.
