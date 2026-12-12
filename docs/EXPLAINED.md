@@ -526,3 +526,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **What changed:** Harta trimite pe canalul echipajului starea tuturor echipajelor (unde sunt, daca merg spre un pacient si spre ce zona), doar cand se schimba ceva. In aplicatia SMURD, prima fila "Echipaje" arata harta cu fiecare echipaj si linia spre pacient, plus lista: "In drum spre Bar 2, 114 m" (rosu) / "Disponibil" (verde).
 - **Test it:** deschide harta.html si echipaj.html (cu cheia) in doua taburi, apasa Start pe harta: fila Echipaje arata SMURD 1 si SMURD 2 in cort; dupa Confirma la persoana cazuta, unul apare "In drum spre ...".
 - **Key words:** `trimiteEchipaje` (harta-ui.js), `primesteMesaj` + `deseneazaEchipaje` (echipaj.js).
+
+## 22:00  B  lume.js + harta.js + harta-markeri.css + harta-ui.js + echipaj.js  4 echipaje SMURD live, abur la turnuri
+- **What changed:** Simularea are 4 echipaje SMURD: 2 in cortul medical, SMURD 3 la postul de prim ajutor Scena A, SMURD 4 la postul Scena B. Pe harta 3D se vad live, cu eticheta S1..S4 (doar cele din cort sunt ascunse); dupa ce predau pacientul, se intorc la post. Aplicatia SMURD (fila Echipaje) primeste pozitiile la fiecare schimbare si, cat merge cineva, la 2 s. Cand porneste un turn de racire ies cateva bucle de abur (~3 s), ca apa pe metal incins.
+- **Test it:** harta.html, Start: S3 si S4 se vad langa scene; cand porneste un turn (in jurnal "Turn de racire Tx pornit") ies buclele de abur. Medicii tot ajung in 7 min (testele 13/13).
+- **Key words:** `BAZE_ECHIPAJE` + `pasMedic` (lume.js), `pufAbur` (harta.js), `trimiteEchipaje` (harta-ui.js).

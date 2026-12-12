@@ -109,6 +109,28 @@ body.harta-3d #start { inset: 0; width: 100%; height: 100%; border-radius: inher
 .eticheta-racire span { color: rgba(235, 235, 245, 0.75); }
 .eticheta-racire::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 70px; background: rgba(94, 242, 224, 0.7); }
 
+/* Abur cand porneste un turn (harta.js pufAbur): bucle albe, estompate, care urca si se risipesc in ~3 s, ca apa pe metal incins */
+.abur { width: 120px; height: 140px; pointer-events: none; }
+.abur span { position: absolute; bottom: 0; left: 50%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(220, 240, 245, 0.45) 45%, rgba(255, 255, 255, 0) 70%);
+  filter: blur(3px); opacity: 0; animation: abur 2.6s ease-out forwards; }
+.abur span:nth-child(1) { --dx: -38px; animation-delay: 0s; }
+.abur span:nth-child(2) { --dx: 26px; animation-delay: 0.15s; }
+.abur span:nth-child(3) { --dx: -10px; animation-delay: 0.3s; }
+.abur span:nth-child(4) { --dx: 44px; animation-delay: 0.45s; }
+.abur span:nth-child(5) { --dx: -48px; animation-delay: 0.6s; }
+.abur span:nth-child(6) { --dx: 12px; animation-delay: 0.75s; }
+.abur span:nth-child(7) { --dx: -22px; animation-delay: 0.9s; }
+@keyframes abur {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  20% { opacity: 0.9; }
+  60% { transform: translate(calc(var(--dx) * 0.6), -70px) scale(1.4) rotate(40deg); }
+  100% { opacity: 0; transform: translate(var(--dx), -130px) scale(2.4) rotate(90deg); }
+}
+@media (prefers-reduced-motion: reduce) { .abur { display: none; } }
+.marker.echipaj .id { position: absolute; top: 26px; padding: 1px 6px; font: 600 11px/1.4 Inter, system-ui, sans-serif; color: #fff;
+  background: rgba(255, 69, 58, 0.9); border-radius: 6px; white-space: nowrap; }
+
 /* Investigheaza: termic si optic unul langa altul (investigatie.js); comutatorul Termic/Optic din camera.js nu mai e nevoie */
 .investigatie-imagine .camere { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; height: 100%; }
 .investigatie-imagine .camera { position: relative; min-width: 0; overflow: hidden; border-radius: 10px; background: #000; }

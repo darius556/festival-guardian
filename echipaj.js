@@ -239,7 +239,8 @@ const FILE = {
       '<canvas id="harta-echipaje" width="1000" height="600" role="img" aria-label="Harta: unde sunt echipajele si spre ce pacient merg"></canvas>' +
       '<ul class="lista">' + date.echipe.map(function (e) {
         const l = live.find(function (x) { return x.id === e.id; });
-        const stareText = !l ? 'Fara pozitie live' : l.stare === 'drum' ? 'In drum spre ' + l.zona + ', ' + metri(l, { x: l.tx, y: l.ty }) + ' m' : 'Disponibil';
+        const stareText = !l ? 'Fara pozitie live' : l.stare === 'drum' ? 'In drum spre ' + l.zona + ', ' + metri(l, { x: l.tx, y: l.ty }) + ' m' :
+          l.stare === 'intoarcere' ? 'Revine la post, ' + metri(l, { x: l.tx, y: l.ty }) + ' m' : 'Disponibil';
         return '<li><div><strong>' + text(e.id) + '</strong><small>' + text(e.componenta) + '</small><small>' + text(e.vehicul) + ' · ' + text(e.radio) + '</small></div>' +
           '<span class="dreapta ' + (l && l.stare === 'drum' ? 'in-drum' : l ? 'liber' : '') + '">' + text(stareText) + '</span></li>';
       }).join('') + '</ul>';
@@ -380,7 +381,7 @@ function deseneazaEchipaje() {
   ctx.font = '700 24px Inter, system-ui, sans-serif';
   (echipajeLive ? echipajeLive.echipaje : []).forEach(function (e, i) {
     const p = peCanvas(e);
-    if (e.stare === 'drum') {
+    if (e.stare !== 'liber') {
       const t = peCanvas({ x: e.tx, y: e.ty });
       ctx.beginPath();
       ctx.moveTo(p.x, p.y);
@@ -390,7 +391,7 @@ function deseneazaEchipaje() {
       ctx.setLineDash([12, 10]);
       ctx.stroke();
       ctx.setLineDash([]);
-      cerc(ctx, t, 12, CULORI.rosu);
+      if (e.stare === 'drum') cerc(ctx, t, 12, CULORI.rosu); // la intoarcere linia duce doar spre post
     }
     cerc(ctx, p, 14, '#ffffff');
     cerc(ctx, p, 10, CULORI.albastru);

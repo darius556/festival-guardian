@@ -70,6 +70,9 @@ const ICON_AMBULANTA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="no
 
 const ICON_AVERTIZARE = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>';
 const OPACITATE_ZONA_DENSA = 0.28;
+const DURATA_ABUR_MS = 3200;         // ms: buclele de abur cand porneste un turn (apa pe metal incins), apoi dispar
+const BUCLE_ABUR = 7;                 // cate bucle de abur se ridica
+const DISTANTA_IN_CORT_HARTA = 6;     // m harta: echipajul mai aproape de cortul medical e 'in cort' (ascuns sub cort)
 const DECALAJ_ETICHETA = [0, -70];    // px: eticheta "Estimare multime" sta deasupra zonei dense, legata cu o linie
 
 const PERSPECTIVE = [                // butoanele de perspectiva: zona (m harta) + unghi; vederea generala e butonul Ansamblu (consiliu: fara duplicat 'Tot')
@@ -302,12 +305,22 @@ function actualizeazaEticheteRacire(m) {
     const cheie = 'racire-' + t.id;
     if (!t.pornit) { if (markeri[cheie]) { markeri[cheie].remove(); delete markeri[cheie]; } return; }
     if (!markeri[cheie]) {
+      pufAbur(m, t);
       const el = document.createElement('div');
       el.className = 'eticheta-racire';
       markeri[cheie] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: DECALAJ_ETICHETA }).setLngLat(metriInLngLat(t.x, t.y)).addTo(m);
     }
     markeri[cheie].getElement().innerHTML = textRacire(t);
   });
+}
+
+// Turnul tocmai a pornit: cateva bucle de abur se ridica si dispar in ~3 s (efect doar vizual, harta-markeri.css .abur)
+function pufAbur(m, t) {
+  const el = document.createElement('div');
+  el.className = 'abur';
+  el.innerHTML = new Array(BUCLE_ABUR + 1).join('<span></span>');
+  const marker = new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat(metriInLngLat(t.x, t.y)).addTo(m);
+  setTimeout(function () { marker.remove(); }, DURATA_ABUR_MS);
 }
 
 // ---------- oameni, turnuri pornite, trasee, umbre
@@ -432,9 +445,11 @@ function actualizeazaMarkeri() {
     marker.getElement().addEventListener('click', function () { anuntaSelectia({ tip: 'alerta', id: a.id }); });
     return marker;
   });
-  const medici = Festival.medici.map(function (m, i) { return { id: 'M' + i, x: m.x, y: m.y, tinta: m.tinta }; });
-  sincronizeazaMarkeri(markeri.medici, medici, function () { return creeazaMarker('echipaj', ICON_AMBULANTA, [LNG0, LAT0]); },
-    function (marker, m) { marker.getElement().classList.toggle('in-cort', !m.tinta); });
+  // echipajele SMURD live: ascunse doar cat stau in cort; cele de la posturi si cele in drum se vad cu numele lor
+  const cort = Festival.harta.cort, cx = cort.x + cort.w / 2, cy = cort.y + cort.h / 2;
+  const medici = Festival.medici.map(function (m, i) { return { id: 'M' + i, nume: m.id.replace('Echipaj SMURD ', 'S'), x: m.x, y: m.y, tinta: m.tinta }; });
+  sincronizeazaMarkeri(markeri.medici, medici, function (m) { return creeazaMarker('echipaj', ICON_AMBULANTA + '<span class="id">' + m.nume + '</span>', [LNG0, LAT0]); },
+    function (marker, m) { marker.getElement().classList.toggle('in-cort', !m.tinta && Math.hypot(m.x - cx, m.y - cy) < DISTANTA_IN_CORT_HARTA); });
 }
 
 // ---------- camera (citeste Festival.camera, setat de camera.js / taste / ?auto=1)

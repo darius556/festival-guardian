@@ -50,7 +50,9 @@
   let ultimaLinieJurnal = -1;
   const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
   let varf = { min: null, valoare: 0 };
+  const PERIOADA_POZITII_MS = 2000;     // ms: cat merge un echipaj, pozitia lui pleaca spre aplicatia SMURD cel mult o data la 2 s
   const DISTANTA_CARDURI = 8;          // px intre cardul Echipaj si cardul de alerta de sub el
+  let ultimaTrimitereEchipaje = 0;
   const ultimeleValori = {};            // cheie -> ultima valoare scrisa in DOM: scriem doar cand se schimba
 
   function icon(nume, marime) {
@@ -152,22 +154,26 @@
   function actualizeazaEchipaj() {
     Festival.medici.forEach(function (m, i) {
       const a = m.tinta, distanta = a && Math.round(Math.hypot(m.x - a.x, m.y - a.y) * Festival.cfg.SCARA);
-      scrieText('ui-echipaj-' + i, !a ? 'Disponibil' : a.stare === 'rezolvat' ? 'Pacient preluat' :
+      scrieText('ui-echipaj-' + i, !a ? (m.intoarcere ? 'Revine la post' : 'Disponibil') : a.stare === 'rezolvat' ? 'Pacient preluat' :
         raspunsEchipaj ? raspunsEchipaj.replace(/^SMURD \d+ /, '') : 'In misiune, ' + distanta + ' m');
     });
   }
 
   // Seful SMURD vede in echipaj.html toate echipajele: la fiecare schimbare (pleaca / ajunge) trimitem pe canalul echipajului
-  // 'echipaje:' + JSON [{ id, stare: liber|drum, x, y, tx, ty, zona }] (m harta, ca in lume.js). Doar la schimbare: ntfy public are limita zilnica.
+  // 'echipaje:' + JSON [{ id, stare: liber|drum|intoarcere, x, y, tx, ty, zona }] (m harta, ca in lume.js).
+  // La fiecare schimbare de stare si, cat merge cineva, pozitia la cel mult PERIOADA_POZITII_MS: ntfy public are limita zilnica.
   function trimiteEchipaje() {
     if (document.getElementById('start')) return; // inainte de Start nu trimitem nimic
     const lista = Festival.medici.map(function (m) {
-      const a = m.tinta;
-      return { id: m.id.replace('Echipaj ', ''), stare: a ? 'drum' : 'liber', x: Math.round(m.x), y: Math.round(m.y),
-        tx: a ? Math.round(a.x) : null, ty: a ? Math.round(a.y) : null, zona: a ? zonaLanga(a.x, a.y) : null };
+      const spre = m.tinta || (m.intoarcere ? m.baza : null);
+      return { id: m.id.replace('Echipaj ', ''), stare: m.tinta ? 'drum' : m.intoarcere ? 'intoarcere' : 'liber', x: Math.round(m.x), y: Math.round(m.y),
+        tx: spre ? Math.round(spre.x) : null, ty: spre ? Math.round(spre.y) : null, zona: m.tinta ? zonaLanga(m.tinta.x, m.tinta.y) : null };
     });
     const semnatura = JSON.stringify(lista.map(function (e) { return [e.id, e.stare, e.zona]; }));
-    if (!seSchimba('echipaje-trimise', semnatura)) return;
+    const inMers = lista.some(function (e) { return e.stare !== 'liber'; });
+    const schimbare = seSchimba('echipaje-trimise', semnatura);
+    if (!schimbare && !(inMers && Date.now() - ultimaTrimitereEchipaje >= PERIOADA_POZITII_MS)) return;
+    ultimaTrimitereEchipaje = Date.now();
     const mesaj = 'echipaje:' + JSON.stringify({ ora: ora(Festival.timp.min), echipaje: lista });
     if (canalLocal) canalLocal.postMessage(mesaj);
     fetch(SUBIECT_ECHIPAJ, { method: 'POST', body: mesaj }).catch(function () {}); // fara net, demo-ul merge mai departe

@@ -25,7 +25,11 @@ const SANSA_SCHIMBA_DIRECTIA = 0.02; // probabilitate/pas ca un punct sa isi sch
 const TEMP_START = 28;               // grade C la 12:00 (AGENTS.md sect. 6)
 const TEMP_FINAL = 36;               // grade C la 15:00 (AGENTS.md sect. 6)
 const UMIDITATE_START = 45;          // % RH constanta pe durata dupa-amiezii (AGENTS.md sect. 6)
-const NR_ECHIPAJE = 2;               // echipaje SMURD stationate in cortul medical
+const BAZE_ECHIPAJE = [                // echipajele SMURD si unde stau (m harta): 2 in cortul medical, cate unul la posturile de prim ajutor ale scenelor
+  null, null,                           // null = centrul cortului medical
+  { x: 136, y: 16 },                    // post prim ajutor Scena A (acelasi loc ca in datele SMURD criptate)
+  { x: 118, y: 80 }                     // post prim ajutor Scena B
+];
 const VITEZA_MEDIC = 4;              // m/s harta (calibrat la x120: ~7 min sim cort -> Bar 2)
 const DISTANTA_AJUNS = 2;            // m harta (6 m reali): raza de sosire la pacient
 const SCENA = { x: 70, y: 0, w: 60, h: 12 };            // m harta
@@ -189,9 +193,10 @@ function ruleazaScenariu() {
 
 function creeazaMedici() {
   const c = Festival.harta.cort;
-  for (let i = 0; i < NR_ECHIPAJE; i++) {
-    Festival.medici.push({ id: 'Echipaj SMURD ' + (i + 1), x: c.x + c.w / 2, y: c.y + c.h / 2, tinta: null });
-  }
+  BAZE_ECHIPAJE.forEach(function (b, i) {
+    const baza = b || { x: c.x + c.w / 2, y: c.y + c.h / 2 };
+    Festival.medici.push({ id: 'Echipaj SMURD ' + (i + 1), x: baza.x, y: baza.y, baza: baza, tinta: null, intoarcere: false });
+  });
 }
 
 function minuteDeLa(t) {
@@ -205,25 +210,35 @@ function trimiteMedici() {
     if (!liberi.length) return;
     liberi.sort(function (m1, m2) { return Math.hypot(m1.x - a.x, m1.y - a.y) - Math.hypot(m2.x - a.x, m2.y - a.y); });
     liberi[0].tinta = a;
+    liberi[0].intoarcere = false;
     Festival.log(liberi[0].id + ' pleaca spre pacient');
   });
 }
 
-function mutaMedic(m, dt) {
-  if (!m.tinta) return;
-  const dx = m.tinta.x - m.x;
-  const dy = m.tinta.y - m.y;
+// Un pas spre punct; intoarce true cand echipajul a ajuns
+function pasMedic(m, punct, dt) {
+  const dx = punct.x - m.x;
+  const dy = punct.y - m.y;
   const d = Math.hypot(dx, dy);
   // Scalat cu viteza ceasului zilei ca durata sa ramana ~7 min sim la orice viteza (x1..x120)
   const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE * Festival.timp.viteza / VITEZA_ZI_START);
   if (d > 0) { m.x += dx / d * pas; m.y += dy / d * pas; }
-  if (d - pas > DISTANTA_AJUNS) return;
+  return d - pas <= DISTANTA_AJUNS;
+}
+
+function mutaMedic(m, dt) {
+  if (!m.tinta) {
+    if (m.intoarcere && pasMedic(m, m.baza, dt)) m.intoarcere = false; // dupa predarea pacientului, inapoi la post
+    return;
+  }
+  if (!pasMedic(m, m.tinta, dt)) return;
   const a = m.tinta;
   a.stare = 'rezolvat';
   a.tAjuns = Festival.timp.min;
   const tGasit = a.tGasit || a.tNou;
   Festival.log('Rezolvat: gasit in ' + Math.round(tGasit - a.tNou) + ' min, medici in ' + minuteDeLa(a.tConfirmat || tGasit) + ' min');
   m.tinta = null;
+  m.intoarcere = true;
 }
 
 function pasLume(dt) {
