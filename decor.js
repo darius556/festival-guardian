@@ -1,5 +1,5 @@
 // decor.js: aspectul hartii ca festival noaptea, vazut de sus, si stratul de caldura neted.
-// Citeste: cfg, harta, turnuri, oameni, zone. Scrie: Festival.decor.
+// Citeste: cfg, harta, turnuri, zone, alerte, drone, timp. Scrie: Festival.decor.
 // dispecerat.js: fundal(ctx) in loc de teren/grila/locuri, caldura(ctx) in loc de zone, legenda(ctx) dupa camera.gata.
 
 const CULOARE_NOAPTE = '#0b0f14';               // pamant noaptea
@@ -12,24 +12,37 @@ const LUMINA_BAR = 'rgba(255,170,60,0.40)';
 const CULOARE_UMBRA = 'rgba(120,160,200,0.10)';
 const CULOARE_CORT = '#2a1416';
 const LUMINA_CORT = 'rgba(255,70,70,0.25)';
-const ROATA = { x: 12, y: 14, r: 9 };           // roata panoramica, m
+const ROATA = { x: 189, y: 28, r: 8 };           // roata panoramica, m
 const LUMINA_ROATA = 'rgba(180,120,255,0.55)';
 const SPITE_ROATA = 12;
-const CULOARE_CEATA_TURN = 'rgba(140,200,255,0.18)';
 const RAZA_CEATA = 30;                          // m, ca in risc.js
-const REZOLUTIE_CALDURA = 2;                    // m pe pixel in stratul de caldura
-const RAZA_PATA = 6;                            // m, cat se intinde caldura unui punct
-const OPACITATE_CALDURA = 0.6;
-const PRAG_CALDURA = 18;                        // sub atata intensitate nu coloram (fara purici peste tot)
-const GRADIENT_CALDURA = [[0, '#1e3cff'], [0.3, '#8a2be2'], [0.55, '#22c55e'], [0.78, '#facc15'], [1, '#ef4444']];
+const SCOR_INVIZIBIL = 30;                        // sub acest scor celula ramane noaptea curata
+const OPACITATE_CELULA = 0.6;                     // opacitatea unei celule cu scor 100
+const CULOARE_GRILA_FINA = 'rgba(200,215,230,0.10)';
+const CULOARE_GRILA_GROASA = 'rgba(200,215,230,0.22)';
+const CELULE_PE_SECTOR = 5;                       // linie mai groasa la fiecare 50 m
+// aliniat cu pragurile din risc.js: sub 40 verde, 40-70 galben, peste 70 rosu
+const GRADIENT_CALDURA = [[0, '#1e3cff'], [0.2, '#8a2be2'], [0.38, '#22c55e'], [0.55, '#facc15'], [0.72, '#ef4444'], [1, '#ef4444']];
+const PICATURI_PE_INEL = 28;                      // picaturi pe un inel de ceata
+const INELE_CEATA = 3;                            // inele care pleaca din turn, unul dupa altul
+const VITEZA_CEATA = 0.6;                         // cat de repede se extind inelele (pe minut sim)
+const CULOARE_PICATURA = 'rgba(150,210,255,0.9)';
+const RAZA_PICATURA = 2.5;                        // px
+const RAZA_TURN_DECOR = 9;                        // px, iconita turnului
+const CULOARE_TURN_OPRIT = '#5d6b7a';
+const CULOARE_TURN_PORNIT = '#8fd0ff';
+const FEREASTRA_PROTOCOL = 20;                    // minute sim cat ramane afisat un protocol dupa ce a inceput
+const PROTOCOALE = [
+  { cheie: 'caldura', nume: 'Harta de caldura', text: 'Dronele patruleaza pe benzi si masoara caldura si aglomeratia pe fiecare celula de 10 x 10 m' },
+  { cheie: 'ceata', nume: 'Turn de ceata', text: 'Zona rosie, densitate sub 3 oameni/m2: turnul cel mai apropiat porneste ceata' },
+  { cheie: 'culoar', nume: 'Culoar de evacuare', text: 'Zona rosie prea aglomerata: fara ceata, se cere deschiderea unui culoar' },
+  { cheie: 'cazut', nume: 'Persoana cazuta', text: 'Om culcat si nemiscat: drona merge deasupra, operatorul SMURD decide' },
+  { cheie: 'fals', nume: 'Alarma falsa', text: 'Operatorul a vazut in livestream ca omul doar se odihneste: drona revine la patrulare' },
+  { cheie: 'rotatie', nume: 'Rotatie drone', text: 'Baterie sub 25%: drona se intoarce in doc, alta preia sectorul, acoperirea ramane 100%' }
+];
+const BANNER = { y: 8, h: 52, latimeChip: 140 };  // px, sus pe mijloc
 const LEGENDA = { x: 16, y: 560, w: 180, h: 8 }; // px, colt stanga jos
 
-const W_CALDURA = Festival.cfg.W / REZOLUTIE_CALDURA;
-const H_CALDURA = Festival.cfg.H / REZOLUTIE_CALDURA;
-const panzaCaldura = document.createElement('canvas');
-panzaCaldura.width = W_CALDURA;
-panzaCaldura.height = H_CALDURA;
-const ctxCaldura = panzaCaldura.getContext('2d');
 const paleta = construiestePaleta();
 
 // 256 de culori pe gradientul albastru -> mov -> verde -> galben -> rosu
@@ -110,42 +123,131 @@ function deseneazaFundal(ctx) {
   });
   lumina(ctx, (h.cort.x + h.cort.w / 2) * px, (h.cort.y + h.cort.h / 2) * px, 15 * px, LUMINA_CORT);
   dreptunghi(ctx, h.cort, CULOARE_CORT);
-  Festival.turnuri.forEach(function (t) { if (t.pornit) lumina(ctx, t.x * px, t.y * px, RAZA_CEATA * px, CULOARE_CEATA_TURN); });
   deseneazaRoata(ctx);
   deseneazaScena(ctx);
 }
 
-function scorLa(x, y) {
-  const Z = Festival.cfg.ZONA;
-  const rand = Festival.zone[Math.min(Festival.zone.length - 1, Math.floor(y / Z))];
-  return rand ? rand[Math.min(rand.length - 1, Math.floor(x / Z))].scor : 0;
+function culoareRisc(scor) {
+  const i = Math.round(Math.max(0, Math.min(1, scor / 100)) * 255) * 4;
+  const alfa = Math.max(0, Math.min(1, (scor - SCOR_INVIZIBIL) / (100 - SCOR_INVIZIBIL))) * OPACITATE_CELULA;
+  return 'rgba(' + paleta[i] + ',' + paleta[i + 1] + ',' + paleta[i + 2] + ',' + alfa + ')';
 }
 
-// Fiecare punct lasa o pata moale, cu intensitatea data de riscul zonei; apoi coloram cu paleta
-function deseneazaCaldura(ctx) {
-  ctxCaldura.clearRect(0, 0, W_CALDURA, H_CALDURA);
-  const r = RAZA_PATA / REZOLUTIE_CALDURA;
-  Festival.oameni.forEach(function (om) {
-    const x = om.x / REZOLUTIE_CALDURA, y = om.y / REZOLUTIE_CALDURA;
-    const g = ctxCaldura.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(0,0,0,' + (0.02 + scorLa(om.x, om.y) / 100 * 0.14) + ')');
-    g.addColorStop(1, 'rgba(0,0,0,0)');
-    ctxCaldura.fillStyle = g;
-    ctxCaldura.fillRect(x - r, y - r, r * 2, r * 2);
-  });
-  const img = ctxCaldura.getImageData(0, 0, W_CALDURA, H_CALDURA);
-  for (let i = 0; i < img.data.length; i += 4) {
-    const a = img.data[i + 3];
-    if (a < PRAG_CALDURA) { img.data[i + 3] = 0; continue; }
-    img.data[i] = paleta[a * 4]; img.data[i + 1] = paleta[a * 4 + 1]; img.data[i + 2] = paleta[a * 4 + 2];
-    img.data[i + 3] = Math.min(255, (a - PRAG_CALDURA) * 4) * OPACITATE_CALDURA;
+function deseneazaGrila(ctx) {
+  const L = Festival.cfg.ZONA * Festival.cfg.PX;
+  const W = Festival.cfg.W * Festival.cfg.PX, H = Festival.cfg.H * Festival.cfg.PX;
+  for (let i = 0; i * L <= W; i++) linie(ctx, i * L, 0, i * L, H, i % CELULE_PE_SECTOR ? CULOARE_GRILA_FINA : CULOARE_GRILA_GROASA);
+  for (let j = 0; j * L <= H; j++) linie(ctx, 0, j * L, W, j * L, j % CELULE_PE_SECTOR ? CULOARE_GRILA_FINA : CULOARE_GRILA_GROASA);
+}
+
+function linie(ctx, x0, y0, x1, y1, culoare) {
+  ctx.strokeStyle = culoare;
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x0 + 0.5, y0 + 0.5);
+  ctx.lineTo(x1 + 0.5, y1 + 0.5);
+  ctx.stroke();
+}
+
+// Inele de picaturi care pleaca din turn pana la 30 m (cat bate tunul de ceata)
+function deseneazaPicaturi(ctx, t) {
+  const px = Festival.cfg.PX;
+  ctx.fillStyle = CULOARE_PICATURA;
+  for (let k = 0; k < INELE_CEATA; k++) {
+    const faza = ((Festival.timp.min - t.tPornit) * VITEZA_CEATA + k / INELE_CEATA) % 1;
+    const raza = faza * RAZA_CEATA * px;
+    ctx.globalAlpha = 1 - faza;
+    for (let i = 0; i < PICATURI_PE_INEL; i++) {
+      const u = (i + k * 0.5) / PICATURI_PE_INEL * 2 * Math.PI;
+      ctx.beginPath();
+      ctx.arc(t.x * px + Math.cos(u) * raza, t.y * px + Math.sin(u) * raza, RAZA_PICATURA, 0, 2 * Math.PI);
+      ctx.fill();
+    }
   }
-  ctxCaldura.putImageData(img, 0, 0);
-  ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(panzaCaldura, 0, 0, Festival.cfg.W * Festival.cfg.PX, Festival.cfg.H * Festival.cfg.PX);
+  ctx.globalAlpha = 1;
+}
+
+function deseneazaTurn(ctx, t) {
+  const px = Festival.cfg.PX;
+  if (t.pornit) deseneazaPicaturi(ctx, t);
+  ctx.fillStyle = CULOARE_NOAPTE;
+  ctx.strokeStyle = t.pornit ? CULOARE_TURN_PORNIT : CULOARE_TURN_OPRIT;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(t.x * px, t.y * px, RAZA_TURN_DECOR, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(t.x * px, t.y * px, RAZA_TURN_DECOR / 3, 0, 2 * Math.PI);
+  ctx.fillStyle = ctx.strokeStyle;
+  ctx.fill();
+}
+
+// Fiecare celula de 10 x 10 m colorata dupa scorul ei, grila peste, apoi turnurile cu ceata
+function deseneazaCaldura(ctx) {
+  const L = Festival.cfg.ZONA * Festival.cfg.PX;
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (z, c) {
+      ctx.fillStyle = culoareRisc(z.scor);
+      ctx.fillRect(c * L, r * L, L, L);
+    });
+  });
+  deseneazaGrila(ctx);
+  Festival.turnuri.forEach(function (t) { deseneazaTurn(ctx, t); });
+}
+
+function recent(t) {
+  return t !== undefined && Festival.timp.min - t < FEREASTRA_PROTOCOL;
+}
+
+// Ce protocol arata demo-ul acum: cel mai important eveniment recent castiga
+function protocolActiv() {
+  const a = Festival.alerte;
+  if (a.some(function (x) { return x.stare === 'fals' && recent(x.tFals); })) return 'fals';
+  if (a.some(function (x) { return x.tip === 'cazut' && ['verificare', 'confirmat', 'rezolvat'].indexOf(x.stare) >= 0 && (x.stare !== 'rezolvat' || recent(x.tAjuns)); })) return 'cazut';
+  if (Festival.drone.some(function (d) { return d.mod === 'intoarcere'; })) return 'rotatie';
+  if (a.some(function (x) { return x.tip === 'densitate' && recent(x.tNou); })) return 'culoar';
+  if (Festival.turnuri.some(function (t) { return t.pornit && recent(t.tPornit); })) return 'ceata';
+  return 'caldura';
+}
+
+// Tine minte cand a devenit o alerta 'fals' (dispecerat.js nu scrie ora)
+function noteazaAlarmeFalse() {
+  Festival.alerte.forEach(function (x) { if (x.stare === 'fals' && x.tFals === undefined) x.tFals = Festival.timp.min; });
+}
+
+function deseneazaBanner(ctx) {
+  noteazaAlarmeFalse();
+  const activ = protocolActiv();
+  const p = PROTOCOALE.find(function (x) { return x.cheie === activ; });
+  const W = Festival.cfg.W * Festival.cfg.PX;
+  const latime = BANNER.latimeChip * PROTOCOALE.length;
+  const x0 = (W - latime) / 2;
+  ctx.save();
+  ctx.fillStyle = 'rgba(11,15,20,0.88)';
+  ctx.fillRect(x0, BANNER.y, latime, BANNER.h);
+  ctx.strokeStyle = 'rgba(200,215,230,0.25)';
+  ctx.strokeRect(x0 + 0.5, BANNER.y + 0.5, latime, BANNER.h);
+  ctx.textBaseline = 'top';
+  ctx.fillStyle = '#e8ecf0';
+  ctx.font = '600 14px system-ui';
+  ctx.fillText('Protocol activ: ' + p.nume, x0 + 10, BANNER.y + 7);
+  const latimeTitlu = ctx.measureText('Protocol activ: ' + p.nume).width;
+  ctx.fillStyle = '#9aa6b2';
+  ctx.font = '12px system-ui';
+  ctx.fillText(p.text, x0 + 22 + latimeTitlu, BANNER.y + 9);
+  PROTOCOALE.forEach(function (q, i) {
+    const x = x0 + i * BANNER.latimeChip;
+    ctx.fillStyle = q.cheie === activ ? '#3b82c4' : 'rgba(200,215,230,0.10)';
+    ctx.fillRect(x + 4, BANNER.y + 28, BANNER.latimeChip - 8, 18);
+    ctx.fillStyle = q.cheie === activ ? '#ffffff' : '#9aa6b2';
+    ctx.fillText((i + 1) + '. ' + q.nume, x + 10, BANNER.y + 31);
+  });
+  ctx.restore();
 }
 
 function deseneazaLegenda(ctx) {
+  deseneazaBanner(ctx);
   const L = LEGENDA;
   ctx.save();
   ctx.translate(L.x, L.y);

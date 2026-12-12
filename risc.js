@@ -82,7 +82,7 @@ function actualizeazaTurnuri() {
     });
   });
   Festival.turnuri.forEach(function (t) {
-    if (t.deRacit && !t.pornit) Festival.log('Turn de racire ' + t.id + ' pornit');
+    if (t.deRacit && !t.pornit) { Festival.log('Turn de racire ' + t.id + ' pornit'); t.tPornit = Festival.timp.min; }
     t.pornit = t.pornit || t.deRacit;
   });
 }

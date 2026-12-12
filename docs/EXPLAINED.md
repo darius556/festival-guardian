@@ -107,3 +107,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** demo 20-35 s (false alarm, D1) and 60-90 s (real person down, D3, medics): the heart of the pitch. The human decides, the AI only flags.
 - **Test it:** Start, x120. Around 12:36 D1 stops above a person, the card appears: click Alarma falsa, D1 resumes. Around 14:07 D3 stops near the right bar: click Confirma, a white square (medics) walks there, the log says Rezolvat.
 - **Key words:** `trimiteDroneLaAlerte`: picks the nearest drone; `urmeazaAlerta`: hover, then beacon or back to patrol; `decideAlerta`: what the two buttons do; `deseneazaLivestream`: the zoomed view in the card.
+
+## 12:40  A  lume.js + risc.js + decor.js  map v2: grid, 5 towers, droplets, protocol banner
+- **What changed:** the map is now a clear grid of 10 x 10 m cells, each coloured by its risk (calm night when low, yellow, red when dangerous). 5 misting towers sit where Darius drew them; a tower that is on sends rings of water droplets out to 30 m. A banner at the top says which protocol the demo is showing now (heat map, misting tower, corridor, person down, false alarm, drone rotation). The "gasit in X min" timer now counts from alert to drone above the person (B's ask).
+- **Why:** Darius wants the map structured, readable from 3 m, and the jury to always know which protocol they are watching.
+- **Test it:** reload, Start: at ~35 s T2 sprays droplets and the banner says "Turn de ceata"; at ~45 s "Culoar de evacuare"; when a drone reaches a person, "Persoana cazuta".
+- **Key words:** `protocolActiv`: picks the protocol from what is happening; `deseneazaPicaturi`: the droplet rings; `TURNURI` in lume.js.
