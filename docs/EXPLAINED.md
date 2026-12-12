@@ -500,3 +500,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - Cardul de alerta e compact: titlu, imaginea termica mica si Investigheaza (camerele mari sunt in fereastra).
 - Bara de perspective nu mai are "Tot" (facea acelasi lucru ca Ansamblu).
 - prezentare.html: tema inchisa, "Deschide demo" duce la harta 3D, Disclosure mentioneaza MapLibre.
+
+## 19:55  B  harta.css  harta.html pe telefon, tableta, laptop; Porneste demo centrat
+- **What changed:** Butonul "Porneste demo" acopera exact pastila lui (textul centrat). Reguli noi pe latimea ecranului: laptop (pana la 1400 px) carduri mai inguste ca statusul sa nu le atinga; tableta (pana la 1180 px) statusul sus pe un rand, Flota si Echipaj sub el, fara Analiza; telefon (pana la 700 px) o coloana: status, Echipaj, alerta, vederile si Pauza jos. Cat e deschisa alerta, butoanele de zoom se ascund (ieseau de sub ea).
+- **Why:** Martin: sa arate curat pe laptop, telefon si PC.
+- **Test it:** harta.html pe telefon si pe laptop; in Chrome F12 → iconita de telefon (Device toolbar) → iPhone / iPad.

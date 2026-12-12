@@ -181,16 +181,15 @@ body.harta-3d #viteze button {
 .segmente-ui button.activ, body.harta-3d #viteze button.activ { background: rgba(255, 255, 255, 0.12); color: var(--text); border: 0; }
 body.harta-3d .demo-comenzi { position: relative; margin: 0; }
 body.harta-3d #viteze { display: flex; gap: 2px; grid-template-columns: none; }
-body.harta-3d #viteze #pauza { width: 112px; margin-left: 4px; background: rgba(255, 255, 255, 0.06); color: var(--text); }
-body.harta-3d #start {
+body.harta-3d #viteze #pauza { width: 128px; margin-left: 4px; background: rgba(255, 255, 255, 0.06); color: var(--text); }
+body.harta-3d #start { /* acopera exact pastila lui Pauza pana la primul click, textul centrat */
   position: absolute;
-  top: 4px;
-  right: 4px;
-  bottom: auto;
-  left: auto;
-  inset: 4px 4px auto auto;
-  width: 112px;
-  height: 32px;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  height: auto;
   padding: 0;
   border: 0;
   border-radius: 999px;
@@ -198,6 +197,7 @@ body.harta-3d #start {
   color: #fff;
   font: 600 var(--t-mic)/1 inherit;
   font-family: inherit;
+  white-space: nowrap;
 }
 body.harta-3d #start::before { content: none; }
 body.harta-3d #start:hover { background: #0A74E0; }
@@ -246,7 +246,8 @@ body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu
 body.harta-3d .camera-optica { position: relative; margin-top: 8px; border-radius: 12px; overflow: hidden; background: #000; }
 body.harta-3d .camera-optica canvas { display: block; width: 100%; height: auto; }
 body.harta-3d .apel .live canvas, body.harta-3d .camera-optica canvas { max-height: calc((100vh - var(--sus-apel, 72px) - var(--rest-apel)) / 2); object-fit: cover; } /* cele 2 camere impart inaltimea ramasa */
-body.harta-3d .apel { --rest-apel: 300px; } /* px: titlu, indiciu, buton si margini din cardul de alerta, fara camere */
+body.harta-3d .apel { --rest-apel: 300px; }
+body:has(> .apel) .maplibregl-ctrl-bottom-left .maplibregl-ctrl-group { display: none; } /* zoom-ul ar iesi de sub alerta; harta tot se mareste cu rotita / degetele */ /* px: titlu, indiciu, buton si margini din cardul de alerta, fara camere */
 body.harta-3d .apel.cu-optica .live button { display: none; } /* comutatorul Termic/Optic: cu ambele camere pe ecran nu mai trebuie */
 body.harta-3d .camera-optica button { display: none; } /* comutatorul Termic/Optic al livestream-ului: casuta ramane mereu optica */
 body.harta-3d .eticheta-optica { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 999px; background: rgba(0,0,0,0.55); color: #fff; font-size: var(--t-mic); font-weight: 600; letter-spacing: 0.04em; }
@@ -276,15 +277,41 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 
 @keyframes intra-sus { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* ---- 1280x800: Flota si alerta mai inguste, ca harta sa ramana libera la mijloc */
-@media (max-width: 1360px) {
+/* ---- laptop (1280-1400 px): Flota, Echipaj si alerta mai inguste, ca statusul de sus sa nu le atinga */
+@media (max-width: 1400px) {
   #ui-flota { width: 280px; }
   #ui-jos-stanga { width: 280px; }
   body.harta-3d .apel, #ui-echipaj { width: 340px; }
   .marca-ui { display: none; }
   #ui-vederi button { padding: 0 10px; }
   body.harta-3d #viteze button { min-width: 36px; padding: 0 8px; }
-  body.harta-3d #viteze #pauza, body.harta-3d #start { width: 112px; white-space: nowrap; }
+}
+
+/* ---- tableta (sub 1180 px): statusul ramane sus pe un rand, Flota si Echipaj coboara sub el; Analiza + jurnal ascunse, vederile doar cu iconite */
+@media (max-width: 1180px) {
+  #ui-flota, #ui-echipaj { top: 72px; }
+  #ui-flota { max-height: calc(100vh - 220px); }
+  #ui-jos-stanga { display: none; }
+  #ui-vederi span { display: none; }
+  #ui-toasturi { top: auto; bottom: 128px; } /* sus s-ar suprapune peste Echipaj */
+  body.harta-3d .apel { --rest-apel: 380px; } /* alerta se opreste deasupra barelor de jos (vederi + perspective, ~124 px) */
+  body.harta-3d .telefon { max-height: calc(100vh - var(--sus-apel, 72px) - 124px); }
+}
+
+/* ---- telefon (sub 700 px): o coloana; harta, status, Echipaj, alerta si comenzile. Flota, perspectivele si zoom-ul (se face cu degetele) ascunse */
+@media (max-width: 700px) {
+  body.harta-3d { --margine: 8px; }
+  .pastila-status { left: var(--margine); right: var(--margine); transform: none; justify-content: space-between; gap: 8px; padding: 8px 12px; }
+  .pastila-status > :nth-child(4) { display: none; } /* WBGT: nu incape pe un rand; ramane in Analiza pe ecranele mari */
+  .pastila-status .mare { font-size: var(--t-corp); }
+  #ui-flota, body.harta-3d .maplibregl-ctrl-bottom-left { display: none; }
+  #ui-echipaj { top: 60px; left: var(--margine); right: var(--margine); width: auto; padding: 12px; gap: 8px; }
+  body.harta-3d .apel { left: var(--margine); right: var(--margine); width: auto; }
+  body.harta-3d .apel { --rest-apel: 330px; }
+  body.harta-3d .telefon { padding: 12px; max-height: calc(100vh - var(--sus-apel, 72px) - 64px); } /* doar vederile raman jos */
+  #ui-vederi { left: var(--margine); transform: none; }
+  #ui-toasturi { bottom: 64px; width: calc(100% - 16px); }
+  .toast { white-space: normal; }
 }
 
 @media (prefers-reduced-motion: reduce) {
