@@ -101,7 +101,7 @@ function actualizeazaCicluTurn(t) {
   if (t.deRacit && !t.pornit && odihnit) {
     t.pornit = true;
     t.tPornit = acum;
-    Festival.log('Turn de racire ' + t.id + ' pornit');
+    if (!Festival.jurnalRacireDetaliat) Festival.log('Turn de racire ' + t.id + ' pornit'); // pe harta 3D, harta.js scrie linia cu WBGT si risc
   }
 }
 

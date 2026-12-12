@@ -724,7 +724,8 @@ function trimiteSemnale() {
     if (a.tip === 'densitate' && a.stare === 'nou') trimiteSemnal('culoar-' + a.id, 'culoar');
     if (a.tip === 'cazut' && a.stare === 'confirmat' && !document.getElementById('start')) ascultaEchipaj();
     if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('misiune-' + a.id, 'misiune:' + zonaLanga(a.x, a.y) + ':' + Math.round(a.x) + ':' + Math.round(a.y), SUBIECT_ECHIPAJ);
-    if (a.tip === 'cazut' && a.stare === 'verificare') trimiteSemnal('cazut-' + a.id, JSON.stringify({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }));
+    // telefonul suna abia dupa ce operatorul a confirmat
+    if (a.tip === 'cazut' && a.stare === 'confirmat') trimiteSemnal('cazut-' + a.id, JSON.stringify({ tip: 'cazut', id: a.id, dronaId: a.dronaId, incredere: a.incredere }));
   });
 }
 

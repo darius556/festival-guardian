@@ -102,13 +102,6 @@ body.harta-3d #start { inset: 0; width: 100%; height: 100%; border-radius: inher
 #ui-flota.cu-semnatura { padding-bottom: 22px; }
 #ui-flota.cu-semnatura::after { content: 'by DMT'; position: absolute; right: 12px; bottom: 6px; color: rgba(255, 255, 255, 0.35); font-size: 10px; font-weight: 500; letter-spacing: 0.04em; }
 
-/* Eticheta "Racire activa" deasupra turnului pornit (harta.js actualizeazaEticheteRacire), culoarea ceții */
-.eticheta-racire { display: grid; gap: 1px; padding: 8px 12px; color: #F5F5F7; font: 500 11px/1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
-  background: rgba(28, 28, 30, 0.72); border: 1px solid rgba(94, 242, 224, 0.45); border-radius: 12px; pointer-events: none; }
-.eticheta-racire b { color: #5EF2E0; font-size: 12px; font-weight: 600; }
-.eticheta-racire span { color: rgba(235, 235, 245, 0.75); }
-.eticheta-racire::after { content: ''; position: absolute; left: 50%; top: 100%; width: 1px; height: 70px; background: rgba(94, 242, 224, 0.7); }
-
 /* Abur cand porneste un turn (harta.js pufAbur): bucle albe, estompate, care urca si se risipesc in ~3 s, ca apa pe metal incins */
 .abur { width: 120px; height: 140px; pointer-events: none; }
 .abur span { position: absolute; bottom: 0; left: 50%; width: 34px; height: 34px; margin-left: -17px; border-radius: 50%;

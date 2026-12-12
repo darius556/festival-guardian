@@ -61,7 +61,7 @@ function primesteAlerta(a) {
   alerteVazute[a.id] = true;
   alertaCurenta = a;
   document.getElementById('apelant').textContent = 'Drona ' + (a.dronaId || '');
-  document.getElementById('motiv').textContent = 'Persoana cazuta' + (a.incredere ? ', incredere ' + Math.round(a.incredere * 100) + '%' : '');
+  document.getElementById('motiv').textContent = 'Persoana cazuta, confirmata de operator';
   arata('apel');
   sunaOData();
   sonerie = setInterval(sunaOData, PERIOADA_SONERIE_MS);

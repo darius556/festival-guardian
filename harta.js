@@ -83,6 +83,8 @@ const PERSPECTIVE = [                // butoanele de perspectiva: zona (m harta)
   { nume: 'De sus', x: 100, y: 60, pitch: 0, bearing: 180, zoomPlus: 0 }
 ];
 
+const stareRacire = {};              // id turn -> 'abur' | 'anuntat', cat timp turnul e pornit
+Festival.jurnalRacireDetaliat = true; // risc.js nu mai scrie 'Turn de racire Tx pornit': scriem noi linia cu WBGT si risc
 const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marker
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
 const directieDrona3d = {};             // id -> grade, din ultima miscare
@@ -290,27 +292,22 @@ function actualizeazaZoneDense(m) {
   markeri.eticheta.getElement().innerHTML = textEticheta(total);
 }
 
-// ---------- eticheta "Racire activa" deasupra fiecarui turn pornit: WBGT si risc inainte / dupa (risc.js BONUS_CEATA)
+// ---------- turn pornit: bucle de abur pe harta + o linie in jurnal cu efectul racirii (WBGT si risc inainte / dupa, risc.js BONUS_CEATA)
 
 function textRacire(t) {
   const Z = Festival.cfg.ZONA, rand = Festival.zone[Math.floor(t.y / Z)], zona = rand && rand[Math.floor(t.x / Z)];
   if (!zona) return '';
   const scadereRisc = Math.round(PONDERI.caldura * (procent3d(zona.wbgt - BONUS_CEATA, WBGT_MIN, WBGT_MAX) - procent3d(zona.wbgt, WBGT_MIN, WBGT_MAX)));
-  return '<b>Racire activa ' + t.id + '</b><span>WBGT ' + (zona.wbgt - BONUS_CEATA).toFixed(1) + ' → ' + zona.wbgt.toFixed(1) + ' °C</span>' +
-    '<span>Risc ' + Math.round(zona.scor + scadereRisc) + ' → ' + Math.round(zona.scor) + '</span>';
+  const grade = function (v) { return v.toFixed(1).replace('.', ','); }; // scurt, sa incapa pe un rand in jurnal
+  return t.id + ': WBGT ' + grade(zona.wbgt - BONUS_CEATA) + ' → ' + grade(zona.wbgt) + ' °C, risc ' + Math.round(zona.scor + scadereRisc) + ' → ' + Math.round(zona.scor);
 }
 
-function actualizeazaEticheteRacire(m) {
+// Abur in pasul in care turnul porneste; linia din jurnal un pas mai tarziu, cand risc.js a aplicat deja racirea pe zona
+function anuntaRacire(m) {
   Festival.turnuri.forEach(function (t) {
-    const cheie = 'racire-' + t.id;
-    if (!t.pornit) { if (markeri[cheie]) { markeri[cheie].remove(); delete markeri[cheie]; } return; }
-    if (!markeri[cheie]) {
-      pufAbur(m, t);
-      const el = document.createElement('div');
-      el.className = 'eticheta-racire';
-      markeri[cheie] = new maplibregl.Marker({ element: el, anchor: 'bottom', offset: DECALAJ_ETICHETA }).setLngLat(metriInLngLat(t.x, t.y)).addTo(m);
-    }
-    markeri[cheie].getElement().innerHTML = textRacire(t);
+    if (!t.pornit) { delete stareRacire[t.id]; return; }
+    if (!stareRacire[t.id]) { stareRacire[t.id] = 'abur'; pufAbur(m, t); return; }
+    if (stareRacire[t.id] === 'abur') { stareRacire[t.id] = 'anuntat'; Festival.log(textRacire(t)); }
   });
 }
 
@@ -624,7 +621,7 @@ function actualizeazaHarta() {
     m.getSource('oameni').setData(oameni());
     m.getSource('turnuri-pornite').setData(turnuriPornite());
     actualizeazaZoneDense(m);
-    actualizeazaEticheteRacire(m);
+    anuntaRacire(m);
   }
   // ce se misca odata cu dronele se actualizeaza la fiecare pas, altfel pare ca sare
   m.getSource('trasee').setData(trasee());

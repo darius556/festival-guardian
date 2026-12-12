@@ -136,7 +136,7 @@
     if (!strans) deseneazaTrend();
   }
 
-  // Sus dreapta: cardul Echipaj SMURD (stare + buton spre aplicatia echipajului), cu linkurile Telefon / Raport dedesubt; cardul QR merge in Flota
+  // Sus dreapta: cardul Echipaj SMURD (stare + buton spre aplicatia echipajului), linkurile Telefon / Raport in antet
   function construiesteEchipaj() {
     const el = card('ui-echipaj', '', '<div class="antet-echipaj"><h2 class="eticheta-ui">Echipaj SMURD</h2></div>' +
       '<div class="lista-echipaj">' + Festival.medici.map(function (m, i) {
@@ -145,13 +145,17 @@
       '<a href="echipaj.html" target="_blank" class="buton-echipaj">Deschide aplicatia echipajului</a>');
     const nav = document.querySelector('#antet nav');
     nav.querySelector('a[href="echipaj.html"]').remove(); // e butonul mare de mai sus
+    nav.querySelector('a[href="telefon.html"]').remove(); // telefonul apare ca buton abia dupa Confirma (#ui-telefon)
     el.querySelector('.antet-echipaj').appendChild(nav);
-    const qr = document.querySelector('#panou .card-qr');
-    if (qr) document.getElementById('ui-flota').appendChild(qr);
+    // Linkul spre telefon apare abia dupa Confirma (atunci suna si telefonul); caseta veche "Urmariti pe telefon" nu se mai muta aici
+    el.querySelector('.lista-echipaj').insertAdjacentHTML('afterend', '<a id="ui-telefon" href="telefon.html" target="_blank" class="buton-telefon" hidden>' +
+      icon('video', 16) + '<span>Transmisie live pe telefon</span></a>');
   }
 
   // Disponibil in cort, sau in misiune: distanta pana la pacient (ori ultimul raspuns de pe telefonul echipajului, raspunsEchipaj din dispecerat.js)
   function actualizeazaEchipaj() {
+    const confirmat = Festival.alerte.some(function (a) { return a.tip === 'cazut' && (a.stare === 'confirmat' || a.stare === 'rezolvat'); });
+    if (seSchimba('buton-telefon', confirmat)) document.getElementById('ui-telefon').hidden = !confirmat;
     Festival.medici.forEach(function (m, i) {
       const a = m.tinta, distanta = a && Math.round(Math.hypot(m.x - a.x, m.y - a.y) * Festival.cfg.SCARA);
       scrieText('ui-echipaj-' + i, !a ? (m.intoarcere ? 'Revine la post' : 'Disponibil') : a.stare === 'rezolvat' ? 'Pacient preluat' :
@@ -358,7 +362,14 @@
     }).observe(document.body, { childList: true });
   }
 
+  // Flota se opreste deasupra cardurilor din stanga-jos (Analiza deschisa / jurnal), oricat de inalta ar fi cu pacientii
+  function potrivesteColoanaStanga() {
+    const inaltime = Math.round(document.getElementById('ui-jos-stanga').getBoundingClientRect().height);
+    if (seSchimba('jos-stanga', inaltime)) document.body.style.setProperty('--jos-stanga', inaltime + 'px');
+  }
+
   function actualizeazaUi() {
+    potrivesteColoanaStanga();
     actualizeazaStatus();
     actualizeazaFlota();
     actualizeazaEchipaj();

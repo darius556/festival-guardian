@@ -73,7 +73,7 @@ body.harta-3d svg { flex: none; }
 .punct-live.pauza { background: var(--galben); }
 
 /* ---- Flota, sus stanga */
-#ui-flota { top: var(--margine); left: var(--margine); width: 300px; max-height: calc(100vh - 200px); overflow-y: auto; scrollbar-width: none; }
+#ui-flota { top: var(--margine); left: var(--margine); width: 300px; max-height: calc(100vh - 3 * var(--margine) - var(--jos-stanga, 140px)); /* --jos-stanga: harta-ui.js */ overflow-y: auto; scrollbar-width: none; }
 #ui-flota h2 { margin-bottom: 8px; }
 .lista-flota { display: flex; flex-direction: column; }
 .rand-drona {
@@ -120,6 +120,9 @@ body.harta-3d svg { flex: none; }
 .rand-echipaj svg { color: var(--rosu); }
 .rand-echipaj .mod { text-align: right; }
 .buton-echipaj { display: flex; align-items: center; justify-content: center; height: 40px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: var(--raza-buton); color: var(--text); font-weight: 600; text-decoration: none; } /* secundar: rosul ramane doar pentru alerta (council, Darius) */
+.buton-telefon { display: flex; align-items: center; justify-content: center; gap: 8px; height: 40px; border-radius: var(--raza-buton); background: var(--rosu); color: #fff; font-weight: 600; text-decoration: none; animation: intra-sus var(--miscare) both; }
+.buton-telefon[hidden] { display: none; }
+.buton-telefon:hover { filter: brightness(1.1); }
 .buton-echipaj:hover { background: rgba(255, 255, 255, 0.06); }
 #ui-echipaj nav { display: flex; gap: 2px; margin-right: -8px; }
 #ui-echipaj .link-antet { display: inline-flex; align-items: center; height: 28px; padding: 0 10px; border-radius: 999px; color: var(--text-2); font-size: var(--t-mic); }
@@ -231,7 +234,7 @@ body.harta-3d .apel {
 }
 body.harta-3d .telefon {
   width: 100%;
-  max-height: calc(100vh - var(--sus-apel, 72px) - var(--margine));
+  max-height: calc(100vh - var(--sus-apel, 72px) - 80px); /* se opreste deasupra lui Pauza (jos dreapta) */
   overflow-y: auto;
   padding: 16px;
   background: var(--material);
