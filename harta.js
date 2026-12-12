@@ -560,5 +560,17 @@ document.addEventListener('keydown', function (e) {
 Festival.decor.arataCaldura = false;
 Festival.decor.arataOameni = false;
 const deseneazaOriginal = Festival.deseneaza;
-Festival.deseneaza = function () { deseneazaOriginal(); actualizeazaHarta(); };
+// Pe harta.html canvasul 2D e ascuns: nu il mai desenam (era cea mai mare parte din lag). Pastram doar ce are efect:
+// camera.js (regizorul automat seteaza Festival.camera.vedere, pe care o urmareste harta 3D), sunetele si panoul/semnalele din dispecerat.js.
+function deseneazaFaraCanvas() {
+  Festival.camera.aplica(ctxHarta);
+  Festival.camera.gata(ctxHarta);
+  suna();
+  actualizeazaPanou();
+}
+Festival.deseneaza = function () {
+  if (typeof deseneazaTot === 'function' && deseneazaOriginal === deseneazaTot) deseneazaFaraCanvas();
+  else deseneazaOriginal();
+  actualizeazaHarta();
+};
 creeazaHarta();

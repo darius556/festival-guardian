@@ -440,3 +440,5 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** Darius: dronele trebuie sa stea deasupra oamenilor, nu deasupra iarbei goale. Ciclurile sunt mai scurte, deci fiecare om e vazut mai des.
 - **Test it:** tests/run.html: 13/13 PASS (acoperire minima 96%, medie 99,8%). Pe harta, dronele din sectoarele scenei A raman in fata scenei. Demo-ul e intreg: alarma falsa 12:32, schimb D2 -> D7 13:36-13:40, persoana cazuta 14:02, Rezolvat 14:12.
 - **Key words:** `zonaMultimii` (dreptunghiul cu lume dintr-o fasie), `benziInZona` (zig-zag-ul peste el), `replanificaTrasee` (la 10 min), `calculeazaAcoperire` (% din multime vazuta).
+## A, ~17:45: harta.html nu mai deseneaza canvasul 2D ascuns
+- Ce: la fiecare pas (de 10 ori pe secunda) dispecerat.js redesena toata harta 2D veche, desi pe harta.html e ascunsa. Acum harta.js pastreaza doar ce conteaza (regizorul camerei din camera.js, sunetele, panoul si semnalele spre telefon) si sare peste desen. index.html ramane neschimbat.
