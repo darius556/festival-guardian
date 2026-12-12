@@ -3,7 +3,8 @@
 // La o alerta 'cazut' drona sectorului zboara in linie dreapta la persoana si o rezerva ii preia sectorul de unde a ramas; dupa alerta il reia din zbor.
 // Daca nu mai e nicio rezerva, vecinii isi largesc fasiile peste sectorul gol.
 // Festival.flota = statistici pentru raportul organizatorului (zboruri, km, schimburi de baterie, acoperire medie / minima).
-// Citeste: cfg, docuri, timp, alerte. Scrie: drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
+// Siguranta zborului: cu vant > 12 m/s sau ploaie toate dronele stau la sol (Festival.vreme, test: ?vant=13 sau ?ploaie=1).
+// Citeste: cfg, docuri, timp, alerte. Scrie: vreme, eveniment (daca lipseste), drone[].status, drone, sectoare, acoperire, flota, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
 const NR_REZERVE = 2;                   // drone incarcate care asteapta in doc
@@ -22,6 +23,13 @@ const PRAG_PLECARE = 60;                // % peste care o drona din doc (sau in 
 const PRAG_SCHIMB = 30;                 // % la care pleaca o rezerva sa schimbe drona din zbor (ajunge inainte de 25%)
 const DISTANTA_PREDARE = 5;             // m: cat de aproape trebuie sa ajunga rezerva ca sa preia sectorul din zbor
 const PAS_DOCURI = 8;                   // m intre docuri, ca la K1-K3 din lume.js
+
+// Siguranta zborului (fiecare valoare are motivul real langa ea)
+const PARAMETRI_URL = new URLSearchParams(location.search);
+const VANT_MAXIM = 12;                  // m/s: limita DJI Dock 3 cu Matrice 4D/4TD pentru zbor, decolare si aterizare (specificatii DJI)
+const VANT_IMPLICIT = 4;                // m/s: vant slab de vara, cand pagina nu are ?vant=
+const OPRIRE_LA_PLOAIE = true;          // Matrice 4TD e IP55 si poate zbura in ploaie, dar picaturile si apa pe lentila orbesc camera termica: regula noastra, la sol
+const TEXT_LA_SOL = 'La sol - vant/ploaie';
 
 // Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera. Ultimul punct se leaga de primul (ciclu inchis).
 // Distanta reala dintre benzi = latime / nr benzi, adica cel mult DISTANTA_BENZI.
@@ -233,13 +241,7 @@ function trimiteDroneLaAlerte() {
 
 // Sub 25% drona lasa alerta: neconfirmata, o ia alta drona; confirmata, medicii sunt deja pe drum
 function lasaAlerta(drona) {
-  const a = drona.alerta;
-  if (a.stare !== 'confirmat') {
-    a.stare = 'nou';
-    a.dronaId = null;
-  }
-  drona.alerta = null;
-  drona.sectorAcasa = null;
+  elibereazaAlerta(drona);
   drona.mod = 'intoarcere';
   Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
 }
@@ -286,6 +288,40 @@ function patruleaza(drona, dt) {
   if (!zboaraSpre(drona, drona.traseu[drona.punctCurent], dt)) return;
   drona.mod = 'patrula';
   drona.punctCurent = (drona.punctCurent + 1) % drona.traseu.length;
+}
+
+// Alerta ramane fara drona: neconfirmata, o ia alta drona; confirmata, medicii sunt deja pe drum
+function elibereazaAlerta(drona) {
+  const a = drona.alerta;
+  if (a && a.stare !== 'confirmat') {
+    a.stare = 'nou';
+    a.dronaId = null;
+  }
+  drona.alerta = null;
+  drona.sectorAcasa = null;
+}
+
+// Vant peste limita sau ploaie: toate dronele aterizeaza, nimeni nu decoleaza. Evenimentul pleaca o singura data la schimbare.
+function zborPermis() {
+  const v = Festival.vreme;
+  const rea = v.vantMs > VANT_MAXIM || (v.ploaie && OPRIRE_LA_PLOAIE);
+  if (rea !== laSolPentruVreme) {
+    laSolPentruVreme = rea;
+    Festival.eveniment(rea ? 'Drone la sol: ' + (v.ploaie ? 'ploaie' : 'vant ' + v.vantMs + ' m/s') : 'Drone in aer: vremea permite zborul');
+    Festival.drone.forEach(function (d) { d.status = rea ? TEXT_LA_SOL : ''; });
+  }
+  return !rea;
+}
+
+function aterizeazaToate() {
+  Festival.drone.forEach(function (d) {
+    if (d.alerta) elibereazaAlerta(d);
+    if (d.sector !== null && d.mod !== 'doc') elibereazaSector(d);
+    d.sector = null;
+    d.inlocuieste = null;
+    d.intrare = null;
+    if (d.mod !== 'doc') d.mod = 'intoarcere';
+  });
 }
 
 function actualizeazaDrona(drona, dt) {
@@ -379,17 +415,24 @@ Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true
+    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null, inDoc: true, status: ''
   };
 });
 Festival.acoperire = 0;
+Festival.vreme = { vantMs: Number(PARAMETRI_URL.get('vant')) || VANT_IMPLICIT, ploaie: PARAMETRI_URL.get('ploaie') === '1' };
+if (!Festival.eveniment) Festival.eveniment = function (text) { Festival.log(text); }; // dispecerat.js il poate inlocui (ex. trimite si pe telefon)
+let laSolPentruVreme = false;
 actualizeazaFlota();
 
 Festival.pasi.push(function (dt) {
-  trimiteDroneLaAlerte();
+  const zbor = zborPermis();
+  if (zbor) trimiteDroneLaAlerte();
+  else aterizeazaToate();
   Festival.drone.forEach(function (d) { actualizeazaDrona(d, dt); });
-  acoperaSectoareLibere();
-  largesteVecinii();
+  if (zbor) {
+    acoperaSectoareLibere();
+    largesteVecinii();
+  }
   calculeazaAcoperire(dt);
   actualizeazaFlota();
 });
