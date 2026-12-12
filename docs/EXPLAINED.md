@@ -143,3 +143,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** the jury reads the map in one glance.
 - **Test it:** reload, the 5 badges sit on the places; zoom with the wheel, they stay the same size and follow.
 - **Key words:** `ICONITE`, `GLIFE`, `peEcran` (where a map point lands on screen after the camera).
+
+## 11:33  B  dispecerat.js  people and drones drawn by decor.js (detail when zoomed), beacon kept
+- **What changed:** dispecerat.js no longer draws its own people dots and drone circles: it calls Darius's `Festival.decor.oameni` and `Festival.decor.drone`, which show little figures and drones with rotors when you zoom in. The red/blue beacon light is still drawn here, under the drone.
+- **Why:** Darius's DETAIL ask; one look for the whole map.
+- **Test it:** scroll to zoom in on a drone: arms and rotors. Confirma an alert: the beacon still flashes and beeps.
+- **Key words:** `deseneazaFaruri`: beacon light for drones in 'far' mode.

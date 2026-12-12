@@ -8,17 +8,9 @@
 
 const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#8b96a3';
-const CULOARE_DRONA = '#3b82c4';   // accentul din stil.css
-const CULOARE_PUNCT_OM = '#e8ecf0'; // un punct = 10 oameni
 const CULOARE_MEDIC = '#e6e9ec';  // echipaj SMURD, deschis la culoare ca sa se vada in multime
-const LATURA_OM = 2.5;             // px
 const LATURA_MEDIC = 6;            // px
 const RAZA_DRONA = 10;             // px
-const CULOARE_CONTUR_DRONA = '#ffffff';
-const GROSIME_CONTUR_DRONA = 2;    // px
-const RAZA_CAMERA_M = 10;          // m: cercul punctat = ce vede camera (banda de 20 m din drona.js)
-const CULOARE_CAMERA = 'rgba(255,255,255,0.35)';
-const LINIE_PUNCTATA = [6, 6];     // px linie, px pauza
 const CULOARE_FUNDAL_ETICHETA = 'rgba(11,15,20,0.8)'; // fundal inchis sub numele dronelor
 const CULORI_FAR = ['#d4483f', '#3b82c4']; // rosu / albastru, ca la girofar
 const RAZA_FAR = 24;               // px, lumina farului in jurul dronei
@@ -100,15 +92,6 @@ function deseneazaDocuri() {
   });
 }
 
-function deseneazaOameni() {
-  const px = Festival.cfg.PX;
-  ctxDesen.fillStyle = CULOARE_PUNCT_OM;
-  Festival.oameni.forEach(function (o) {
-    const lat = o.culcat ? 2 * LATURA_OM : LATURA_OM; // culcat = pata alungita, vazuta de sus
-    ctxDesen.fillRect(o.x * px - lat / 2, o.y * px - LATURA_OM / 2, lat, LATURA_OM);
-  });
-}
-
 function deseneazaMedici() {
   const px = Festival.cfg.PX;
   ctxDesen.fillStyle = CULOARE_MEDIC;
@@ -131,28 +114,12 @@ function deseneazaFar(x, y) {
   ctxDesen.globalAlpha = 1;
 }
 
-function deseneazaDrone() {
+// Lumina farului sub drona; drona insasi o deseneaza decor.js
+function deseneazaFaruri() {
   const px = Festival.cfg.PX;
   Festival.drone.forEach(function (d) {
-    const x = d.x * px;
-    const y = d.y * px;
-    if (d.mod !== 'doc') {
-      ctxDesen.strokeStyle = CULOARE_CAMERA;
-      ctxDesen.lineWidth = 1;
-      ctxDesen.setLineDash(LINIE_PUNCTATA);
-      cerc(x, y, RAZA_CAMERA_M * px);
-      ctxDesen.stroke();
-      ctxDesen.setLineDash([]);
-    }
-    if (d.mod === 'far') deseneazaFar(x, y);
-    ctxDesen.fillStyle = CULOARE_DRONA;
-    ctxDesen.strokeStyle = CULOARE_CONTUR_DRONA;
-    ctxDesen.lineWidth = GROSIME_CONTUR_DRONA;
-    cerc(x, y, RAZA_DRONA);
-    ctxDesen.fill();
-    ctxDesen.stroke();
+    if (d.mod === 'far') deseneazaFar(d.x * px, d.y * px);
   });
-  ctxDesen.lineWidth = 1;
 }
 
 function beep() {
@@ -192,10 +159,11 @@ function deseneazaTeren() {
   Festival.decor.fundal(ctxDesen);
   Festival.decor.caldura(ctxDesen);
   deseneazaDocuri();
-  deseneazaOameni();
+  Festival.decor.oameni(ctxDesen);
   deseneazaMedici();
   deseneazaAlerte();
-  deseneazaDrone();
+  deseneazaFaruri();
+  Festival.decor.drone(ctxDesen);
 }
 
 // Textele vin ultimele, peste zone si oameni, ca sa ramana lizibile pe proiector
