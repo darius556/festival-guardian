@@ -30,6 +30,10 @@ const RAMPA_TERMICA = [               // densitate kernel 0..1 -> culoare: racor
   0, 'rgba(0,0,0,0)', 0.12, 'rgba(70,120,150,0.14)', 0.3, 'rgba(90,150,160,0.3)', 0.5, 'rgba(215,190,115,0.5)',
   0.7, 'rgba(230,150,85,0.66)', 0.85, 'rgba(225,105,70,0.76)', 1, 'rgba(205,65,58,0.84)'];
 const OPACITATE_TERMICA = 0.9;
+const RAMPA_CAMERA_TERMICA = [        // vederea Termic (oamenii ca surse de caldura): ironbow stins, fara alb ars
+  0, 'rgba(0,0,0,0)', 0.15, 'rgba(45,30,90,0.35)', 0.4, 'rgba(120,50,120,0.6)', 0.65, 'rgba(200,95,85,0.75)', 0.85, 'rgba(230,160,90,0.85)', 1, 'rgba(240,205,140,0.9)'];
+const INTENSITATE_CAMERA_TERMICA = 0.75; // mic: multimea devine un camp moale, nu pete arse
+const OPACITATE_CAMERA_TERMICA = 0.8;
 const MINUTE_RACIRE = 6;             // min sim: cat dureaza pana se vede toata racirea pe harta (~3 s real la x120)
 const SCADERE_VIZUALA_CEATA = 0.55;   // sub nor caldura de pe harta scade cu pana la 55%: aerul din jetul de ceata e mult mai rece decat media zonei
 const SCOR_ZERO_HARTA = 25;          // sub acest scor de risc zona ramane transparenta / albastra
@@ -384,8 +388,9 @@ function adaugaStraturiDinamice() {
   m.addLayer({ id: 'oameni', type: 'circle', source: 'oameni', paint: {
     'circle-color': CULORI.om, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 19, 3] } });
   m.addLayer({ id: 'termic', type: 'heatmap', source: 'oameni', layout: { visibility: 'none' }, paint: {
-    'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.3, '#3A1C71', 0.55, '#D76D77', 0.8, '#FFAF7B', 1, '#FFF4E0'],
-    'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 15, 6, 19, 30] } });
+    'heatmap-color': ['interpolate', ['linear'], ['heatmap-density']].concat(RAMPA_CAMERA_TERMICA),
+    'heatmap-radius': ['interpolate', ['exponential', 2], ['zoom'], 15, 8, 17, 24, 19, 70],
+    'heatmap-intensity': INTENSITATE_CAMERA_TERMICA, 'heatmap-opacity': OPACITATE_CAMERA_TERMICA } });
   m.addLayer({ id: 'umbre-drone', type: 'circle', source: 'umbre-drone', paint: { 'circle-color': '#000', 'circle-opacity': 0.35, 'circle-radius': 6, 'circle-blur': 0.6 } });
   m.addLayer({ id: 'trasee', type: 'line', source: 'trasee', paint: {
     'line-color': ['case', ['==', ['get', 'tip'], 'medic'], CULORI.rosu, CULORI.accent], 'line-width': 2, 'line-dasharray': [2, 2],

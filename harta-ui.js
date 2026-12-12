@@ -21,7 +21,6 @@
   const MINUTE_TREND = 60;              // min sim pe graficul Trend densitate
   const PRAG_STRIVIRE = 3;              // oameni/m2: peste prag nu se porneste ceata (AGENTS 7), linie punctata pe grafic
   const SCARA_MIN_TREND = 4;            // oameni/m2: axa graficului merge cel putin pana aici (DENSITATE_MAX din risc.js)
-  const INALTIME_ECRAN_COMPACT = 860;   // px: sub aceasta inaltime cardul Analiza porneste strans
   const CULOARE_LINIE_TREND = '#0A84FF';
   const CULOARE_PRAG_TREND = 'rgba(255,69,58,0.55)';
   const ATRIBUTE_SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
@@ -124,12 +123,13 @@
       '<canvas id="ui-trend" aria-label="Densitatea maxima, ultimele 60 de minute"></canvas></div></div></section>' +
       '<div id="ui-jurnal" class="card-ui"></div>');
     el.querySelector('.antet-analiza').addEventListener('click', function () { strangeAnaliza(!el.querySelector('#ui-analiza').classList.contains('strans')); });
-    strangeAnaliza(window.innerHeight < INALTIME_ECRAN_COMPACT);
+    strangeAnaliza(true); // pornim cu Flota la vedere; Analiza se deschide la click
   }
 
   function strangeAnaliza(strans) {
     document.getElementById('ui-analiza').classList.toggle('strans', strans);
     document.querySelector('.antet-analiza').setAttribute('aria-expanded', String(!strans));
+    document.getElementById('ui-flota').hidden = !strans; // cat e deschisa Analiza, cardul Flota face loc
     if (!strans) deseneazaTrend();
   }
 
