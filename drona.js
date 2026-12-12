@@ -1,6 +1,7 @@
 // drona.js: flota de 6 drone de patrulare + 2 rezerve in doc. Harta e taiata in 6 fasii verticale de arie egala (sectoare);
-// fiecare drona zboara in zig-zag (benzi dus-intors) pe fasia ei. Sub 25% cea mai apropiata rezerva preia sectorul, iar drona se intoarce in doc.
-// La o alerta 'cazut' drona sectorului zboara in linie dreapta la persoana; cei 2 vecini isi largesc fasiile si ii acopera sectorul pana revine.
+// fiecare drona zboara in zig-zag (benzi dus-intors) pe fasia ei. Sub 30% o rezerva (peste 60%) o schimba din zbor, pe acelasi traseu.
+// La o alerta 'cazut' drona sectorului zboara in linie dreapta la persoana si o rezerva ii preia sectorul de unde a ramas; dupa alerta il reia din zbor.
+// Daca nu mai e nicio rezerva, vecinii isi largesc fasiile peste sectorul gol.
 // Citeste: cfg, docuri, timp, alerte. Scrie: drone, sectoare, acoperire, docuri (adauga K4..K8 + dronaId), alerte[].dronaId/stare/tGasit, pasi.
 
 const NR_PATRULE = 6;                   // drone in aer, una pe sector
@@ -16,7 +17,9 @@ const DESCARCARE_PE_METRU = 0.4 / 12;   // % pe metru zburat (= 0,4%/min sim la 
 const PRAG_INTOARCERE = 25;             // % sub care drona preda sectorul si se intoarce
 const BATERIE_PLINA = 95;               // % pana unde incarca docul
 const INCARCARE_PE_MIN = 80 / 27;       // % pe minut sim: 15 -> 95% in 27 min (DJI Dock 3)
-const PRAG_PLECARE = 90;                // % minim ca o drona din doc sa preia un sector
+const PRAG_PLECARE = 60;                // % peste care o drona din doc (sau in drum spre doc) poate prelua un sector
+const PRAG_SCHIMB = 30;                 // % la care pleaca o rezerva sa schimbe drona din zbor (ajunge inainte de 25%)
+const DISTANTA_PREDARE = 5;             // m: cat de aproape trebuie sa ajunga rezerva ca sa preia sectorul din zbor
 const PAS_DOCURI = 8;                   // m intre docuri, ca la K1-K3 din lume.js
 
 // Benzi verticale de la marginea de jos (langa docuri) pana la cea de sus, ca si colturile sa intre sub camera. Ultimul punct se leaga de primul (ciclu inchis).
@@ -64,18 +67,24 @@ function punctApropiat(drona) {
   return celMai;
 }
 
-// Fasia zburata = sectorul dronei (largita de largesteVecinii cand un vecin e la o alerta)
+// Drona ia sectorul i. Daca alta l-a lasat, zboara intai unde a ramas aceea si continua aceeasi ordine a benzilor
+// (asa nu se rupe ritmul de scanare); altfel intra pe banda cea mai apropiata.
+function iaSector(drona, i) {
+  const sector = SECTOARE[i];
+  drona.sector = i;
+  drona.fasie = { x0: sector.x0, x1: sector.x1 };
+  drona.traseu = calculeazaBenzi(drona.fasie);
+  drona.punctCurent = sector.preluare ? sector.preluare.punct : punctApropiat(drona);
+  drona.intrare = sector.preluare;
+  sector.preluare = null;
+  drona.mod = 'decolare';
+}
+
+// Fasia largita de largesteVecinii (doar cand nu mai e nicio rezerva)
 function seteazaFasie(drona, fasie) {
   drona.fasie = fasie;
   drona.traseu = calculeazaBenzi(fasie);
   drona.punctCurent = punctApropiat(drona);
-}
-
-function decoleaza(drona) {
-  const sector = SECTOARE[drona.sector];
-  seteazaFasie(drona, { x0: sector.x0, x1: sector.x1 });
-  drona.mod = 'decolare'; // intra pe banda cea mai apropiata (seteazaFasie), ca sectorul sa fie scanat cat mai repede
-  Festival.log(drona.id + ' decoleaza spre sectorul ' + (drona.sector + 1));
 }
 
 // Muta drona spre tinta si scade bateria pe metri zburati; intoarce true cand a ajuns
@@ -95,9 +104,15 @@ function zboaraSpre(drona, tinta, dt) {
   return false;
 }
 
+// Drona lasa sectorul; tine minte unde a ramas, ca rezerva sa continue de acolo
+function elibereazaSector(drona) {
+  SECTOARE[drona.sector].preluare = { x: drona.x, y: drona.y, punct: drona.punctCurent };
+  drona.sector = null;
+}
+
 function predaSector(drona) {
   Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
-  drona.sector = null; // sectorul liber il ia o rezerva in acoperaSectoareLibere
+  elibereazaSector(drona);
   drona.mod = 'intoarcere';
 }
 
@@ -105,35 +120,79 @@ function mijlocSector(i) {
   return (SECTOARE[i].x0 + SECTOARE[i].x1) / 2;
 }
 
-// Sectorul unei drone plecate la o alerta il acopera vecinii: fiecare isi largeste fasia pana la mijlocul lui.
-// Daca are un singur vecin liber (margine sau vecinul e si el ocupat), acela il ia intreg.
+// Rezerva = drona fara sector si fara treaba (in doc sau in drum spre doc), cu baterie peste PRAG_PLECARE
+function esteRezerva(d) {
+  return d.sector === null && !d.alerta && !d.inlocuieste && (d.mod === 'doc' || d.mod === 'intoarcere') && d.baterie > PRAG_PLECARE;
+}
+
+function ceaMaiApropiataRezerva(punct) {
+  const rezerve = Festival.drone.filter(esteRezerva);
+  rezerve.sort(function (a, b) { return Math.hypot(a.x - punct.x, a.y - punct.y) - Math.hypot(b.x - punct.x, b.y - punct.y); });
+  return rezerve[0] || null;
+}
+
+// Orice sector ramas fara drona il ia imediat (in acelasi pas, deci sub 30 s sim) cea mai apropiata rezerva
+function acoperaSectoareLibere() {
+  SECTOARE.forEach(function (sector, i) {
+    if (Festival.drone.some(function (d) { return d.sector === i; })) return;
+    const rezerva = ceaMaiApropiataRezerva(sector.preluare || { x: mijlocSector(i), y: Festival.cfg.H });
+    if (!rezerva) return; // nicio rezerva: vecinii isi largesc fasiile (largesteVecinii)
+    iaSector(rezerva, i);
+    Festival.log(rezerva.id + ' preia sectorul ' + (i + 1));
+  });
+}
+
+// Plan de rezerva cand toate rezervele sunt ocupate: vecinii sectorului gol isi largesc fasiile pana la mijlocul lui
+// (un singur vecin liber: il ia intreg), apoi revin cand sectorul are iar drona.
 function largesteVecinii() {
-  const ocupat = SECTOARE.map(function (s, i) { return Festival.drone.some(function (d) { return d.sector === i && d.alerta; }); });
-  const liber = function (i) { return i >= 0 && i < NR_PATRULE && !ocupat[i]; };
+  const gol = SECTOARE.map(function (s, i) { return !Festival.drone.some(function (d) { return d.sector === i; }); });
+  const plin = function (i) { return i >= 0 && i < NR_PATRULE && !gol[i]; };
   Festival.drone.forEach(function (d) {
-    if (d.sector === null || d.alerta || (d.mod !== 'patrula' && d.mod !== 'decolare')) return;
+    if (d.sector === null || d.inlocuieste || d.intrare || d.mod !== 'patrula') return;
     const i = d.sector;
     const fasie = { x0: SECTOARE[i].x0, x1: SECTOARE[i].x1 };
-    if (i > 0 && ocupat[i - 1]) fasie.x0 = liber(i - 2) ? mijlocSector(i - 1) : SECTOARE[i - 1].x0;
-    if (i < NR_PATRULE - 1 && ocupat[i + 1]) fasie.x1 = liber(i + 2) ? mijlocSector(i + 1) : SECTOARE[i + 1].x1;
+    if (i > 0 && gol[i - 1]) fasie.x0 = plin(i - 2) ? mijlocSector(i - 1) : SECTOARE[i - 1].x0;
+    if (i < NR_PATRULE - 1 && gol[i + 1]) fasie.x1 = plin(i + 2) ? mijlocSector(i + 1) : SECTOARE[i + 1].x1;
     if (fasie.x0 !== d.fasie.x0 || fasie.x1 !== d.fasie.x1) seteazaFasie(d, fasie);
   });
 }
 
-// Orice sector fara drona (baterie slaba) il ia cea mai apropiata rezerva incarcata
-function acoperaSectoareLibere() {
-  SECTOARE.forEach(function (sector, i) {
-    if (Festival.drone.some(function (d) { return d.sector === i; })) return;
-    const gata = Festival.drone.filter(function (d) {
-      return d.mod === 'doc' && d.sector === null && d.baterie >= PRAG_PLECARE;
-    });
-    if (!gata.length) return;
-    const mijloc = (sector.x0 + sector.x1) / 2;
-    gata.sort(function (a, b) { return Math.abs(a.x - mijloc) - Math.abs(b.x - mijloc); });
-    gata[0].sector = i;
-    Festival.log(gata[0].id + ' preia sectorul ' + (i + 1));
-    decoleaza(gata[0]); // in acelasi pas, ca sectorul sa nu ramana fara drona
-  });
+// Drona porneste dupa 'titular' ca sa ii ia sectorul din zbor (schimb de baterie sau revenire dupa o alerta)
+function pornesteSchimb(drona, titular) {
+  drona.inlocuieste = titular;
+  drona.traseu = titular.traseu; // dispecerat.js deseneaza directia spre traseu[punctCurent]
+  drona.punctCurent = titular.punctCurent;
+  drona.mod = 'decolare';
+}
+
+// Sub PRAG_SCHIMB pleaca o rezerva spre drona si o schimba din zbor: sectorul nu ramane nicio clipa fara camera
+function cheamaSchimb(drona) {
+  if (Festival.drone.some(function (d) { return d.inlocuieste === drona; })) return;
+  const rezerva = ceaMaiApropiataRezerva(drona);
+  if (!rezerva) return;
+  pornesteSchimb(rezerva, drona);
+  Festival.log(rezerva.id + ' pleaca sa o schimbe pe ' + drona.id + ' (baterie ' + Math.round(drona.baterie) + '%)');
+}
+
+// O ajunge din urma pe titular si ii preia sectorul exact din punctul in care e, pe acelasi traseu
+function urmeazaSchimb(drona, dt) {
+  const titular = drona.inlocuieste;
+  if (titular.sector === null) { // titularul a plecat intre timp: sectorul liber il imparte acoperaSectoareLibere
+    drona.inlocuieste = null;
+    drona.mod = 'intoarcere';
+    return;
+  }
+  zboaraSpre(drona, titular, dt);
+  if (Math.hypot(titular.x - drona.x, titular.y - drona.y) > DISTANTA_PREDARE) return;
+  drona.sector = titular.sector;
+  drona.fasie = titular.fasie;
+  drona.traseu = titular.traseu;
+  drona.punctCurent = titular.punctCurent;
+  drona.inlocuieste = null;
+  drona.mod = 'patrula';
+  titular.sector = null;
+  titular.mod = 'intoarcere';
+  Festival.log(drona.id + ' preia sectorul ' + (drona.sector + 1) + ' din zbor, ' + titular.id + ' se intoarce la doc');
 }
 
 // Docul incarca; zborul consuma in zboaraSpre (pe metru)
@@ -148,11 +207,12 @@ function inSector(drona, punct) {
   return s && punct.x >= s.x0 && punct.x < s.x1 ? 1 : 0;
 }
 
-// Alertele 'cazut' noi merg la drona care patruleaza acel sector (altfel la cea mai apropiata)
+// Alertele 'cazut' noi merg la drona care patruleaza acel sector (altfel la cea mai apropiata).
+// Drona lasa sectorul (o rezerva il preia imediat) si zboara in linie dreapta, drumul cel mai scurt.
 function trimiteDroneLaAlerte() {
   Festival.alerte.forEach(function (a) {
     if (a.tip !== 'cazut' || a.stare !== 'nou' || a.dronaId) return;
-    const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula' && d.baterie >= PRAG_INTOARCERE; });
+    const libere = Festival.drone.filter(function (d) { return d.mod === 'patrula' && d.sector !== null && d.baterie >= PRAG_INTOARCERE; });
     if (!libere.length) return;
     libere.sort(function (d1, d2) {
       return (inSector(d2, a) - inSector(d1, a)) || (Math.hypot(d1.x - a.x, d1.y - a.y) - Math.hypot(d2.x - a.x, d2.y - a.y));
@@ -160,7 +220,9 @@ function trimiteDroneLaAlerte() {
     const drona = libere[0];
     a.dronaId = drona.id;
     drona.alerta = a;
-    drona.mod = 'spre-tinta'; // zboaraSpre merge in linie dreapta: drumul cel mai scurt
+    drona.sectorAcasa = drona.sector;
+    elibereazaSector(drona);
+    drona.mod = 'spre-tinta';
     Festival.log(drona.id + ' zboara spre persoana');
   });
 }
@@ -173,10 +235,24 @@ function lasaAlerta(drona) {
     a.dronaId = null;
   }
   drona.alerta = null;
-  predaSector(drona); // o rezerva ia sectorul, vecinii revin la fasiile lor
+  drona.sectorAcasa = null;
+  drona.mod = 'intoarcere';
+  Festival.log(drona.id + ' baterie ' + Math.round(drona.baterie) + '%, se intoarce la doc');
 }
 
-// spre-tinta -> asteapta (deasupra, card la operator) -> far daca e confirmat; inapoi la patrulare la fals / rezolvat
+// Dupa alerta drona isi reia sectorul din zbor de la rezerva care l-a tinut (sau direct, daca e liber); cu baterie putina, merge la doc
+function revinoDupaAlerta(drona) {
+  const i = drona.sectorAcasa;
+  drona.alerta = null;
+  drona.sectorAcasa = null;
+  const titular = Festival.drone.find(function (d) { return d.sector === i; });
+  if (drona.baterie < PRAG_SCHIMB) drona.mod = 'intoarcere';
+  else if (titular) pornesteSchimb(drona, titular);
+  else iaSector(drona, i);
+  Festival.log(drona.id + (drona.mod === 'intoarcere' ? ' se intoarce la doc' : ' revine in sectorul ' + (i + 1)));
+}
+
+// spre-tinta -> asteapta (deasupra, card la operator) -> far daca e confirmat; la fals / rezolvat revine in sector
 function urmeazaAlerta(drona, dt) {
   const a = drona.alerta;
   if (drona.baterie < PRAG_INTOARCERE) {
@@ -190,36 +266,38 @@ function urmeazaAlerta(drona, dt) {
     Festival.log(drona.id + ' deasupra persoanei, asteapta operatorul');
   }
   if (a.stare === 'confirmat') drona.mod = 'far';
-  if (a.stare === 'fals' || a.stare === 'rezolvat') {
-    drona.alerta = null; // vecinii revin la fasiile lor in largesteVecinii
-    drona.mod = 'patrula';
-    drona.punctCurent = punctApropiat(drona);
-    Festival.log(drona.id + ' revine in sectorul ' + (drona.sector + 1));
-  }
+  if (a.stare === 'fals' || a.stare === 'rezolvat') revinoDupaAlerta(drona);
 }
 
-function actualizeazaDrona(drona, dt) {
-  if (drona.mod === 'doc') {
-    incarcaInDoc(drona, dt);
-    if (drona.sector !== null) decoleaza(drona);
-    return;
-  }
-  if (drona.mod === 'intoarcere') {
-    const doc = Festival.docuri.find(function (d) { return d.dronaId === drona.id; });
-    if (zboaraSpre(drona, doc, dt)) drona.mod = 'doc';
-    return;
-  }
-  if (drona.alerta) {
-    urmeazaAlerta(drona, dt);
-    return;
-  }
+function patruleaza(drona, dt) {
   if (drona.baterie < PRAG_INTOARCERE) {
-    predaSector(drona);
+    predaSector(drona); // schimbul din zbor n-a reusit la timp
+    return;
+  }
+  if (drona.baterie < PRAG_SCHIMB) cheamaSchimb(drona);
+  if (drona.intrare) {
+    if (zboaraSpre(drona, drona.intrare, dt)) drona.intrare = null;
     return;
   }
   if (!zboaraSpre(drona, drona.traseu[drona.punctCurent], dt)) return;
   drona.mod = 'patrula';
   drona.punctCurent = (drona.punctCurent + 1) % drona.traseu.length;
+}
+
+function actualizeazaDrona(drona, dt) {
+  if (drona.mod === 'doc') {
+    incarcaInDoc(drona, dt);
+    if (drona.sector === null) return;
+    iaSector(drona, drona.sector); // pornirea zilei: D1..D6 decoleaza spre sectoarele lor
+    Festival.log(drona.id + ' decoleaza spre sectorul ' + (drona.sector + 1));
+    return;
+  }
+  if (drona.inlocuieste) urmeazaSchimb(drona, dt);
+  else if (drona.mod === 'intoarcere') {
+    const doc = Festival.docuri.find(function (d) { return d.dronaId === drona.id; });
+    if (zboaraSpre(drona, doc, dt)) drona.mod = 'doc';
+  } else if (drona.alerta) urmeazaAlerta(drona, dt);
+  else patruleaza(drona, dt);
 }
 
 // Tine minte, pe patratele de 2 m, ultima secunda in care le-a vazut o camera (orice drona in aer)
@@ -246,8 +324,8 @@ function calculeazaAcoperire(dt) {
   SECTOARE.forEach(function (s, i) {
     const d = Festival.drone.find(function (x) { return x.sector === i; });
     s.dronaId = d ? d.id : null;
-    s.acoperitDe = Festival.drone.filter(function (x) { // cine zboara acum peste sector (vecinii, cand drona lui e la o alerta)
-      return x.fasie && !x.alerta && (x.mod === 'patrula' || x.mod === 'decolare') && x.fasie.x0 < s.x1 && x.fasie.x1 > s.x0;
+    s.acoperitDe = Festival.drone.filter(function (x) { // cine zboara acum peste sector (si vecinii, cand fasiile sunt largite)
+      return x.sector !== null && (x.mod === 'patrula' || x.mod === 'decolare') && x.fasie.x0 < s.x1 && x.fasie.x1 > s.x0;
     }).map(function (x) { return x.id; });
   });
 }
@@ -269,7 +347,7 @@ Festival.drone = Festival.docuri.map(function (doc, i) {
   doc.dronaId = 'D' + (i + 1);
   return {
     id: doc.dronaId, x: doc.x, y: doc.y, baterie: BATERII_START[i],
-    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null
+    sector: i < NR_PATRULE ? i : null, mod: 'doc', traseu: [], punctCurent: 0, alerta: null, fasie: null, sectorAcasa: null, inlocuieste: null, intrare: null
   };
 });
 Festival.acoperire = 0;
