@@ -386,3 +386,9 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~16:30: harta termica reala pe harta 3D
 - Ce: in loc de buline galbene, riscul e acum un camp termic continuu (albastru rece -> cyan -> verde -> galben -> rosu fierbinte), ca o camera termica adevarata. Fiecare sub-celula de 3 m are greutatea scorului ei, iar MapLibre le topeste intr-o singura pata.
 - Test: harta.html, Start, la x120 vezi cum groapa din fata scenei si barurile se inrosesc.
+
+## 16:40  B  harta-ui.js + harta.css  carduri de control-room peste harta 3D
+- **What changed:** Pe harta.html, antetul mare, panoul lateral si bara demo sunt ascunse. In locul lor sunt carduri mici de sticla care plutesc peste harta: pastila de status sus (ceas, temperatura, WBGT, acoperire, drone in aer), cardul Flota sus stanga (bara de baterie pe drona, click = camera o urmareste), legenda de risc si jurnalul de 3 linii jos stanga, plus viteza si vederile jos dreapta. Alerta intra din dreapta cu livestream si butoanele Confirma (rosu) si Alarma falsa. Mesajele scurte (turn pornit, echipaj trimis, rezolvat) apar ca toast-uri sub pastila.
+- **Why:** spec-ul UI (docs/ui-spec.md 2-5): harta e produsul, panourile doar plutesc peste ea, ca la Find My si FlightHub.
+- **Test it:** dublu-click pe harta.html, Porneste demo. Click pe D1 in Flota: camera zboara la ea. La ~12:35 cardul de alerta intra din dreapta. Merge la 1440x900 si la 1280x800 (acolo vederile raman doar cu iconite).
+- **Key words:** `actualizeazaUi` (ruleaza dupa fiecare pas prin `Harta.onStep`), `verificaAlerte` (toast cand o alerta isi schimba starea). dispecerat.js nu e modificat: butoanele lui de viteza/Start si cardul de alerta sunt doar mutate sau restilizate.

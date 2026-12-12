@@ -1,0 +1,198 @@
+// harta-ui.js: cardurile plutitoare peste harta 3D (pastila status, Flota, jurnal, legenda, comenzi, toast-uri).
+// Citeste: Festival (timp, meteo, drone, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
+// Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
+// Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
+
+(function () {
+  'use strict';
+
+  const LINII_JURNAL_UI = 3;            // spec 5: jurnal jos stanga, max 3 linii
+  const DURATA_TOAST = 4000;            // ms cat ramane un toast pe ecran
+  const PRAG_GALBEN_BATERIE = 50;       // % sub care bara e galbena (spec 2)
+  const PRAG_ROSU_BATERIE = 25;         // % sub care bara e rosie (pragul de intoarcere din drona.js)
+  const VEDERI_UI = [                   // segmented control vederi: cheie Festival.camera.vedere / termic
+    { cheie: 'ansamblu', nume: 'Vedere', icon: 'layers' },
+    { cheie: 'urmarire', nume: 'Urmareste', icon: 'radar' },
+    { cheie: 'drona', nume: 'Drona', icon: 'video' },
+    { cheie: 'termic', nume: 'Termic', icon: 'thermometer' }
+  ];
+  const ATRIBUTE_SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const ICONURI = {                     // Lucide (ISC), inline
+    drone: '<path d="M10 10 7 7"/><path d="m10 14-3 3"/><path d="m14 10 3-3"/><path d="m14 14 3 3"/><path d="M14.205 4.139a4 4 0 1 1 5.439 5.863"/><path d="M19.637 14a4 4 0 1 1-5.432 5.868"/><path d="M4.367 10a4 4 0 1 1 5.438-5.862"/><path d="M9.795 19.862a4 4 0 1 1-5.429-5.873"/><rect x="10" y="8" width="4" height="8" rx="1"/>',
+    layers: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    radar: '<path d="M19.07 4.93A10 10 0 0 0 6.99 3.34"/><path d="M4 6h.01"/><path d="M2.29 9.62A10 10 0 1 0 21.31 8.35"/><path d="M16.24 7.76A6 6 0 1 0 8.23 16.67"/><path d="M12 18h.01"/><path d="M17.99 11.66A6 6 0 0 1 15.77 16.67"/><circle cx="12" cy="12" r="2"/><path d="m13.41 10.59 5.66-5.66"/>',
+    video: '<path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/>',
+    thermometer: '<path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/>',
+    droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
+    alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
+  };
+  const TOASTURI = {                    // tranzitie de stare a alertei -> toast
+    'cazut:confirmat': { icon: 'alerta', text: 'Echipaj SMURD trimis', clasa: 'rosu' },
+    'cazut:fals': { icon: 'check', text: 'Alarma falsa inchisa', clasa: '' },
+    'cazut:rezolvat': { icon: 'check', text: 'Rezolvat: pacient preluat de SMURD', clasa: 'verde' },
+    'densitate:nou': { icon: 'users', text: 'Densitate mare: deschideti culoar', clasa: 'galben' }
+  };
+
+  const stariAlerte = {};               // id alerta -> ultima stare vazuta
+  let turnuriPornitePrecedent = 0;
+  let ultimaLinieJurnal = -1;
+
+  function icon(nume, marime) {
+    return '<svg ' + ATRIBUTE_SVG + ' width="' + marime + '" height="' + marime + '">' + ICONURI[nume] + '</svg>';
+  }
+
+  function card(id, clasa, html) {
+    const el = document.createElement('section');
+    el.id = id;
+    el.className = 'card-ui ' + clasa;
+    el.innerHTML = html;
+    document.body.appendChild(el);
+    return el;
+  }
+
+  // ---------- constructie (o singura data)
+
+  function construiesteStatus() {
+    card('ui-status', 'pastila-status', '<span class="marca-ui">Festival Guardian</span>' +
+      '<span id="ui-ceas" class="cifra mare"></span><span id="ui-temp" class="cifra"></span>' +
+      '<span><span class="eticheta-ui">WBGT</span> <span id="ui-wbgt" class="cifra"></span></span>' +
+      '<span><span class="eticheta-ui">Acoperire</span> <span id="ui-acoperire" class="cifra"></span></span>' +
+      '<span><span id="ui-drone-active" class="cifra"></span> <span class="eticheta-ui">drone</span></span>' +
+      '<span id="ui-live" class="punct-live"></span>');
+  }
+
+  function randFlota(d) {
+    return '<button class="rand-drona" data-id="' + d.id + '">' + icon('drone', 16) +
+      '<span class="id-drona">' + d.id + '</span>' +
+      '<span class="bara"><span id="ui-bara-' + d.id + '"></span></span>' +
+      '<span id="ui-procent-' + d.id + '" class="cifra procent"></span>' +
+      '<span id="ui-mod-' + d.id + '" class="mod"></span></button>';
+  }
+
+  function construiesteFlota() {
+    const el = card('ui-flota', '', '<h2 class="eticheta-ui">Flota</h2>' +
+      '<div class="lista-flota">' + Festival.drone.map(randFlota).join('') + '</div>' +
+      '<div class="rand-turnuri">' + icon('droplets', 16) + '<span>Turnuri</span><span id="ui-turnuri" class="cifra"></span></div>');
+    el.querySelector('.lista-flota').addEventListener('click', function (e) {
+      const rand = e.target.closest('.rand-drona');
+      if (rand) Harta.urmareste(rand.dataset.id);
+    });
+    el.appendChild(document.getElementById('monitorizare')); // cardurile pacientilor (dispecerat.js le actualizeaza dupa id)
+  }
+
+  function construiesteJosStanga() {
+    const el = card('ui-jos-stanga', 'fara-fundal', '');
+    el.innerHTML = '<div class="card-ui legenda"><span class="rampa"></span>' +
+      '<span class="eticheta-ui">Risc 0-100 · marime = densitate</span></div>' +
+      '<div id="ui-jurnal" class="card-ui"></div>';
+  }
+
+  function construiesteComenzi() {
+    const el = card('ui-comenzi', 'fara-fundal', '<div id="ui-vederi" class="card-ui segmente-ui">' +
+      VEDERI_UI.map(function (v) { return '<button data-vedere="' + v.cheie + '" title="' + v.nume + '" aria-label="' + v.nume + '">' + icon(v.icon, 16) + '<span>' + v.nume + '</span></button>'; }).join('') + '</div>');
+    const comenziDemo = document.querySelector('#demo .demo-comenzi'); // vitezele, Pauza si Start din dispecerat.js, cu evenimentele lor
+    comenziDemo.classList.add('card-ui', 'segmente-ui');
+    el.prepend(comenziDemo);
+    el.querySelector('#ui-vederi').addEventListener('click', alegeVedere);
+  }
+
+  function alegeVedere(e) {
+    const buton = e.target.closest('button');
+    if (!buton) return;
+    const cam = Festival.camera;
+    if (buton.dataset.vedere === 'termic') cam.termic = !cam.termic;
+    else if (buton.dataset.vedere === 'ansamblu') Harta.vedereGenerala();
+    else cam.vedere = buton.dataset.vedere;
+    actualizeazaVederi();
+  }
+
+  // ---------- actualizare (la fiecare pas)
+
+  function nivel(procent) {
+    if (procent < PRAG_ROSU_BATERIE) return 'rosu';
+    return procent < PRAG_GALBEN_BATERIE ? 'galben' : 'verde';
+  }
+
+  function actualizeazaStatus() {
+    const activ = Festival.drone.filter(function (d) { return d.mod !== 'doc'; }).length;
+    document.getElementById('ui-ceas').textContent = document.getElementById('ceas').textContent;
+    document.getElementById('ui-temp').textContent = Festival.meteo.temp.toFixed(1).replace('.', ',') + ' C';
+    document.getElementById('ui-wbgt').textContent = document.getElementById('tel-wbgt').textContent.replace('.', ',');
+    document.getElementById('ui-acoperire').textContent = Festival.acoperire + '%';
+    document.getElementById('ui-drone-active').textContent = activ + '/' + Festival.drone.length;
+    document.getElementById('ui-live').classList.toggle('pauza', Boolean(Festival.timp.pauza || document.getElementById('start')));
+  }
+
+  function actualizeazaFlota() {
+    Festival.drone.forEach(function (d) {
+      const bara = document.getElementById('ui-bara-' + d.id);
+      bara.style.width = d.baterie + '%';
+      bara.className = nivel(d.baterie);
+      document.getElementById('ui-procent-' + d.id).textContent = Math.round(d.baterie) + '%';
+      document.getElementById('ui-mod-' + d.id).textContent = document.getElementById('mod-' + d.id).textContent.split(' · ')[0];
+      document.querySelector('.rand-drona[data-id="' + d.id + '"]').classList.toggle('selectata',
+        Festival.camera.dronaId === d.id && Festival.camera.vedere !== 'ansamblu');
+    });
+    const pornite = Festival.turnuri.filter(function (t) { return t.pornit; }).length;
+    document.getElementById('ui-turnuri').textContent = pornite + '/' + Festival.turnuri.length + ' pornite';
+    if (pornite > turnuriPornitePrecedent) arataToast('droplets', 'Turn de racire pornit', 'ceata');
+    turnuriPornitePrecedent = pornite;
+  }
+
+  function actualizeazaJurnal() {
+    if (ultimaLinieJurnal === Festival.jurnal.length) return;
+    ultimaLinieJurnal = Festival.jurnal.length;
+    document.getElementById('ui-jurnal').innerHTML = Festival.jurnal.slice(-LINII_JURNAL_UI).reverse().map(function (linie) {
+      const div = document.createElement('div');
+      div.textContent = linie;
+      return div.outerHTML;
+    }).join('');
+  }
+
+  function actualizeazaVederi() {
+    const cam = Festival.camera;
+    document.querySelectorAll('#ui-vederi button').forEach(function (b) {
+      b.classList.toggle('activ', b.dataset.vedere === 'termic' ? Boolean(cam.termic) : b.dataset.vedere === cam.vedere);
+    });
+  }
+
+  function arataToast(numeIcon, text, clasa) {
+    let zona = document.getElementById('ui-toasturi');
+    if (!zona) { zona = document.createElement('div'); zona.id = 'ui-toasturi'; zona.setAttribute('role', 'status'); document.body.appendChild(zona); }
+    const toast = document.createElement('div');
+    toast.className = 'card-ui toast ' + clasa;
+    toast.innerHTML = icon(numeIcon, 16) + '<span></span>';
+    toast.querySelector('span').textContent = text;
+    zona.appendChild(toast);
+    setTimeout(function () { toast.classList.add('pleaca'); }, DURATA_TOAST);
+    setTimeout(function () { toast.remove(); }, DURATA_TOAST + 400);
+  }
+
+  function verificaAlerte() {
+    Festival.alerte.forEach(function (a) {
+      if (stariAlerte[a.id] === a.stare) return;
+      stariAlerte[a.id] = a.stare;
+      const t = TOASTURI[a.tip + ':' + a.stare];
+      if (t) arataToast(t.icon, t.text, t.clasa);
+    });
+  }
+
+  function actualizeazaUi() {
+    actualizeazaStatus();
+    actualizeazaFlota();
+    actualizeazaJurnal();
+    actualizeazaVederi();
+    verificaAlerte();
+  }
+
+  construiesteStatus();
+  construiesteFlota();
+  construiesteJosStanga();
+  construiesteComenzi();
+  actualizeazaUi();
+  Harta.onStep(actualizeazaUi);
+  // pana la Start bucla nu ruleaza: butoanele de viteza/pauza tot trebuie sa se vada apasate
+  document.getElementById('ui-comenzi').addEventListener('click', function () { setTimeout(actualizeazaUi, 0); });
+}());

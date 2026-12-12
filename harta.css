@@ -1,0 +1,229 @@
+/* harta.css: aspectul cardurilor plutitoare peste harta 3D (harta.html). Se incarca dupa stil.css si harta-markeri.css.
+   Spec: docs/ui-spec.md 2-5 si 8. Material translucid, linii de 1 px, fara umbre, fara gradient, cifre tabulare.
+   Cardurile noi le face harta-ui.js; antetul, panoul si alerta vin din dispecerat.js si sunt doar restilizate aici. */
+
+body.harta-3d {
+  --fundal: #0B0D10;
+  --material: rgba(22, 24, 28, 0.72);
+  --linie: rgba(255, 255, 255, 0.08);
+  --text: #F5F5F7;
+  --text-2: #A1A1A6;
+  --text-3: #6E6E73;
+  --accent: #0A84FF;
+  --verde: #30D158;
+  --galben: #FF9F0A;
+  --rosu: #FF453A;
+  --ceata: #64D2FF;
+  --t-mic: 12px;
+  --t-corp: 14px;
+  --t-mare: 20px;
+  --margine: 16px;
+  --raza-card: 12px;
+  --raza-buton: 8px;
+  --miscare: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: var(--fundal);
+  font: 450 var(--t-corp)/1.45 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--text);
+}
+
+/* ---- ce nu apare pe harta 3D: antetul mare, panoul lateral, bara demo (comenzile lor sunt mutate in carduri) */
+body.harta-3d #antet,
+body.harta-3d #panou,
+body.harta-3d #demo { display: none; }
+body.harta-3d #aplicatie { position: fixed; inset: 0; height: auto; padding: 0; display: block; }
+
+/* ---- material comun */
+.card-ui {
+  position: fixed;
+  z-index: 5;
+  padding: 16px;
+  background: var(--material);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--linie);
+  border-radius: var(--raza-card);
+  font-size: var(--t-corp);
+}
+.card-ui.fara-fundal, .card-ui .card-ui { position: static; }
+.card-ui.fara-fundal { position: fixed; padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.eticheta-ui { margin: 0; font-size: var(--t-mic); font-weight: 450; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
+.cifra { font-variant-numeric: tabular-nums; }
+body.harta-3d svg { flex: none; }
+
+/* ---- pastila status, sus centru */
+.pastila-status {
+  top: var(--margine);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.marca-ui { font-size: var(--t-mic); font-weight: 600; color: var(--text-2); padding-right: 16px; border-right: 1px solid var(--linie); }
+.pastila-status .mare { font-size: var(--t-mare); font-weight: 600; }
+.punct-live { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); }
+.punct-live.pauza { background: var(--galben); }
+
+/* ---- Flota, sus stanga */
+#ui-flota { top: var(--margine); left: var(--margine); width: 300px; max-height: calc(100vh - 200px); overflow-y: auto; scrollbar-width: none; }
+#ui-flota h2 { margin-bottom: 8px; }
+.lista-flota { display: flex; flex-direction: column; }
+.rand-drona {
+  display: grid;
+  grid-template-columns: 16px 28px 1fr 40px 80px;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 8px;
+  margin: 0 -8px;
+  border: 0;
+  border-radius: var(--raza-buton);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+.rand-drona svg { color: var(--accent); }
+.rand-drona:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+.rand-drona.selectata { background: rgba(10, 132, 255, 0.16); }
+.id-drona { font-weight: 600; }
+.bara { height: 4px; border-radius: 999px; background: var(--linie); overflow: hidden; }
+.bara span { display: block; height: 100%; border-radius: 999px; transition: width var(--miscare); }
+.bara .verde { background: var(--verde); }
+.bara .galben { background: var(--galben); }
+.bara .rosu { background: var(--rosu); }
+.procent { text-align: right; }
+.mod { font-size: var(--t-mic); color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rand-turnuri { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--linie); color: var(--text-2); }
+.rand-turnuri svg { color: var(--ceata); }
+.rand-turnuri .cifra { margin-left: auto; color: var(--text); }
+
+/* pacientii (din dispecerat.js), in cardul Flota */
+#ui-flota #monitorizare:not(:empty) { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linie); }
+#ui-flota .pacient { margin: 0 0 8px; padding: 12px; border: 1px solid var(--linie); border-left: 2px solid var(--rosu); border-radius: var(--raza-buton); background: transparent; font-size: var(--t-mic); }
+#ui-flota .pacient.rezolvat { border-left-color: var(--verde); }
+#ui-flota .stare-pacient { color: var(--galben); }
+#ui-flota .pacient.rezolvat .stare-pacient { color: var(--verde); }
+
+/* ---- jos stanga: legenda risc + jurnal (3 linii, cele vechi estompate) */
+#ui-jos-stanga { left: var(--margine); bottom: var(--margine); width: 360px; display: flex; flex-direction: column; gap: 8px; }
+.legenda { display: flex; align-items: center; gap: 12px; padding: 8px 12px; align-self: flex-start; }
+.rampa { width: 120px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #30D158, #FFD60A 40%, #FF9F0A 70%, #FF453A); } /* singurul gradient: e legenda unei rampe de date */
+.legenda .eticheta-ui { text-transform: none; letter-spacing: 0; }
+#ui-jurnal { padding: 8px 12px; font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
+#ui-jurnal:empty { display: none; }
+#ui-jurnal div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+#ui-jurnal div:nth-child(2) { opacity: 0.6; }
+#ui-jurnal div:nth-child(3) { opacity: 0.35; }
+
+/* ---- jos dreapta: viteze + pauza/start, apoi vederi; segmented controls */
+#ui-comenzi { right: var(--margine); bottom: var(--margine); display: flex; gap: 8px; }
+.segmente-ui { display: flex; align-items: center; gap: 2px; padding: 4px; }
+.segmente-ui button,
+body.harta-3d #viteze button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  min-width: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-2);
+  font: 450 var(--t-mic)/1 inherit;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.segmente-ui button:hover:not(:disabled), body.harta-3d #viteze button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.06); color: var(--text); }
+.segmente-ui button.activ, body.harta-3d #viteze button.activ { background: rgba(255, 255, 255, 0.12); color: var(--text); border: 0; }
+body.harta-3d .demo-comenzi { position: relative; margin: 0; }
+body.harta-3d #viteze { display: flex; gap: 2px; grid-template-columns: none; }
+body.harta-3d #viteze #pauza { width: 112px; margin-left: 4px; background: rgba(255, 255, 255, 0.06); color: var(--text); }
+body.harta-3d #start {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  bottom: auto;
+  left: auto;
+  inset: 4px 4px auto auto;
+  width: 112px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: 600 var(--t-mic)/1 inherit;
+  font-family: inherit;
+}
+body.harta-3d #start::before { content: none; }
+body.harta-3d #start:hover { background: #0A74E0; }
+
+/* ---- card alerta (dispecerat.js .apel), dreapta, intra in 240 ms */
+body.harta-3d .apel {
+  position: fixed;
+  inset: 72px var(--margine) auto auto;
+  z-index: 10;
+  display: block;
+  width: 380px;
+  padding: 0;
+  background: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: intra-dreapta var(--miscare) both;
+}
+body.harta-3d .telefon {
+  width: 100%;
+  max-height: calc(100vh - 160px);
+  padding: 16px;
+  background: var(--material);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid var(--linie);
+  border-radius: var(--raza-card);
+  box-shadow: none;
+}
+body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu); font-size: var(--t-mic); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+body.harta-3d .apelant { margin: 4px 0; font-size: var(--t-mare); font-weight: 600; letter-spacing: 0; }
+body.harta-3d .motiv { color: var(--text-2); font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
+body.harta-3d .live { margin: 12px 0; }
+body.harta-3d .live canvas, body.harta-3d .live video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--raza-buton); background: #000; }
+body.harta-3d .eticheta-live { top: 8px; left: 8px; padding: 2px 8px; border-radius: 999px; background: var(--rosu); font-size: var(--t-mic); font-weight: 600; }
+body.harta-3d .indiciu-incident { margin: 0 0 12px; color: var(--text-3); font-size: var(--t-mic); }
+body.harta-3d .butoane-apel { gap: 8px; }
+body.harta-3d .butoane-apel button { height: 48px; min-height: 48px; border-radius: var(--raza-buton); font: 600 var(--t-corp)/1 inherit; font-family: inherit; }
+body.harta-3d .butoane-apel .confirma { order: -1; background: var(--rosu); color: #fff; border: 0; }
+body.harta-3d .butoane-apel .confirma:hover { background: #E63B31; }
+body.harta-3d .butoane-apel .fals { background: transparent; color: var(--text); border: 1px solid rgba(255, 255, 255, 0.24); }
+body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06); }
+
+@keyframes intra-dreapta { from { transform: translateX(calc(100% + var(--margine))); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- toast-uri, sub pastila de status */
+#ui-toasturi { position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 9; display: flex; flex-direction: column; align-items: center; gap: 8px; pointer-events: none; }
+.toast { position: static; display: flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; animation: intra-sus var(--miscare) both; transition: opacity var(--miscare); }
+.toast.rosu svg { color: var(--rosu); }
+.toast.verde svg { color: var(--verde); }
+.toast.galben svg { color: var(--galben); }
+.toast.ceata svg { color: var(--ceata); }
+.toast.pleaca { opacity: 0; }
+
+@keyframes intra-sus { from { transform: translateY(-8px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---- 1280x800: Flota si alerta mai inguste, ca harta sa ramana libera la mijloc */
+@media (max-width: 1360px) {
+  #ui-flota { width: 280px; }
+  body.harta-3d .apel { width: 340px; }
+  .segmente-ui button span { display: none; }
+  #ui-vederi button { min-width: 36px; padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.harta-3d .apel, .toast { animation: none; transition: none; }
+  .bara span { transition: none; }
+}
