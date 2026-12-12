@@ -1,11 +1,7 @@
-// dispecerat.js: deseneaza tot ce se vede (harta pe canvas + panoul operatorului).
-// Construieste si bara de sus (antet) si butoanele de zoom peste harta, fara sa schimbe index.html.
-// Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, alerte, acoperire, timp, meteo, jurnal.
-// Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza),
-// alerte[].stare ('confirmat' / 'fals') din butoanele operatorului.
-// Foloseste din alte fisiere: ceasText() (lume.js), wbgtDinAer() (risc.js), PRAG_INTOARCERE si VITEZA_DRONA (drona.js), Festival.camera (camera.js),
-// Festival.decor (decor.js); de aceea dispecerat.js se incarca ultimul.
-// Toate scripturile impart aceleasi nume globale: verifica celelalte fisiere inainte de un const nou.
+// dispecerat.js: randarea hartii, resurselor, incidentelor si comenzilor demo.
+// Citeste starea Festival, Festival.camera si Festival.decor dupa celelalte scripturi.
+// Scrie Festival.deseneaza; comenzile existente modifica timp.viteza/pauza si alerte[].stare.
+// Transportul ntfy, evenimentele si temporizarile raman separate de randarea UI.
 
 const CULOARE_TEREN = '#e9efe4';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#3a3a3c';
@@ -90,10 +86,6 @@ const semnaleTrimise = {};
 let raspunsEchipaj = '';             // ultimul mesaj de la telefonul echipajului          // cheie -> true: fiecare semnal pleaca o singura data
 const masuratoareZone = { min: -Infinity, densitati: [] }; // ultima masuratoare pentru tendinta        // rescriem jurnalul doar cand apare un mesaj nou
 
-function sectiune(titlu, continut) {
-  return '<section><h2>' + titlu + '</h2>' + continut + '</section>';
-}
-
 function randValoare(nume, id) {
   return '<div class="rand"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></div>';
 }
@@ -122,13 +114,11 @@ function selecteazaFila(fila) {
   document.querySelectorAll('.lista').forEach(function (l) { l.hidden = l.dataset.fila !== fila; });
 }
 
-// Panoul: protocolul activ, apoi trei file (Drone | Echipaje | Incidente)
+// Panoul: navigare fixa; numai lista de resurse se deruleaza.
 function construiestePanou() {
   const panou = document.getElementById('panou');
   panou.innerHTML =
-    sectiune('Protocol activ', '<ol id="pasi" class="pasi">' +
-      Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
-      '</ol><div id="descriere-pas" class="descriere-pas"></div>') +
+    '<div class="titlu-panou"><span class="supratitlu">CENTRU DE COMANDA</span><h2>Resurse pe teren</h2></div>' +
     '<div id="file" class="segmente file"><button data-fila="drone" class="activ">Drone</button>' +
     '<button data-fila="zone">Zone</button><button data-fila="echipaje">Echipaje</button><button data-fila="incidente">Incidente</button></div>' +
     lista('drone', Festival.drone.map(randDrona).join('')) +
@@ -161,6 +151,14 @@ function construiesteAntet() {
   construiesteComenziDemo();
 }
 
+// Detaliile scenariului sunt separate de lista operationala, intr-un panou extensibil.
+function scenariuDemo() {
+  return '<details class="protocol-demo"><summary>Scenariul demo</summary><div class="scenariu">' +
+    '<h2>Momentele demonstratiei</h2><ol id="pasi" class="pasi">' +
+    Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
+    '</ol><div id="descriere-pas" class="descriere-pas"></div></div></details>';
+}
+
 // Comenzile simularii au propriul loc; mutam butonul existent, pastrand evenimentul din lume.js.
 function construiesteComenziDemo() {
   const demo = document.createElement('footer');
@@ -168,6 +166,7 @@ function construiesteComenziDemo() {
   demo.setAttribute('aria-label', 'Comenzi demonstratie');
   demo.innerHTML = '<div class="demo-titlu"><strong>DEMO</strong><div><b>Simulare festival</b>' +
     '<span class="eticheta">Date fictive · control pentru prezentare</span></div></div>' +
+    scenariuDemo() +
     '<div class="demo-comenzi"><div id="viteze" aria-label="Viteza simularii">' +
     VITEZE_ZI.map(function (v) { return '<button data-viteza="' + v + '">x' + v + '</button>'; }).join('') +
     '<button id="pauza">Pauza</button></div></div>';
@@ -193,16 +192,17 @@ function comutaStrat(e) {
   document.getElementById('comuta-oameni').classList.toggle('activ', Festival.decor.arataOameni);
 }
 
-// Muta canvasul intr-un cadru, cu butoanele de zoom peste coltul din dreapta sus al hartii
+// Harta si comenzile au cadre separate: zoom-ul si straturile nu se deplaseaza cu imaginea.
 function construiesteButoaneHarta() {
   const harta = document.getElementById('harta');
-  const cadru = document.createElement('div');
-  cadru.id = 'cadru-harta';
-  const interior = document.createElement('div');
-  interior.id = 'interior-harta';
-  harta.parentNode.insertBefore(cadru, harta);
-  cadru.appendChild(interior);
-  interior.appendChild(harta);
+  const zona = document.createElement('section');
+  zona.className = 'zona-harta';
+  zona.setAttribute('aria-label', 'Harta festivalului');
+  zona.innerHTML = '<div class="titlu-harta"><h2>Harta festivalului</h2><span>Vedere operationala</span></div>' +
+    '<div id="cadru-harta"><div id="interior-harta"></div></div><div class="bara-harta"></div>';
+  harta.parentNode.insertBefore(zona, harta);
+  zona.querySelector('#interior-harta').appendChild(harta);
+  const bara = zona.querySelector('.bara-harta');
   window.addEventListener('resize', potrivesteHarta);
   const butoane = document.createElement('div');
   butoane.className = 'butoane-harta';
@@ -210,14 +210,14 @@ function construiesteButoaneHarta() {
   comutatoare.className = 'comutatoare-harta';
   comutatoare.innerHTML = '<button id="comuta-caldura" class="activ">Harta de caldura</button><button id="comuta-oameni">Puncte multime</button>';
   comutatoare.addEventListener('click', comutaStrat);
-  interior.appendChild(comutatoare);
+  bara.appendChild(comutatoare);
   butoane.innerHTML = '<button data-zoom="1.25" aria-label="Mareste">+</button>' +
     '<button data-zoom="0.8" aria-label="Micsoreaza">-</button><button id="ansamblu" aria-label="Toata harta">&#9635;</button>';
   butoane.addEventListener('click', function (e) {
     if (e.target.id === 'ansamblu') Festival.camera.reseteaza();
     else if (e.target.dataset.zoom) Festival.camera.mareste(Number(e.target.dataset.zoom));
   });
-  interior.appendChild(butoane);
+  bara.appendChild(butoane);
 }
 
 function randDrona(d) {
