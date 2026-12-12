@@ -18,7 +18,7 @@
         <p id="subtitlu" class="eticheta">Interval 12:00 - 15:00 · Seed 42 · Simulare completa fara desen</p>
       </div>
       <div class="actiuni fara-print">
-        <a href="index.html" class="buton-secundar">Inapoi la consola</a>
+        <a href="harta.html" class="buton-secundar">Inapoi la harta</a>
         <button id="buton-print" type="button" class="buton-primar">Printeaza / PDF</button>
       </div>
     </div>
@@ -34,7 +34,7 @@
         <div class="card-antet">
           <div>
             <h2 id="titlu-flota">Flota drone si siguranta zborului</h2>
-            <p class="eticheta">Telemetrie agregata din Festival.flota si monitorizare vant</p>
+            <p class="eticheta">Zboruri, distanta si acoperire pe toata ziua, plus vantul</p>
           </div>
         </div>
         <dl id="date-flota" class="lista-metrici"></dl>
@@ -112,6 +112,26 @@
         </div>
         <ul id="lista-recomandari" class="lista-recomandari"></ul>
       </article>
+    </section>
+
+    <section class="card" aria-labelledby="titlu-dimensionare">
+      <div class="card-antet">
+        <div>
+          <h2 id="titlu-dimensionare">Dimensionare pentru festivalul real</h2>
+          <p class="eticheta">Perimetru 600 x 360 m = 21,6 ha, 100.000 oameni. Calcul complet in docs/calcule.md</p>
+        </div>
+      </div>
+      <dl class="lista-metrici">
+        <div class="metrica-item"><dt>Urma camerei termice la 40 m</dt><dd class="numar">50 x 40 m = 2.000 m2</dd></div>
+        <div class="metrica-item"><dt>O drona scaneaza toata harta in</dt><dd class="numar">14,4 min (5 m/s)</dd></div>
+        <div class="metrica-item"><dt>Drone in aer pentru revizitare la 3 min</dt><dd class="numar">5</dd></div>
+        <div class="metrica-item"><dt>Ciclu baterie (40 zbor + 27 incarcare + 3)</dt><dd class="numar">70 min, 57% in aer</dd></div>
+        <div class="metrica-item"><dt>Seturi Dock 3 + Matrice 4TD necesare</dt><dd class="numar">9 + 2 rezerva = 11</dd></div>
+        <div class="metrica-item"><dt>Sansa sa ramana minim 9 functionale</dt><dd class="numar">98,5% (la 95% disponibilitate/set)</dd></div>
+        <div class="metrica-item"><dt>Daca pica o drona in zbor</dt><dd class="numar">acoperire 80%, revizitare 3,6 min, pana decoleaza rezerva</dd></div>
+        <div class="metrica-item"><dt>Vant peste 12 m/s</dt><dd class="numar">drone la sol, raman camerele fixe si turnurile</dd></div>
+        <div class="metrica-item lat"><dt>Investitie orientativa</dt><dd class="numar">~220.000 EUR (11 x ~20.000)</dd></div>
+      </dl>
     </section>
 
     <footer class="subsol">

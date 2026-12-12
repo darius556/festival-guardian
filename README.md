@@ -30,7 +30,6 @@ Construit de **Echipa DMT** la **HACKSTAGE Bucuresti** (12-13 Decembrie 2026), t
 | `harta.html` | **Consola 3D SMURD (principala)** - harta 3D MapLibre cu scena, baruri, cort medical, flota 6+2 drone 3D, harta termica, turnuri de ceata, regula anti-strivire (`> 3 oameni/m2` -> fara ceata, `Deschideti culoar`) si interventie SMURD. Suporta `?prezentare=1` (`Shift+1..6` pentru salt direct la momente) si `?auto=1`. |
 | `telefon.html` | **Telefon jurat / operator mobil** - primeste live apelul de urgenta cu sonerie, vibratie si transmisie termica de la drona (apasa Start/Activeaza pentru sunet). |
 | `echipaj.html` | **Aplicatie echipaj SMURD** - primeste misiunea dupa confirmare, arata distanta si traseul spre far si trimite inapoi in consola etapele (`Accept`, `Am ajuns`, `Pacient preluat`). |
-| `ecran.html` | **Ecran LED scena (16:9)** - afisaj pentru public, lizibil de la 50 m (`CALDURA MARE` si `FACETI LOC - ECHIPAJ MEDICAL`). |
 | `raport.html` | **Raport organizator** - simuleaza instant intreaga zi (12:00-15:00, `seed 42`) si genereaza KPI, timpi de interventie, grafic WBGT/densitate si PDF A4. |
 | `prezentare.html` | **Punct de intrare pentru juriu** - rezumat scurt al produsului si linkuri directe spre toate modulele. |
 | `film.html` | **Mod film automat (2 min)** - regizor automat de camera peste harta 3D MapLibre pentru inregistrare video fara click-uri. |
@@ -57,7 +56,7 @@ Toate datele sunt fictive si deterministe (`SEED: 42`), iar harta 3D functioneaz
 - **qrcode-generator 1.4.4** (MIT) - vendorizat local in `assets/vendor/qrcode/` pentru generarea codului QR in `qr.html`.
 - **Lucide Icons** (ISC) - pictograme SVG inline.
 - **Inter** (SIL Open Font License 1.1) - font local in `assets/fonts/`.
-- **ntfy.sh** - relay public gratuit, fara cont si fara chei API, folosit optional pentru sincronizarea live cu `telefon.html`, `echipaj.html` si `ecran.html`.
+- **ntfy.sh** - relay public gratuit, fara cont si fara chei API, folosit optional pentru sincronizarea live cu `telefon.html` si `echipaj.html`.
 
 Cifre de referinta reale folosite in calibrare: **DJI Dock 3 + Matrice 4TD** (54 min zbor maxim in laborator, 27 min incarcare 15-95%, camera termica 640x512, IP55), tun de ceata tip **Electric Zoo** (~30 m aruncare, ~2.900 m2/unitate), context festivaluri (**Beach, Please! 2024**: 1.500+ interventii, 99 lesinuri; **Untold 2016**: 1.640 asistati, 35 spitalizati).
 

@@ -22,11 +22,12 @@ const DENSITATE_AXA_MAX = 8;
 const RAZA_PUNCT_GRAFIC = 3.5;
 const GROSIME_LINIE_GRAFIC = 2.5;
 const LINIE_PRAG_DASH = [6, 4];
+const PRAG_STRIVIRE_RAPORT = 3;     // oameni/m2: pragul din AGENTS.md (fara ceata peste el)
 const CULOARE_WBGT = '#e07b00';
 const CULOARE_DENSITATE = '#2F80ED';
 const CULOARE_PRAG = '#E5484D';
-const CULOARE_GRILA_GRAFIC = '#dce4f0';
-const CULOARE_TEXT_GRAFIC = '#53627a';
+const CULOARE_GRILA_GRAFIC = 'rgba(128, 140, 160, 0.3)'; // gri neutru: se vede si pe ecran (fundal inchis) si la print (alb)
+const CULOARE_TEXT_GRAFIC = '#8A94A6';
 const FONT_GRAFIC = '12px system-ui, -apple-system, BlinkMacSystemFont, sans-serif';
 
 function formateazaOra(minute) {
@@ -329,8 +330,7 @@ function deseneazaGrafic(serie) {
   const zona = { x0: m.stanga, y0: m.sus, x1: GRAFIC_LATIME - m.dreapta, y1: GRAFIC_INALTIME - m.jos };
   zona.w = zona.x1 - zona.x0;
   zona.h = zona.y1 - zona.y0;
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, GRAFIC_LATIME, GRAFIC_INALTIME);
+  ctx.clearRect(0, 0, GRAFIC_LATIME, GRAFIC_INALTIME); // transparent: ia fundalul cardului (inchis pe ecran, alb la print)
   deseneazaGrilaY(ctx, zona);
   deseneazaAxaOre(ctx, zona);
   deseneazaPragStrivire(ctx, zona);
@@ -395,7 +395,7 @@ function recomandaPentruZona(z) {
   if (z.alertaDensitate) {
     return {
       titlu: 'Deschide culoar permanent si bariere de compartimentare in ' + z.nume,
-      motiv: 'Densitatea a atins ' + formateazaZecimal(z.densMax) + ' oameni/m2 (peste pragul de strivire de 3/m2).',
+      motiv: 'Densitatea a atins ' + formateazaZecimal(z.densMax) + ' oameni/m2 (' + (Number(formateazaZecimal(z.densMax).replace(',', '.')) > PRAG_STRIVIRE_RAPORT ? 'peste' : 'la') + ' pragul de strivire de 3/m2).',
       prioritate: 'prioritate-rosu'
     };
   }

@@ -140,7 +140,7 @@ function construiesteAntet() {
   antet.id = 'antet';
   antet.innerHTML = '<div class="bara-antet"><div class="marca"><img class="logo" src="assets/logo.webp" alt="">' +
     '<div><h1 class="titlu">Festival Guardian</h1><span class="eticheta">Centru de comanda SMURD</span></div></div>' +
-    '<nav aria-label="Aplicatii conectate"><a href="ecran.html" target="_blank" class="link-antet">Ecran scena</a>' +
+    '<nav aria-label="Aplicatii conectate">' +
     '<a href="telefon.html" target="_blank" class="link-antet">Telefon</a><a href="echipaj.html" target="_blank" class="link-antet">Echipaj</a>' +
     '<a href="raport.html" target="_blank" class="link-antet">Raport</a></nav>' +
     '<div class="context-antet"><span id="vreme" class="numar"></span><time id="ceas" class="numar"></time><span id="live" class="pastila"></span></div></div>' +

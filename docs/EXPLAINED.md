@@ -461,3 +461,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Why:** Dronele reale au si camera termica, si camera video normala. Operatorul vrea sa vada persoana cu ochii lui inainte sa trimita echipajul.
 - **Test it:** Porneste demo pe harta.html si asteapta alerta de la 12:32: sub termic se vede casuta optica, iar butonul Investigheaza ramane vizibil si pe ecran de 1280x800.
 - **Key words:** `adaugaCameraOptica` (pune casuta in card), `urmaresteApeluri` (observa cand apare cardul), `Festival.pornesteLivestream` (din camera.js).
+## A, ~19:05: raport reparat, Ecran scena scos, calcule de dimensionare
+- Raport: pe ecran are acum tema inchisa a hartii 3D (la print / PDF ramane alb), butonul duce inapoi la harta 3D, fara nume de cod in texte, graficul se vede pe fundal inchis, iar recomandarea spune "la prag" cand densitatea e exact 3/m2. Jos are un card nou "Dimensionare pentru festivalul real".
+- Ecran scena: scos din antetul consolei, din slide-uri si din README (pagina ecran.html ramane in repo, dar nu mai e legata nicaieri).
+- docs/calcule.md: 21,6 ha, urma camerei 2.000 m2, 5 drone in aer pentru revizitare la 3 min, ciclu baterie 70 min, 11 seturi cu rezerva N+2 (98,5% sansa sa ramana 9 functionale), vant 12 m/s, cost orientativ. Fiecare cifra e marcata verificat / ipoteza.

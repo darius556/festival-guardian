@@ -1,5 +1,5 @@
-/* raport.css: stil luminos unificat Festival Guardian (carduri rotunjite, font system-ui),
-   verificat pentru 1366x768, mobil si print A4 / PDF fara text taiat. */
+/* raport.css: raport Festival Guardian (carduri rotunjite, font system-ui). Pe ecran: tema inchisa, ca harta 3D;
+   la print / PDF: tema luminoasa. Verificat pentru 1366x768, mobil si A4. */
 
 :root {
   --navy: #0B1B3A;
@@ -52,7 +52,7 @@ h1, h2, h3, p, li, td { overflow-wrap: break-word; }
   position: sticky;
   top: 0;
   z-index: 5;
-  background: rgba(255, 255, 255, 0.94);
+  background: var(--antet-fond, rgba(255, 255, 255, 0.94));
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--linie);
 }
@@ -462,4 +462,29 @@ h1, h2, h3, p, li, td { overflow-wrap: break-word; }
   }
 
   tr { break-inside: avoid; }
+}
+
+/* Pe ecran: aceeasi tema inchisa ca harta 3D (harta.css); printul pastreaza varianta luminoasa de mai sus */
+@media screen {
+  :root {
+    --navy: #F5F5F7;
+    --fundal: #0B0D10;
+    --suprafata: #16181C;
+    --suprafata-2: #1F2227;
+    --linie: rgba(255, 255, 255, 0.1);
+    --text-slab: #A1A1A6;
+    --accent: #0A84FF;
+    --accent-hover: #409CFF;
+    --rosu: #FF453A;
+    --verde: #30D158;
+    --verde-fond: rgba(48, 209, 88, 0.14);
+    --galben: #FFD60A;
+    --galben-fond: rgba(255, 214, 10, 0.14);
+    --rosu-fond: rgba(255, 69, 58, 0.14);
+    --antet-fond: rgba(11, 13, 16, 0.85);
+    color-scheme: dark;
+  }
+  .buton-primar { color: #fff; }
+  .rang-zona.rang-2 { background: #3A3F47; }
+  .element-recomandare.prioritate-galben { border-left-color: var(--galben); }
 }
