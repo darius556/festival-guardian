@@ -2,7 +2,9 @@
 // Citeste: cfg, harta, zone, oameni, medici, turnuri, docuri, drone, alerte, acoperire, timp, meteo, jurnal.
 // Scrie: Festival.deseneaza (apelat de bucla din lume.js), timp.viteza si timp.pauza (butoanele de viteza),
 // alerte[].stare ('confirmat' / 'fals') din butoanele operatorului.
-// Toate scripturile impart aceleasi nume globale: verifica lume.js si risc.js inainte de un const nou.
+// Foloseste din alte fisiere: ceasText() (lume.js), PRAG_INTOARCERE (drona.js), Festival.camera (camera.js),
+// Festival.decor (decor.js); de aceea dispecerat.js se incarca ultimul.
+// Toate scripturile impart aceleasi nume globale: verifica celelalte fisiere inainte de un const nou.
 
 const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
 const CULOARE_TEXT_HARTA = '#8b96a3';
@@ -74,6 +76,7 @@ function apasaButonViteza(e) {
   const buton = e.target;
   if (buton.id === 'pauza') Festival.timp.pauza = !Festival.timp.pauza;
   else if (buton.dataset.viteza) Festival.timp.viteza = Number(buton.dataset.viteza);
+  actualizeazaPanou(); // inainte de Start bucla nu ruleaza, deci actualizam aici
 }
 
 function deseneazaTurnuriSiDocuri() {
@@ -144,21 +147,29 @@ function deseneazaTeren() {
 }
 
 // Textele vin ultimele, peste zone si oameni, ca sa ramana lizibile pe proiector
-function deseneazaEtichete() {
+// Dupa camera.gata: textele raman la 16 px si drepte in orice vedere. vedere = transformarea camerei.
+function deseneazaEtichete(vedere) {
   const px = Festival.cfg.PX;
-  ctxDesen.font = FONT_HARTA;
-  ctxDesen.textBaseline = 'top';
-  ctxDesen.fillStyle = CULOARE_TEXT_HARTA;
+  function scrie(text, xMetri, yMetri, dx, dy) {
+    const p = vedere.transformPoint({ x: xMetri * px, y: yMetri * px });
+    ctxHarta.fillText(text, p.x + dx, p.y + dy);
+  }
+  ctxHarta.font = FONT_HARTA;
+  ctxHarta.textBaseline = 'top';
+  ctxHarta.textAlign = 'left';
+  ctxHarta.fillStyle = CULOARE_TEXT_HARTA;
   Object.keys(NUME_LOCURI).forEach(function (cheie) {
     const z = Festival.harta[cheie];
-    ctxDesen.fillText(NUME_LOCURI[cheie], z.x * px + DECALAJ_TEXT, z.y * px + DECALAJ_TEXT);
+    scrie(NUME_LOCURI[cheie], z.x, z.y, DECALAJ_TEXT, DECALAJ_TEXT);
   });
-  Festival.turnuri.forEach(function (t) {
-    ctxDesen.fillText(t.pornit ? t.id + ' ceata' : t.id, t.x * px + DECALAJ_TEXT, t.y * px - DECALAJ_TEXT);
-  });
+  Festival.turnuri.forEach(function (t) { scrie(t.pornit ? t.id + ' ceata' : t.id, t.x, t.y, DECALAJ_TEXT, -DECALAJ_TEXT); });
   Festival.drone.forEach(function (d) {
-    ctxDesen.fillText(d.id, d.x * px + DECALAJ_TEXT, d.y * px - DECALAJ_TEXT);
+    // In doc dronele stau la 5 m una de alta: eticheta centrata sub doc, ca sa nu se incalece
+    ctxHarta.textAlign = d.mod === 'doc' ? 'center' : 'left';
+    if (d.mod === 'doc') scrie(d.id, d.x, d.y, 0, DECALAJ_TEXT);
+    else scrie(d.id, d.x, d.y, DECALAJ_TEXT, -DECALAJ_TEXT);
   });
+  ctxHarta.textAlign = 'left';
 }
 
 function decideAlerta(a, stare) {
@@ -238,9 +249,10 @@ function deseneazaTot() {
   ctxHarta.fillStyle = CULOARE_TEREN;
   ctxHarta.fillRect(0, 0, c.W * c.PX, c.H * c.PX);
   Festival.camera.aplica(ctxHarta);
+  const vedere = ctxHarta.getTransform();
   deseneazaTeren();
-  deseneazaEtichete();
   Festival.camera.gata(ctxHarta);
+  deseneazaEtichete(vedere);
   Festival.decor.legenda(ctxHarta);
   actualizeazaPanou();
 }

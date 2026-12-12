@@ -69,6 +69,7 @@ function acoperaSectoareLibere() {
     gata.sort(function (a, b) { return b.baterie - a.baterie; });
     gata[0].sector = i;
     Festival.log(gata[0].id + ' preia sectorul');
+    decoleaza(gata[0]); // in acelasi pas, ca acoperirea sa nu arate 100% cu drona inca in doc
   });
 }
 

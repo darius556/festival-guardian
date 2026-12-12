@@ -113,3 +113,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius wants the map structured, readable from 3 m, and the jury to always know which protocol they are watching.
 - **Test it:** reload, Start: at ~35 s T2 sprays droplets and the banner says "Turn de ceata"; at ~45 s "Culoar de evacuare"; when a drone reaches a person, "Persoana cazuta".
 - **Key words:** `protocolActiv`: picks the protocol from what is happening; `deseneazaPicaturi`: the droplet rings; `TURNURI` in lume.js.
+
+## 11:27  B  dispecerat.js + drona.js  reviewer fixes: labels, speed highlight, instant takeover
+- **What changed:** map labels are now drawn after the camera, so in Drone view they stay 16 px and upright instead of growing and turning with the map. While drones sit in the docks, their names are centred under each dock so they don't overlap. Clicking a speed before Start highlights it straight away. The drone that takes over a free half takes off in the same step. The header of dispecerat.js lists what it borrows from the other files.
+- **Why:** reviewer B's 5 points on commit 90b1825 (the 30 m mist glow around a tower was already drawn by decor.js).
+- **Test it:** press 3 (Drone view): names stay small and straight. Before Start: D1 D2 D3 readable under the docks; click x30, it turns blue.
+- **Key words:** `deseneazaEtichete(vedere)`: places text using the camera's position without zooming it.
