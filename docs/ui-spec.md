@@ -145,3 +145,24 @@ Steps (thin slices, test each in the browser, commit after each):
 
 If a step fails twice, stop, write the console error, and do the smaller version (e.g. skip thermal heatmap, keep the rest).
 ```
+
+## 11. Layout festival (sursa unica pentru harta.js si scena3d.js)
+
+Inspirat din harta oficiala a festivalului mare de vara din Romania (fara logo, fara nume de brand). **Nu e la plaja**: parc cu iarba, alei curbe crem, grupuri de copaci.
+Toate pozitiile in **m harta** (200 x 120, 1 m harta = 3 m reali, origine stanga-sus). Camera generala are `bearing 162`, deci pe ecran: scena A jos-centru, intrarea sus-stanga.
+
+| Zona | Unde (m harta) | Pe ecran | Inaltime reala | Sursa |
+|---|---|---|---|---|
+| Scena A (principala) + groapa in fata | `Festival.harta.scena`, `.groapa` | jos-centru, spatiu mare in fata | 14 m | lume.js |
+| Scena B | x 150, y 74, 22 x 14 | stanga | 10 m | `AMENAJARE` in harta.js |
+| Scena C | x 12, y 4, 26 x 12 | jos-dreapta | 11 m | `AMENAJARE` |
+| Intrare | x 186, y 106, 12 x 12 | sus-stanga | 3 m | `AMENAJARE` |
+| Food court | x 118, y 106, 44 x 10 | sus-centru | 3.5 m | `AMENAJARE` |
+| Baruri stanga / dreapta | `Festival.harta.barStanga/barDreapta` | in jurul centrului | 4 m | lume.js |
+| Cort medical (punct SMURD) | `Festival.harta.cort` | centru-stanga | 5 m, contur rosu | lume.js |
+| Umbra | `Festival.harta.umbra` | | sol | lume.js |
+| Alei curbe | `ALEI_ZI` (decor.js), Bezier | | linie 4 m harta | decor.js |
+| Copaci | `copaci` (decor.js, seed propriu) | marginile | ~7 m | decor.js |
+| Docuri drone, turnuri de ceata | `Festival.docuri`, `Festival.turnuri` | | 1.2 m / 8 m | lume.js, risc.js |
+
+**Editia urmatoare:** schimbi doar `LAT0`, `LNG0` si `AMENAJARE` din capul lui harta.js (si scenele in lume.js daca se muta multimea). scena3d.js citeste aceleasi obiecte, nu are coordonate proprii.

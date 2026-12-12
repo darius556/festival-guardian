@@ -3,31 +3,41 @@
 // Se agata de Festival.deseneaza (dispecerat.js): dupa fiecare pas actualizeaza sursele GeoJSON si markerii.
 // Spec: docs/ui-spec.md (paleta, inaltimi, cercuri de risc pe sub-sectoare, camera).
 
-const LAT0 = 44.0;                    // punct fictiv pe coasta, fara harta reala sub el (spec 10)
-const LNG0 = 28.6;
+// ---- LOCATIE + AMENAJARE: singurul loc de schimbat pentru urmatoarea editie (spec "Layout festival")
+const LAT0 = 46.77;                   // punct fictiv intr-un parc (nu e la mare), fara harta reala sub el
+const LNG0 = 23.59;
+const AMENAJARE = [                   // zone doar de decor, in m harta (200 x 120); scena principala, baruri, umbra, cort vin din lume.js
+  { id: 'scenaB', nume: 'Scena B', x: 150, y: 74, w: 22, h: 14, inaltime: 10, tip: 'scena' },
+  { id: 'scenaC', nume: 'Scena C', x: 12, y: 4, w: 26, h: 12, inaltime: 11, tip: 'scena' },
+  { id: 'intrare', nume: 'Intrare', x: 186, y: 106, w: 12, h: 12, inaltime: 3, tip: 'cort' },
+  { id: 'mancare', nume: 'Food court', x: 118, y: 106, w: 44, h: 10, inaltime: 3.5, tip: 'cort' }
+];
 const METRI_PE_GRAD_LAT = 110540;
 const METRI_PE_GRAD_LNG = 111320;     // la ecuator; se inmulteste cu cos(LAT0)
 const CULORI = {
-  sol: '#15181C', nisip: '#1C1F24', mare: '#0D1620', alei: '#22262C', cladire: '#2E333A', scena: '#3A4049',
+  sol: '#121614', nisip: '#1A221D', alei: '#3A3A33', cladire: '#2E333A', scena: '#3A4049', copac: '#1F2E24', ecran: '#5B5F8C',
   accent: '#0A84FF', verde: '#30D158', galben: '#FFD60A', portocaliu: '#FF9F0A', rosu: '#FF453A', ceata: '#64D2FF', om: '#8E8E93'
 };
 const INALTIMI = { scena: 14, bar: 4, cort: 5, doc: 1.2, turn: 8 }; // m reali (spec 6)
 const RAZA_TURN_DESEN = 1.5;          // m reali, octogonul turnului
-const LATIME_MARE = 12;               // m harta: fasia de mare de sub festival
+const LATIME_ALEE_3D = 4;             // m harta, aleile din decor.js (ALEI_ZI)
+const INALTIME_COPAC = 7;             // m reali, coroana medie
+const PUNCTE_CURBA = 24;              // puncte pe o alee Bezier
 const SUBCELULE = 3;                  // fiecare zona risc.js -> 3 x 3 cercuri (spec 6b)
 const SCOR_MIN_VIZIBIL = 20;          // celule goale sub acest scor nu se deseneaza
 const MINUTE_SCANARE = 10;            // min sim: cat ramane "plina" o celula dupa ce a vazut-o o drona
 const RAZA_SCANARE = 25 / 3;          // m harta (25 m reali): ce vede camera unei drone
 const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
-const VEDERE_GENERALA = { pitch: 55, bearing: -18, padding: 80 };
+const VEDERE_GENERALA = { pitch: 55, bearing: 162, padding: 24 }; // 162 grade: scena principala jos-centru, ca pe harta oficiala
 const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
 const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
 const DURATA_URMARIRE = 100;          // ms, un pas de simulare
 const ROTATIE_IDLE = 4;               // grade/s cand nu se intampla nimic (?prezentare=1)
 const ASTEPTARE_IDLE = 8000;          // ms fara alerta sau tasta pana incepe rotatia
 const PERIOADA_FAR = 250;             // ms, far rosu/albastru
-const LUNGIME_DIRECTIE = 20 / 3;      // m harta (20 m reali) in fata dronei
+const LUNGIME_DIRECTIE_3D = 20 / 3;      // m harta (20 m reali) in fata dronei
 const SEGMENTE_CERC = 32;
+const PERIOADA_DATE = 400;           // ms intre actualizari GeoJSON (workerul MapLibre nu tine pasul la 10/s)
 const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
 const ICON_DRONA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10 7 7"/><path d="m10 14-3 3"/><path d="m14 10 3-3"/><path d="m14 14 3 3"/><path d="M14.205 4.139a4 4 0 1 1 5.439 5.863"/><path d="M19.637 14a4 4 0 1 1-5.432 5.868"/><path d="M4.367 10a4 4 0 1 1 5.438-5.862"/><path d="M9.795 19.862a4 4 0 1 1-5.429-5.873"/><rect x="10" y="8" width="4" height="8" rx="1"/></svg>';
@@ -37,13 +47,14 @@ const ICON_AMBULANTA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="no
 
 const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marker
 const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
-const directieDrona = {};             // id -> grade, din ultima miscare
+const directieDrona3d = {};             // id -> grade, din ultima miscare
 const ultimaPozitie = {};
 let ultimaVedere = '';
 let ultimaActivitate = Date.now();
 let asculatoriSelectie = [];
 const asculatoriPas = [];            // modele3d.js etc.: functii apelate dupa fiecare pas, cu harta gata
 let hartaGata = false;
+let ultimeleDate = 0;
 
 // ---------- coordonate si forme
 
@@ -93,10 +104,31 @@ function sol() {
   const c = Festival.cfg, h = Festival.harta;
   return colectie([
     element('Polygon', { culoare: CULORI.nisip }, dreptunghiPoligon({ x: 0, y: 0, w: c.W, h: c.H })),
-    element('Polygon', { culoare: CULORI.mare }, dreptunghiPoligon({ x: -LATIME_MARE, y: c.H, w: c.W + 2 * LATIME_MARE, h: LATIME_MARE })),
     element('Polygon', { culoare: CULORI.alei }, dreptunghiPoligon(h.groapa)),
     element('Polygon', { culoare: CULORI.alei }, dreptunghiPoligon(h.umbra))
   ]);
+}
+
+function punctBezier(p, t) {
+  const u = 1 - t;
+  return [u * u * u * p[0] + 3 * u * u * t * p[2] + 3 * u * t * t * p[4] + t * t * t * p[6],
+    u * u * u * p[1] + 3 * u * u * t * p[3] + 3 * u * t * t * p[5] + t * t * t * p[7]];
+}
+
+// Aleile curbe din decor.js (ALEI_ZI), aceleasi ca pe harta 2D
+function alei() {
+  return colectie(ALEI_ZI.map(function (p) {
+    const linie = [];
+    for (let i = 0; i <= PUNCTE_CURBA; i++) { const q = punctBezier(p, i / PUNCTE_CURBA); linie.push(metriInLngLat(q[0], q[1])); }
+    return element('LineString', {}, linie);
+  }));
+}
+
+// Copacii din decor.js (copaci) ca mici volume octogonale, plus zonele de decor din AMENAJARE
+function copaciSiDecor() {
+  const lista = copaci.map(function (c) { return element('Polygon', { inaltime: INALTIME_COPAC * c.r / 2, culoare: CULORI.copac }, cercPoligon(c.x, c.y, c.r, 8)); });
+  AMENAJARE.forEach(function (z) { lista.push(element('Polygon', { inaltime: z.inaltime, culoare: z.tip === 'scena' ? CULORI.scena : CULORI.cladire }, dreptunghiPoligon(z))); });
+  return colectie(lista);
 }
 
 function adaugaSursa(id, date) {
@@ -107,7 +139,13 @@ function adaugaStraturiStatice() {
   const m = Harta.harta;
   adaugaSursa('sol', sol());
   adaugaSursa('cladiri', cladiri());
+  adaugaSursa('alei', alei());
+  adaugaSursa('copaci', copaciSiDecor());
   m.addLayer({ id: 'sol', type: 'fill', source: 'sol', paint: { 'fill-color': ['get', 'culoare'] } });
+  m.addLayer({ id: 'alei', type: 'line', source: 'alei', layout: { 'line-cap': 'round' }, paint: { 'line-color': CULORI.alei,
+    'line-width': ['interpolate', ['exponential', 2], ['zoom'], 14, 1, 20, 64 * LATIME_ALEE_3D * Festival.cfg.SCARA / 4] } });
+  m.addLayer({ id: 'copaci', type: 'fill-extrusion', source: 'copaci', paint: {
+    'fill-extrusion-color': ['get', 'culoare'], 'fill-extrusion-height': ['get', 'inaltime'], 'fill-extrusion-opacity': 0.9 } });
   m.addLayer({ id: 'cladiri', type: 'fill-extrusion', source: 'cladiri', paint: {
     'fill-extrusion-color': ['get', 'culoare'], 'fill-extrusion-height': ['get', 'inaltime'], 'fill-extrusion-opacity': 0.95 } });
   m.addLayer({ id: 'cort-contur', type: 'line', source: 'cladiri', filter: ['==', ['get', 'medical'], 1], paint: { 'line-color': CULORI.rosu, 'line-width': 1 } }, 'cladiri');
@@ -115,7 +153,7 @@ function adaugaStraturiStatice() {
 
 // ---------- strat dinamic: cercuri de risc pe sub-sectoare (spec 6b)
 
-function procent(valoare, min, max) {
+function procent3d(valoare, min, max) {
   return Math.max(0, Math.min(100, (valoare - min) / (max - min) * 100));
 }
 
@@ -145,8 +183,8 @@ function celulaRisc(i, puncte, coloane, latura) {
   const zona = Festival.zone[Math.floor(r / SUBCELULE)] && Festival.zone[Math.floor(r / SUBCELULE)][Math.floor(c / SUBCELULE)];
   if (!zona) return null;
   const densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / Math.pow(latura * Festival.cfg.SCARA, 2);
-  const scor = PONDERI.caldura * procent(zona.wbgt, WBGT_MIN, WBGT_MAX) + PONDERI.densitate * procent(densitate, 0, DENSITATE_MAX) +
-    PONDERI.sedere * procent(zona.sedere, 0, SEDERE_MAX);
+  const scor = PONDERI.caldura * procent3d(zona.wbgt, WBGT_MIN, WBGT_MAX) + PONDERI.densitate * procent3d(densitate, 0, DENSITATE_MAX) +
+    PONDERI.sedere * procent3d(zona.sedere, 0, SEDERE_MAX);
   if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
   const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
   return element('Point', { scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
@@ -188,9 +226,9 @@ function trasee() {
     if (m.tinta) lista.push(element('LineString', { tip: 'medic' }, [metriInLngLat(m.x, m.y), metriInLngLat(m.tinta.x, m.tinta.y)]));
   });
   Festival.drone.forEach(function (d) {
-    if (d.mod === 'doc' || directieDrona[d.id] === undefined) return;
-    const u = directieDrona[d.id] * Math.PI / 180;
-    lista.push(element('LineString', { tip: 'drona' }, [metriInLngLat(d.x, d.y), metriInLngLat(d.x + Math.sin(u) * LUNGIME_DIRECTIE, d.y - Math.cos(u) * LUNGIME_DIRECTIE)]));
+    if (d.mod === 'doc' || directieDrona3d[d.id] === undefined) return;
+    const u = directieDrona3d[d.id] * Math.PI / 180;
+    lista.push(element('LineString', { tip: 'drona' }, [metriInLngLat(d.x, d.y), metriInLngLat(d.x + Math.sin(u) * LUNGIME_DIRECTIE_3D, d.y - Math.cos(u) * LUNGIME_DIRECTIE_3D)]));
   });
   return colectie(lista);
 }
@@ -237,11 +275,11 @@ function sincronizeazaMarkeri(tabel, obiecte, creeaza, actualizeaza) {
 
 function noteazaDirectie(d) {
   const p = ultimaPozitie[d.id];
-  if (p && Math.hypot(d.x - p.x, d.y - p.y) > 0.05) directieDrona[d.id] = Math.atan2(d.x - p.x, p.y - d.y) * 180 / Math.PI;
+  if (p && Math.hypot(d.x - p.x, d.y - p.y) > 0.05) directieDrona3d[d.id] = Math.atan2(d.x - p.x, p.y - d.y) * 180 / Math.PI;
   ultimaPozitie[d.id] = { x: d.x, y: d.y };
 }
 
-function actualizeazaDrona(marker, d) {
+function actualizeazaMarkerDrona(marker, d) {
   noteazaDirectie(d);
   const el = marker.getElement();
   el.classList.toggle('in-doc', d.mod === 'doc');
@@ -257,7 +295,7 @@ function creeazaDrona(d) {
 }
 
 function actualizeazaMarkeri() {
-  sincronizeazaMarkeri(markeri.drone, Festival.drone, creeazaDrona, actualizeazaDrona);
+  sincronizeazaMarkeri(markeri.drone, Festival.drone, creeazaDrona, actualizeazaMarkerDrona);
   const alerte = Festival.alerte.filter(function (a) { return ['nou', 'verificare', 'confirmat'].indexOf(a.stare) >= 0; });
   sincronizeazaMarkeri(markeri.alerte, alerte, function (a) {
     const marker = creeazaMarker('alerta ' + (a.tip === 'cazut' ? 'rosie' : 'galbena'), a.tip === 'cazut' ? ICON_SIRENA : ICON_MULTIME, metriInLngLat(a.x, a.y));
@@ -289,7 +327,7 @@ function urmaresteDrona(vedere, prima) {
   if (!d) return;
   const v = VEDERI[vedere];
   const tinta = { center: metriInLngLat(d.x, d.y), zoom: zoomGeneral() + v.zoomPlus, pitch: v.pitch,
-    bearing: vedere === 'drona' && directieDrona[d.id] !== undefined ? directieDrona[d.id] : Harta.harta.getBearing() };
+    bearing: vedere === 'drona' && directieDrona3d[d.id] !== undefined ? directieDrona3d[d.id] : Harta.harta.getBearing() };
   if (prima) Harta.harta.flyTo(Object.assign(tinta, { duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR, curve: 1.2 }));
   else if (!Harta.harta.isMoving()) Harta.harta.easeTo(Object.assign(tinta, { duration: DURATA_URMARIRE, easing: function (t) { return t; } }));
 }
@@ -323,11 +361,14 @@ function rotatieIdle() {
 function actualizeazaHarta() {
   if (!hartaGata) return;
   const m = Harta.harta;
-  m.getSource('celule').setData(celule());
-  m.getSource('oameni').setData(oameni());
-  m.getSource('turnuri-pornite').setData(turnuriPornite());
-  m.getSource('trasee').setData(trasee());
-  m.getSource('umbre-drone').setData(umbreDrone());
+  if (Date.now() - ultimeleDate >= PERIOADA_DATE) {
+    ultimeleDate = Date.now();
+    m.getSource('celule').setData(celule());
+    m.getSource('oameni').setData(oameni());
+    m.getSource('turnuri-pornite').setData(turnuriPornite());
+    m.getSource('trasee').setData(trasee());
+    m.getSource('umbre-drone').setData(umbreDrone());
+  }
   actualizeazaMarkeri();
   actualizeazaCamera();
   rotatieIdle();

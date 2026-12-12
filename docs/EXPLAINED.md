@@ -375,3 +375,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~16:00: schelet harta 3D (harta.html + harta.js)
 - Ce: pagina noua harta.html cu aceeasi simulare, dar harta e MapLibre 3D (scena, baruri, cort, docuri, turnuri la inaltimi reale), cercuri de risc pe 3x3 sub-sectoare, oameni, umbre de drone, trasee, markeri pentru drone/alerte/echipaje si camera care zboara lin. window.Harta = API pentru harta-ui.js si modele3d.js (map, onStep, laSelectie, zboaraLa, urmareste, comutaStrat). Asteapta MapLibre local in assets/vendor/maplibre/.
+
+## A, ~16:15: MapLibre local + amenajare tip parc pe harta 3D
+- Ce: am pus MapLibre GL JS 5.24.1 (BSD-3) local in assets/vendor/maplibre/ ca harta.html sa mearga fara internet. Harta nu mai e la mare: parc cu alei curbe si copaci (din decor.js), scenele B si C, intrare si food court, toate intr-un singur bloc AMENAJARE + LAT0/LNG0 in harta.js. Layout-ul e scris in docs/ui-spec.md sectiunea 11, pentru toti.
+- Test: dublu-click harta.html, Start. Vezi scena mare jos-centru, alei, copaci, drone albastre.

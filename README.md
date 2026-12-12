@@ -73,7 +73,7 @@ lume.js -> risc.js -> drona.js -> camera.js -> decor.js -> dispecerat.js
 
 ## Disclosure (transparenta HACKSTAGE)
 
-- **Librarii externe:** **niciuna**. Codul este 100% HTML, CSS si JavaScript pur (scripturi clasice, fara npm, fara bundler, fara framework-uri).
+- **Librarii externe:** `index.html` foloseste **niciuna** (HTML, CSS si JavaScript pur, scripturi clasice, fara npm, fara bundler). `harta.html` (harta 3D) foloseste **MapLibre GL JS 5.24.1** (BSD-3-Clause), copiat local in `assets/vendor/maplibre/` (merge fara internet), si iconite **Lucide** (ISC) inline.
 - **Servicii externe:** `ntfy.sh` (relay public gratuit, fara cont si fara cheie API) folosit optional doar pentru a transmite semnalele simulate intre `index.html`, `telefon.html` si `ecran.html`. Nu exista chei API in cod sau in commit-uri.
 - **Unelte AI folosite (pe roluri):**
   - **Claude Code (Builder A & Builder B + Mastermind):** dezvoltare `lume.js`, `risc.js`, `camera.js`, `decor.js`, `drona.js`, `dispecerat.js`, `stil.css`, `telefon.html` si planificare/coordonare.
