@@ -155,3 +155,9 @@ Format (English, Romanian if the human prefers):
 - **Why:** Darius's PRO UI ask: it should look like real control-room software when the jury sees it.
 - **Test it:** reload: header on top, sections on the right. Click + and - on the map (zoom), Ansamblu (back to the whole map). Pause: the pill turns amber.
 - **Key words:** `construiesteAntet`, `construiesteButoaneHarta`, `sectiune`: builds one titled block of the panel.
+
+## 11:38  B  dispecerat.js  step 6b: lane direction lines, docks opening, HUD in drone view
+- **What changed:** each flying drone has a short dashed line in front of it pointing where it goes next (its lane, the person, or home). Each dock has a two-part lid that slides open when its drone leaves and closes when it is back. In Drone view (key 3) a HUD shows a crosshair in the middle and, top-left, the drone's name, state, altitude (40 m patrol, 15 m as a beacon), battery and speed.
+- **Why:** demo 0-8 s (docks open, lanes visible) and the Drone view moments (20-35 s, 60-75 s).
+- **Test it:** reload, Start: lids slide open, dashed lines lead the drones. Press 3: crosshair + data top-left; D to switch drone.
+- **Key words:** `deseneazaDirectii`, `deseneazaDocuri` (lids), `deseneazaHud`.
