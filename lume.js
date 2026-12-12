@@ -159,7 +159,7 @@ function mutaMedic(m, dt) {
   const dx = m.tinta.x - m.x;
   const dy = m.tinta.y - m.y;
   const d = Math.hypot(dx, dy);
-  const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE);
+  const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE * Festival.timp.viteza / VITEZA_ZI_START); // review P0 #8: ~7 min sim la orice viteza (calibrat la x120)
   if (d > 0) { m.x += dx / d * pas; m.y += dy / d * pas; }
   if (d - pas > DISTANTA_AJUNS) return;
   const a = m.tinta;
