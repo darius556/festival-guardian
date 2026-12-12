@@ -49,6 +49,10 @@ const SEGMENTE_CERC = 32;
 const OPACITATE_CEATA = 0.3;          // norul de ceata al unui turn pornit (turcoaz, diferit de albastrul dronelor)
 const PAS_ROTIRE = 45;                // grade: butoanele / tastele Q si E rotesc harta cu atat
 const RAPORT_PIXELI_MAX = 1.5;        // pe ecrane retina desenam la cel mult 1.5x: mult mai fluid, aproape la fel de clar
+const OPACITATI_MODELE = [            // straturile din modele3d.js: opacitate normala / cand urmaresti o drona
+  { strat: 'modele-drone', normal: 0.96, urmarire: 0.35 },
+  { strat: 'modele-elice', normal: 0.35, urmarire: 0.15 }
+];
 const PERIOADA_DATE = 400;           // ms intre actualizari GeoJSON (workerul MapLibre nu tine pasul la 10/s)
 const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
@@ -420,11 +424,25 @@ function urmaresteDrona(vedere, prima) {
   else if (!Harta.harta.isMoving()) Harta.harta.easeTo(Object.assign(tinta, { duration: DURATA_URMARIRE, easing: function (t) { return t; } }));
 }
 
+// Termic si "drona transparenta" se aplica doar cand se schimba (fiecare setPaintProperty redeseneaza harta)
+let ultimulTermic = null, ultimaUrmarire = null;
 function aplicaTermic() {
   const termic = Boolean(Festival.camera.termic);
+  if (termic === ultimulTermic) return;
+  ultimulTermic = termic;
   Harta.harta.setLayoutProperty('termic', 'visibility', termic ? 'visible' : 'none');
   Harta.harta.setLayoutProperty('celule', 'visibility', termic ? 'none' : 'visible');
   Harta.harta.setPaintProperty('cladiri', 'fill-extrusion-opacity', termic ? 0.4 : 0.95);
+}
+
+// Cand urmaresti o drona, modelele 3D devin translucide: vezi prin ele, dar vezi ca exista
+function aplicaTransparentaDrone() {
+  const urmarire = Festival.camera.vedere === 'urmarire' || Festival.camera.vedere === 'drona';
+  if (urmarire === ultimaUrmarire) return;
+  ultimaUrmarire = urmarire;
+  OPACITATI_MODELE.forEach(function (o) {
+    if (Harta.harta.getLayer(o.strat)) Harta.harta.setPaintProperty(o.strat, 'fill-extrusion-opacity', urmarire ? o.urmarire : o.normal);
+  });
 }
 
 function actualizeazaCamera() {
@@ -434,6 +452,7 @@ function actualizeazaCamera() {
   if (vedere === 'urmarire' || vedere === 'drona') urmaresteDrona(vedere, schimbata);
   else if (vedere === 'ansamblu' && schimbata) vedereGenerala(DURATA_ZBOR);
   aplicaTermic();
+  aplicaTransparentaDrone();
 }
 
 // ?prezentare=1: dupa ASTEPTARE_IDLE fara alerta sau tasta, camera se roteste lent; se opreste la prima alerta
@@ -497,11 +516,12 @@ function actualizeazaHarta() {
     m.getSource('celule').setData(celule());
     m.getSource('oameni').setData(oameni());
     m.getSource('turnuri-pornite').setData(turnuriPornite());
-    m.getSource('trasee').setData(trasee());
-    m.getSource('umbre-drone').setData(umbreDrone());
-    m.getSource('camp-vizual').setData(campVizual());
     actualizeazaZoneDense(m);
   }
+  // ce se misca odata cu dronele se actualizeaza la fiecare pas, altfel pare ca sare
+  m.getSource('trasee').setData(trasee());
+  m.getSource('umbre-drone').setData(umbreDrone());
+  m.getSource('camp-vizual').setData(campVizual());
   actualizeazaMarkeri();
   actualizeazaCamera();
   rotatieIdle();

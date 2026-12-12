@@ -9,7 +9,7 @@
   const SCARA_ZOOM_MAX = 6;              // factor maxim de scalare pentru drone la zoom mic
   const SCARA_AMB_MAX = 3;               // factor maxim de scalare pentru ambulanta la zoom mic
   const PRAG_SCHIMBARE_SCARA = 0.02;     // delta minim de scara pentru redesenare la zoom
-  const PERIOADA_SETDATA_MS = 250;       // ms: maxim ~4 apeluri setData/s pe sursele 3D (fara lag la x120)
+  const PERIOADA_SETDATA_MS = 100;       // ms: o data pe pas de simulare (10/s); la 250 ms dronele pareau ca se teleporteaza (A, 18:00)
   const PERIOADA_FAR_MS = 250;           // ms: alternanta rosu/albastru in mod far
   const PERIOADA_GIROFAR_MS = 250;       // ms: clipire girofar albastru pe ambulanta
   const PRAG_POZITIE_M = 0.2;            // m reali: deplasare minima pentru redesenare setData

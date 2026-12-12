@@ -445,3 +445,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:50: sticla mai usoara (lag)
 - Ce: cardurile de sticla aveau blur de 24 px, recalculat la fiecare cadru al hartii 3D. L-am redus la 12 px si am facut fundalul putin mai opac (0.55 -> 0.68), deci aspectul e aproape identic, dar placa video lucreaza de ~4 ori mai putin.
+
+## A, ~18:00: drone fara sarituri, drona urmarita transparenta, fara viteze
+- Ce: modelele 3D, umbrele, campul vizual si traseele dronelor se actualizeaza la fiecare pas (10/s), nu la 250-400 ms, deci dronele nu mai sar. Cand urmaresti o drona, modelele 3D devin translucide (35%) iar drona urmarita pastreaza inelul alb, deci vezi prin ea dar stii ca e acolo. Butoanele x1..x120 sunt ascunse pe harta.html (ramane Pauza/Start). Termicul nu mai reaplica stilul la fiecare pas.
