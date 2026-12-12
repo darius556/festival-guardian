@@ -166,7 +166,7 @@ function mutaMedic(m, dt) {
   a.stare = 'rezolvat';
   a.tAjuns = Festival.timp.min;
   const tGasit = a.tGasit || a.tNou;
-  Festival.log('Rezolvat: gasit in ' + Math.round(tGasit - a.tNou) + ' min, medici in ' + minuteDeLa(tGasit) + ' min');
+  Festival.log('Rezolvat: gasit in ' + Math.round(tGasit - a.tNou) + ' min, medici in ' + minuteDeLa(a.tConfirmat || tGasit) + ' min');
   m.tinta = null;
 }
 

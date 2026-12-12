@@ -579,6 +579,7 @@ function deseneazaDensitati(ctx) {
 
 function deseneazaLegenda(ctx) {
   noteazaAlarmeFalse();
+  if (Festival.camera.vedere === 'drona') return; // HUD-ul dronei ocupa coltul
   deseneazaDensitati(ctx);
   deseneazaIconite(ctx);
   const L = LEGENDA;

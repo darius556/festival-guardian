@@ -230,10 +230,7 @@ button.rotund.confirma { background: #30a46c; }
 .pacient.rezolvat .stare-pacient { color: var(--verde); }
 .stare-pacient { color: var(--galben); font-size: var(--text-mic); }
 
-/* Card de alerta: singurul loc rosu din panou */
-.card-alerta { padding: 12px; background: var(--suprafata-2); border: 1px solid var(--rosu); border-radius: var(--raza); }
-.card-alerta + .card-alerta { margin-top: 8px; }
-.titlu-alerta { font-size: var(--text-mare); font-weight: 600; color: var(--rosu); }
+/* Livestream din apel */
 .live { position: relative; margin: 12px 0; }
 .live canvas, .live video { display: block; width: 100%; border-radius: var(--raza); }
 .live [hidden] { display: none; }
@@ -248,9 +245,6 @@ button.rotund.confirma { background: #30a46c; }
   background: rgba(212, 72, 63, 0.9);
   border-radius: var(--raza);
 }
-.butoane-decizie { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.butoane-decizie button { padding: 14px 8px; font-size: var(--text-normal); font-weight: 600; }
-.butoane-decizie .confirma { color: #fff; background: var(--rosu); }
 
 .stare-medic.pe-drum { color: var(--galben); }
 .stare-medic.ajuns { color: var(--verde); }
@@ -284,7 +278,7 @@ button.rotund.confirma { background: #30a46c; }
 .butoane-harta button, .comutatoare-harta button { background: rgba(255, 255, 255, 0.95); border: none; color: var(--text); box-shadow: var(--umbra); }
 .comutatoare-harta button.activ { background: var(--accent); color: #fff; }
 .pasi li.activ { background: var(--accent); }
-.apel { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); }
+.apel { top: var(--antet); background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); } /* antetul cu Pauza ramane apasabil */
 .telefon { color: #fff; background: rgba(28, 28, 30, 0.92); border: none; }
 .telefon .eticheta, .butoane-apel div { color: #c7c7cc; }
 .pacient { background: var(--suprafata-2); }

@@ -305,7 +305,8 @@ function beep() {
   const volum = audio.createGain();
   oscilator.frequency.value = FRECVENTA_BEEP;
   volum.gain.value = VOLUM_BEEP;
-  oscilator.connect(volum).connect(audio.destination);
+  oscilator.connect(volum);
+  volum.connect(audio.destination);
   oscilator.start();
   oscilator.stop(audio.currentTime + DURATA_BEEP);
 }
@@ -409,8 +410,11 @@ function actualizeazaProtocol() {
 }
 
 function decideAlerta(a, stare) {
+  if (a.stare !== 'verificare') return; // un singur click conteaza
   a.stare = stare;
+  a.tConfirmat = Festival.timp.min;
   Festival.log(stare === 'confirmat' ? 'Operator: Confirma, echipaj SMURD trimis' : 'Operator: Alarma falsa');
+  actualizeazaPanou(); // inchide apelul si dupa 15:00, cand bucla s-a oprit
 }
 
 // Alerta vine ca un apel de telefon peste harta: Accepta = Confirma, Respinge = Alarma falsa
@@ -420,7 +424,7 @@ function creeazaCard(a) {
   card.innerHTML = '<div class="telefon">' +
     '<div class="eticheta">Apel de urgenta</div>' +
     '<div class="apelant">Drona ' + a.dronaId + '</div>' +
-    '<div class="motiv">Persoana cazuta, incredere AI ' + Math.round(a.incredere * 100) + '%</div>' +
+    '<div class="motiv">Persoana cazuta, incredere ' + Math.round(a.incredere * 100) + '%</div>' +
     '<div class="live">' + (CU_VIDEO ? '<video src="' + VIDEO_LIVE + '" muted loop autoplay playsinline hidden></video>' : '') + '<canvas width="320" height="200"></canvas>' +
     '<span class="eticheta-live">LIVE ' + a.dronaId + '</span></div>' +
     '<div class="butoane-apel">' +
@@ -440,14 +444,15 @@ function ton(frecventa, start, durata) {
   const volum = audio.createGain();
   oscilator.frequency.value = frecventa;
   volum.gain.value = VOLUM_BEEP;
-  oscilator.connect(volum).connect(audio.destination);
+  oscilator.connect(volum);
+  volum.connect(audio.destination);
   oscilator.start(audio.currentTime + start);
   oscilator.stop(audio.currentTime + start + durata);
 }
 
 // Soneria cat timp exista un apel nepreluat
 function sunaApel() {
-  if (!Object.keys(carduri).length || !Festival.audio || Date.now() - ultimaSonerie < PERIOADA_SONERIE_MS) return;
+  if (!Object.keys(carduri).length || !Festival.audio || Festival.timp.pauza || Date.now() - ultimaSonerie < PERIOADA_SONERIE_MS) return;
   ultimaSonerie = Date.now();
   FRECVENTE_SONERIE.forEach(function (f, i) { ton(f, i * 0.25, 0.2); ton(f, 0.6 + i * 0.25, 0.2); });
 }
@@ -487,7 +492,10 @@ function deseneazaLivestream(a, canvas) {
   v.scale(ZOOM_LIVESTREAM, ZOOM_LIVESTREAM);
   v.translate(-a.x * px, -a.y * px);
   ctxDesen = v;
+  const arata = Festival.decor.arataOameni;
+  Festival.decor.arataOameni = true; // in livestream se vede mereu omul cazut
   deseneazaTeren();
+  Festival.decor.arataOameni = arata;
   ctxDesen = ctxHarta;
   v.restore();
   v.strokeStyle = CULOARE_ALERTA;

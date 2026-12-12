@@ -218,3 +218,7 @@ Format (English, Romanian if the human prefers):
 - Ce: harta luminoasa (iarba verde deschis, alei albe), pini rotunzi pentru locuri si drone (inel de baterie in jurul pinului), panou in stanga cu file Drone | Echipaje | Incidente si randuri cu avatar rotund, stare, baterie.
 - De ce: arata ca o aplicatie reala, curata, usor de citit pentru juriu.
 - Test: Start; in stanga vezi dronele cu baterie si sector; la Confirma panoul sare pe Incidente.
+
+## A, ~12:35: reparatii din review-ul lui B
+- Ce: apelul nu mai acopera antetul (Pauza merge), livestream-ul arata oamenii, soneria tace pe pauza, Confirma conteaza o singura data, "medici in X min" se numara de la Confirma, legenda nu mai acopera HUD-ul dronei, fara cuvantul "AI" pe ecran, CSS nefolosit sters.
+- Test: Start, x120, la ~12:36 apasa Pauza in timpul apelului: soneria tace; Confirma apoi Alarma falsa repede: doar prima conteaza.
