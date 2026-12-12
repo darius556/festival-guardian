@@ -1,4 +1,4 @@
-// harta-ui.js: cardurile plutitoare peste harta 3D (pastila status, Flota, jurnal, legenda, comenzi, toast-uri).
+// harta-ui.js: cardurile liquid-glass peste harta 3D (status, Flota, vederi, analiza: legenda, trend densitate, ora de varf, vizitatori; jurnal, toast-uri).
 // Citeste: Festival (timp, meteo, drone, turnuri, jurnal, alerte, camera, acoperire) si window.Harta (urmareste, onStep).
 // Scrie: doar DOM-ul propriu; muta in carduri cateva noduri facute de dispecerat.js (comenzi demo, monitorizare), fara sa le schimbe logica.
 // Spec: docs/ui-spec.md sectiunile 2-5 si 8. Stilul e in harta.css.
@@ -10,12 +10,18 @@
   const DURATA_TOAST = 4000;            // ms cat ramane un toast pe ecran
   const PRAG_GALBEN_BATERIE = 50;       // % sub care bara e galbena (spec 2)
   const PRAG_ROSU_BATERIE = 25;         // % sub care bara e rosie (pragul de intoarcere din drona.js)
-  const VEDERI_UI = [                   // segmented control vederi: cheie Festival.camera.vedere / termic
-    { cheie: 'ansamblu', nume: 'Vedere', icon: 'layers' },
-    { cheie: 'urmarire', nume: 'Urmareste', icon: 'radar' },
+  const VEDERI_UI = [                   // segmented control jos centru: cheie Festival.camera.vedere / termic
+    { cheie: 'ansamblu', nume: 'Ansamblu', icon: 'layers' },
+    { cheie: 'urmarire', nume: 'Urmarire', icon: 'radar' },
     { cheie: 'drona', nume: 'Drona', icon: 'video' },
     { cheie: 'termic', nume: 'Termic', icon: 'thermometer' }
   ];
+  const MINUTE_TREND = 60;              // min sim pe graficul Trend densitate
+  const PRAG_STRIVIRE = 3;              // oameni/m2: peste prag nu se porneste ceata (AGENTS 7), linie punctata pe grafic
+  const SCARA_MIN_TREND = 4;            // oameni/m2: axa graficului merge cel putin pana aici (DENSITATE_MAX din risc.js)
+  const INALTIME_ECRAN_COMPACT = 860;   // px: sub aceasta inaltime cardul Analiza porneste strans
+  const CULOARE_LINIE_TREND = '#0A84FF';
+  const CULOARE_PRAG_TREND = 'rgba(255,69,58,0.55)';
   const ATRIBUTE_SVG = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
   const ICONURI = {                     // Lucide (ISC), inline
     drone: '<path d="M10 10 7 7"/><path d="m10 14-3 3"/><path d="m14 10 3-3"/><path d="m14 14 3 3"/><path d="M14.205 4.139a4 4 0 1 1 5.439 5.863"/><path d="M19.637 14a4 4 0 1 1-5.432 5.868"/><path d="M4.367 10a4 4 0 1 1 5.438-5.862"/><path d="M9.795 19.862a4 4 0 1 1-5.429-5.873"/><rect x="10" y="8" width="4" height="8" rx="1"/>',
@@ -26,6 +32,7 @@
     droplets: '<path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z"/><path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97"/>',
     alerta: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
+    chevron: '<path d="m6 9 6 6 6-6"/>',
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>'
   };
   const TOASTURI = {                    // tranzitie de stare a alertei -> toast
@@ -38,6 +45,8 @@
   const stariAlerte = {};               // id alerta -> ultima stare vazuta
   let turnuriPornitePrecedent = 0;
   let ultimaLinieJurnal = -1;
+  const trend = [];                     // { min, valoare }: densitatea maxima pe zona, o valoare pe minut sim
+  let varf = { min: null, valoare: 0 };
 
   function icon(nume, marime) {
     return '<svg ' + ATRIBUTE_SVG + ' width="' + marime + '" height="' + marime + '">' + ICONURI[nume] + '</svg>';
@@ -82,11 +91,28 @@
     el.appendChild(document.getElementById('monitorizare')); // cardurile pacientilor (dispecerat.js le actualizeaza dupa id)
   }
 
+  function metrica(id, nume) {
+    return '<div class="metrica"><span class="eticheta-ui">' + nume + '</span><span id="' + id + '" class="cifra valoare"></span>' +
+      '<span id="' + id + '-detaliu" class="detaliu"></span></div>';
+  }
+
+  // Jos stanga: cardul Analiza (strangibil) peste jurnal
   function construiesteJosStanga() {
-    const el = card('ui-jos-stanga', 'fara-fundal', '');
-    el.innerHTML = '<div class="card-ui legenda"><span class="rampa"></span>' +
-      '<span class="eticheta-ui">Risc 0-100 · camera termica</span></div>' +
-      '<div id="ui-jurnal" class="card-ui"></div>';
+    const el = card('ui-jos-stanga', 'fara-fundal', '<section id="ui-analiza" class="card-ui">' +
+      '<button class="antet-analiza" aria-expanded="true" aria-controls="ui-analiza-corp"><span class="eticheta-ui">Analiza</span>' + icon('chevron', 16) + '</button>' +
+      '<div id="ui-analiza-corp"><div class="legenda"><span class="detaliu">Scazut</span><span class="rampa"></span><span class="detaliu">Ridicat</span></div>' +
+      '<div class="metrici">' + metrica('ui-varf', 'Ora de varf') + metrica('ui-vizitatori', 'Total vizitatori') + '</div>' +
+      '<div class="trend"><div class="rand-trend"><span class="eticheta-ui">Trend densitate</span><span id="ui-trend-acum" class="cifra detaliu"></span></div>' +
+      '<canvas id="ui-trend" aria-label="Densitatea maxima, ultimele 60 de minute"></canvas></div></div></section>' +
+      '<div id="ui-jurnal" class="card-ui"></div>');
+    el.querySelector('.antet-analiza').addEventListener('click', function () { strangeAnaliza(!el.querySelector('#ui-analiza').classList.contains('strans')); });
+    strangeAnaliza(window.innerHeight < INALTIME_ECRAN_COMPACT);
+  }
+
+  function strangeAnaliza(strans) {
+    document.getElementById('ui-analiza').classList.toggle('strans', strans);
+    document.querySelector('.antet-analiza').setAttribute('aria-expanded', String(!strans));
+    if (!strans) deseneazaTrend();
   }
 
   // linkurile spre telefon / echipaj / ecran / raport (antetul dispecerat.js e ascuns) + cardul QR din panou
@@ -98,21 +124,31 @@
   }
 
   function construiesteComenzi() {
-    const el = card('ui-comenzi', 'fara-fundal', '<div id="ui-vederi" class="card-ui segmente-ui">' +
-      VEDERI_UI.map(function (v) { return '<button data-vedere="' + v.cheie + '" title="' + v.nume + '" aria-label="' + v.nume + '">' + icon(v.icon, 16) + '<span>' + v.nume + '</span></button>'; }).join('') + '</div>');
+    const vederi = card('ui-vederi', 'segmente-ui', VEDERI_UI.map(function (v) {
+      return '<button data-vedere="' + v.cheie + '" title="' + v.nume + '" aria-label="' + v.nume + '">' + icon(v.icon, 16) + '<span>' + v.nume + '</span></button>';
+    }).join(''));
+    vederi.addEventListener('click', alegeVedere);
+    const el = card('ui-comenzi', 'fara-fundal', '');
     const comenziDemo = document.querySelector('#demo .demo-comenzi'); // vitezele, Pauza si Start din dispecerat.js, cu evenimentele lor
     comenziDemo.classList.add('card-ui', 'segmente-ui');
-    el.prepend(comenziDemo);
-    el.querySelector('#ui-vederi').addEventListener('click', alegeVedere);
+    el.appendChild(comenziDemo);
+  }
+
+  // Drona de urmarit: cea aleasa deja daca zboara, altfel prima din aer
+  function dronaDeUrmarit() {
+    const aleasa = Festival.drone.find(function (d) { return d.id === Festival.camera.dronaId && d.mod !== 'doc'; });
+    return (aleasa || Festival.drone.find(function (d) { return d.mod !== 'doc'; }) || Festival.drone[0]).id;
   }
 
   function alegeVedere(e) {
     const buton = e.target.closest('button');
     if (!buton) return;
-    const cam = Festival.camera;
-    if (buton.dataset.vedere === 'termic') cam.termic = !cam.termic;
-    else if (buton.dataset.vedere === 'ansamblu') Harta.vedereGenerala();
-    else cam.vedere = buton.dataset.vedere;
+    const vedere = buton.dataset.vedere;
+    // termic: harta.js citeste Festival.camera.termic la fiecare pas (Harta.comutaStrat ar fi suprascris la pasul urmator)
+    if (vedere === 'termic') Festival.camera.termic = !Festival.camera.termic;
+    else if (vedere === 'ansamblu') Harta.vedereGenerala();
+    else Harta.urmareste(dronaDeUrmarit());
+    if (vedere === 'drona') Festival.camera.vedere = 'drona';
     actualizeazaVederi();
   }
 
@@ -166,6 +202,67 @@
     });
   }
 
+  function ora(minute) {
+    const m = Math.floor(minute);
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  }
+
+  function zecimala(valoare) {
+    return valoare.toFixed(1).replace('.', ',');
+  }
+
+  function densitateMaxima() {
+    let maxim = 0;
+    Festival.zone.forEach(function (rand) { rand.forEach(function (z) { maxim = Math.max(maxim, z.densitate || 0); }); });
+    return maxim;
+  }
+
+  // O masuratoare pe minut sim; ultimele MINUTE_TREND raman pe grafic
+  function noteazaTrend() {
+    const minut = Math.floor(Festival.timp.min), valoare = densitateMaxima();
+    if (trend.length && trend[trend.length - 1].min === minut) trend[trend.length - 1].valoare = valoare;
+    else trend.push({ min: minut, valoare: valoare });
+    while (trend.length && trend[0].min <= minut - MINUTE_TREND) trend.shift();
+    if (valoare > varf.valoare) varf = { min: minut, valoare: valoare };
+  }
+
+  function actualizeazaAnaliza() {
+    noteazaTrend();
+    document.getElementById('ui-varf').textContent = varf.min === null ? '--:--' : ora(varf.min);
+    document.getElementById('ui-varf-detaliu').textContent = zecimala(varf.valoare) + ' oameni/m2';
+    document.getElementById('ui-vizitatori').textContent = Math.round(Festival.oameni.length * Festival.cfg.OAMENI_PE_PUNCT).toLocaleString('ro-RO');
+    document.getElementById('ui-vizitatori-detaliu').textContent = 'pe teren acum';
+    document.getElementById('ui-trend-acum').textContent = zecimala(trend[trend.length - 1].valoare) + ' oameni/m2';
+    if (!document.getElementById('ui-analiza').classList.contains('strans')) deseneazaTrend();
+  }
+
+  function pregatestePanza(panza) {
+    const dpr = window.devicePixelRatio || 1, w = panza.clientWidth, h = panza.clientHeight;
+    if (panza.width !== Math.round(w * dpr)) { panza.width = Math.round(w * dpr); panza.height = Math.round(h * dpr); }
+    const ctx = panza.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  // Linie simpla: densitatea maxima pe ultimele 60 min sim, cu pragul de strivire punctat
+  function deseneazaTrend() {
+    const panza = document.getElementById('ui-trend');
+    if (!panza || !trend.length) return;
+    const p = pregatestePanza(panza), ctx = p.ctx, sus = Math.max(SCARA_MIN_TREND, varf.valoare);
+    const x = function (min) { return (min - (trend[trend.length - 1].min - MINUTE_TREND + 1)) / (MINUTE_TREND - 1) * p.w; };
+    const y = function (v) { return p.h - 1 - v / sus * (p.h - 2); };
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = CULOARE_PRAG_TREND;
+    ctx.beginPath(); ctx.moveTo(0, y(PRAG_STRIVIRE)); ctx.lineTo(p.w, y(PRAG_STRIVIRE)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = CULOARE_LINIE_TREND;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    trend.forEach(function (t, i) { if (i) ctx.lineTo(x(t.min), y(t.valoare)); else ctx.moveTo(x(t.min), y(t.valoare)); });
+    ctx.stroke();
+  }
+
   function arataToast(numeIcon, text, clasa) {
     let zona = document.getElementById('ui-toasturi');
     if (!zona) { zona = document.createElement('div'); zona.id = 'ui-toasturi'; zona.setAttribute('role', 'status'); document.body.appendChild(zona); }
@@ -191,6 +288,7 @@
     actualizeazaStatus();
     actualizeazaFlota();
     actualizeazaJurnal();
+    actualizeazaAnaliza();
     actualizeazaVederi();
     verificaAlerte();
   }

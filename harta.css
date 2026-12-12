@@ -1,11 +1,13 @@
-/* harta.css: aspectul cardurilor plutitoare peste harta 3D (harta.html). Se incarca dupa stil.css si harta-markeri.css.
-   Spec: docs/ui-spec.md 2-5 si 8. Material translucid, linii de 1 px, fara umbre, fara gradient, cifre tabulare.
+/* harta.css: cardurile liquid-glass peste harta 3D (harta.html). Se incarca dupa stil.css si harta-markeri.css.
+   Spec: docs/ui-spec.md 2-5 si 8. Sticla: blur 24 + saturate 180, linie 1 px, raza 20, fara umbre, cifre tabulare.
+   Doar cardurile primesc click-uri: in rest harta se trage, se roteste si se mareste liber.
    Cardurile noi le face harta-ui.js; antetul, panoul si alerta vin din dispecerat.js si sunt doar restilizate aici. */
 
 body.harta-3d {
   --fundal: #0B0D10;
-  --material: rgba(22, 24, 28, 0.72);
-  --linie: rgba(255, 255, 255, 0.08);
+  --material: rgba(28, 28, 30, 0.55);
+  --sticla: blur(24px) saturate(180%);
+  --linie: rgba(255, 255, 255, 0.12);
   --text: #F5F5F7;
   --text-2: #A1A1A6;
   --text-3: #6E6E73;
@@ -18,8 +20,8 @@ body.harta-3d {
   --t-corp: 14px;
   --t-mare: 20px;
   --margine: 16px;
-  --raza-card: 12px;
-  --raza-buton: 8px;
+  --raza-card: 20px;
+  --raza-buton: 12px;
   --miscare: 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
   background: var(--fundal);
   font: 450 var(--t-corp)/1.45 'Inter', system-ui, -apple-system, sans-serif;
@@ -29,8 +31,9 @@ body.harta-3d {
 /* ---- ce nu apare pe harta 3D: antetul mare, panoul lateral, bara demo (comenzile lor sunt mutate in carduri) */
 body.harta-3d #antet,
 body.harta-3d #panou,
-body.harta-3d #demo { display: none; }
-body.harta-3d #aplicatie { position: fixed; inset: 0; height: auto; padding: 0; display: block; }
+body.harta-3d #demo,
+body.harta-3d .zona-harta { display: none; }
+body.harta-3d #aplicatie { position: fixed; inset: 0; height: auto; padding: 0; display: block; pointer-events: none; }
 
 /* ---- material comun */
 .card-ui {
@@ -38,14 +41,16 @@ body.harta-3d #aplicatie { position: fixed; inset: 0; height: auto; padding: 0; 
   z-index: 5;
   padding: 16px;
   background: var(--material);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: var(--sticla);
+  backdrop-filter: var(--sticla);
   border: 1px solid var(--linie);
   border-radius: var(--raza-card);
   font-size: var(--t-corp);
+  pointer-events: auto;
 }
 .card-ui.fara-fundal, .card-ui .card-ui { position: static; }
-.card-ui.fara-fundal { position: fixed; padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.card-ui.fara-fundal { position: fixed; padding: 0; background: none; border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none; }
+.card-ui.fara-fundal > * { pointer-events: auto; }
 .eticheta-ui { margin: 0; font-size: var(--t-mic); font-weight: 450; color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .cifra { font-variant-numeric: tabular-nums; }
 body.harta-3d svg { flex: none; }
@@ -118,19 +123,36 @@ body.prezentare .pastila-aplicatii { display: none; }
 #ui-flota .card-qr .nume { color: var(--text); font-size: var(--t-mic); }
 #ui-flota .card-qr img { width: 48px; height: 48px; border-radius: 6px; background: #fff; }
 
-/* ---- jos stanga: legenda risc + jurnal (3 linii, cele vechi estompate) */
-#ui-jos-stanga { left: var(--margine); bottom: var(--margine); width: 360px; display: flex; flex-direction: column; gap: 8px; }
-.legenda { display: flex; align-items: center; gap: 12px; padding: 8px 12px; align-self: flex-start; }
-.rampa { width: 120px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #1E6BFF, #00D2FF 30%, #00E676 50%, #FFEB3B 70%, #FF9100 85%, #FF1744); } /* singurul gradient: legenda rampei termice din harta.js */
-.legenda .eticheta-ui { text-transform: none; letter-spacing: 0; }
-#ui-jurnal { padding: 8px 12px; font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
+/* ---- jos stanga: cardul Analiza (strangibil) + jurnal (3 linii, cele vechi estompate) */
+#ui-jos-stanga { left: var(--margine); bottom: var(--margine); width: 320px; display: flex; flex-direction: column; gap: 8px; }
+#ui-analiza { padding: 0; }
+.antet-analiza { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 40px; padding: 0 16px; border: 0; border-radius: var(--raza-card); background: transparent; color: var(--text-2); }
+.antet-analiza:hover:not(:disabled) { background: rgba(255, 255, 255, 0.04); }
+.antet-analiza svg { transition: transform var(--miscare); }
+#ui-analiza.strans .antet-analiza svg { transform: rotate(-90deg); }
+#ui-analiza.strans #ui-analiza-corp { display: none; }
+#ui-analiza-corp { display: flex; flex-direction: column; gap: 12px; padding: 0 16px 16px; }
+.legenda { display: flex; align-items: center; gap: 8px; }
+.rampa { flex: 1; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #1E6BFF, #00D2FF 30%, #00E676 50%, #FFEB3B 70%, #FF9100 85%, #FF1744); } /* singurul gradient: legenda rampei termice din harta.js */
+.detaliu { font-size: var(--t-mic); color: var(--text-2); }
+.metrici { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.metrica { display: flex; flex-direction: column; gap: 2px; padding: 12px; border: 1px solid var(--linie); border-radius: var(--raza-buton); }
+.metrica .eticheta-ui { text-transform: none; letter-spacing: 0; white-space: nowrap; }
+.metrica .valoare { font-size: var(--t-mare); font-weight: 600; line-height: 1.2; }
+.trend { display: flex; flex-direction: column; gap: 8px; }
+.rand-trend { display: flex; justify-content: space-between; align-items: baseline; }
+#ui-trend { display: block; width: 100%; height: 56px; }
+#ui-jurnal { padding: 8px 16px; font-size: var(--t-mic); font-variant-numeric: tabular-nums; }
 #ui-jurnal:empty { display: none; }
 #ui-jurnal div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
 #ui-jurnal div:nth-child(2) { opacity: 0.6; }
 #ui-jurnal div:nth-child(3) { opacity: 0.35; }
 
-/* ---- jos dreapta: viteze + pauza/start, apoi vederi; segmented controls */
+/* ---- jos centru: vederi; jos dreapta: viteze + pauza/start (segmented controls) */
+#ui-vederi { left: 50%; bottom: var(--margine); transform: translateX(-50%); border-radius: 999px; }
+#ui-vederi button { border-radius: 999px; }
 #ui-comenzi { right: var(--margine); bottom: var(--margine); display: flex; gap: 8px; }
+#ui-comenzi .segmente-ui { border-radius: 999px; }
 .segmente-ui { display: flex; align-items: center; gap: 2px; padding: 4px; }
 .segmente-ui button,
 body.harta-3d #viteze button {
@@ -142,7 +164,7 @@ body.harta-3d #viteze button {
   min-width: 44px;
   padding: 0 12px;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text-2);
   font: 450 var(--t-mic)/1 inherit;
@@ -165,7 +187,7 @@ body.harta-3d #start {
   height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 999px;
   background: var(--accent);
   color: #fff;
   font: 600 var(--t-mic)/1 inherit;
@@ -192,11 +214,12 @@ body.harta-3d .telefon {
   max-height: calc(100vh - 160px);
   padding: 16px;
   background: var(--material);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
-  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: var(--sticla);
+  backdrop-filter: var(--sticla);
   border: 1px solid var(--linie);
   border-radius: var(--raza-card);
   box-shadow: none;
+  pointer-events: auto;
 }
 body.harta-3d .semnal-incident { padding: 0; background: none; color: var(--rosu); font-size: var(--t-mic); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
 body.harta-3d .apelant { margin: 4px 0; font-size: var(--t-mare); font-weight: 600; letter-spacing: 0; }
@@ -228,13 +251,15 @@ body.harta-3d .butoane-apel .fals:hover { background: rgba(255, 255, 255, 0.06);
 /* ---- 1280x800: Flota si alerta mai inguste, ca harta sa ramana libera la mijloc */
 @media (max-width: 1360px) {
   #ui-flota { width: 280px; }
+  #ui-jos-stanga { width: 280px; }
   body.harta-3d .apel { width: 340px; }
   .marca-ui { display: none; }
-  .segmente-ui button span { display: none; }
-  #ui-vederi button { min-width: 36px; padding: 0 10px; }
+  #ui-vederi button { padding: 0 10px; }
+  body.harta-3d #viteze button { min-width: 36px; padding: 0 8px; }
+  body.harta-3d #viteze #pauza, body.harta-3d #start { width: 96px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   body.harta-3d .apel, .toast { animation: none; transition: none; }
-  .bara span { transition: none; }
+  .bara span, .antet-analiza svg { transition: none; }
 }

@@ -418,3 +418,8 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 
 ## A, ~17:05: turnurile de ceata se vad pe harta 3D
 - Ce: un turn pornit are acum nor de ceata turcoaz (#5EF2E0) pe raza lui, cu margine difuza, iar turnul insusi se aprinde turcoaz. Campul vizual al dronelor ramane albastru (#0A84FF), deci nu se mai confunda.
+## 17:20  B  harta-ui.js + harta.css  liquid glass + cardul Analiza
+- **What changed:** Cardurile de pe harta.html arata acum ca sticla Apple (blur 24, saturatie 180, colturi de 20 px). Doar cardurile primesc click-uri; oriunde altundeva tragi, rotesti si maresti harta liber. Vederile (Ansamblu / Urmarire / Drona / Termic) sunt jos in centru. Jos in stanga e un card Analiza care se strange cu un click: legenda Scazut -> Ridicat, ora de varf (cand a fost cea mai mare densitate si cat), totalul de vizitatori si un grafic mic cu densitatea maxima din ultimele 60 de minute de simulare, cu pragul de strivire (3 oameni/m2) punctat.
+- **Why:** juriul vede harta mare si libera, iar cifrele de analiza raman la un click distanta.
+- **Test it:** harta.html, Porneste demo. Trage si roteste harta printre carduri. Click pe Analiza: se deschide graficul. Pe ecrane mici (sub 860 px inaltime) porneste strans.
+- **Key words:** `noteazaTrend` (o masuratoare pe minut sim, maximul `densitate` din Festival.zone), `deseneazaTrend` (linia pe canvas), `alegeVedere` (butoanele de jos).
