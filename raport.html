@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Raport zi - Festival Guardian</title>
+  <link rel="stylesheet" href="raport.css">
+</head>
+<body>
+  <!-- Elemente ascunse necesare la initializarea lume.js (fara desen in timpul simularii) -->
+  <canvas id="harta" width="1000" height="600" hidden></canvas>
+  <button id="start" hidden aria-hidden="true" tabindex="-1"></button>
+
+  <header class="antet">
+    <div class="antet-interior">
+      <div class="marca">
+        <h1>Raport zi - Festival Guardian</h1>
+        <p id="subtitlu" class="eticheta">Interval 12:00 - 15:00 · Seed 42 · Simulare completa fara desen</p>
+      </div>
+      <div class="actiuni fara-print">
+        <a href="index.html" class="buton-secundar">Inapoi la consola</a>
+        <button id="buton-print" type="button" class="buton-primar">Printeaza / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="continut">
+    <section aria-label="Indicatori principali">
+      <div id="carduri-kpi" class="grila-kpi"></div>
+    </section>
+
+    <section class="card" aria-labelledby="titlu-grafic">
+      <div class="card-antet">
+        <div>
+          <h2 id="titlu-grafic">Evolutie WBGT si densitate maxima pe ore</h2>
+          <p class="eticheta">Indice termic in soare (grade C) si varf de aglomeratie (oameni/m2) pe intervalul 12:00 - 15:00</p>
+        </div>
+        <div class="legenda-grafic" aria-hidden="true">
+          <span class="element-legenda"><span class="punct wbgt"></span>WBGT maxim (C)</span>
+          <span class="element-legenda"><span class="punct densitate"></span>Densitate max (oameni/m2)</span>
+          <span class="element-legenda"><span class="linie-prag"></span>Prag strivire 3/m2</span>
+        </div>
+      </div>
+      <div class="cadru-grafic">
+        <canvas id="grafic-linie" width="1040" height="320" role="img" aria-label="Grafic linie WBGT si densitate maxima pe ore"></canvas>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="titlu-incidente">
+      <div class="card-antet">
+        <div>
+          <h2 id="titlu-incidente">Tabel incidente</h2>
+          <p class="eticheta">Toate alertele detectate automat de sistem si decizia operatorului SMURD</p>
+        </div>
+      </div>
+      <div class="cadru-tabel">
+        <table class="tabel-incidente">
+          <thead>
+            <tr>
+              <th scope="col">Ora</th>
+              <th scope="col">Zona</th>
+              <th scope="col">Tip</th>
+              <th scope="col">Drona</th>
+              <th scope="col">Decizie operator</th>
+              <th scope="col">Timp rezolvare</th>
+            </tr>
+          </thead>
+          <tbody id="corp-incidente"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grila-jos" aria-label="Zone fierbinti si recomandari">
+      <article class="card" aria-labelledby="titlu-top-zone">
+        <div class="card-antet">
+          <div>
+            <h2 id="titlu-top-zone">Top 3 zone fierbinti</h2>
+            <p class="eticheta">Clasament dupa risc maxim, minute in zona rosie si incidente</p>
+          </div>
+        </div>
+        <ol id="lista-zone" class="lista-zone"></ol>
+      </article>
+
+      <article class="card" aria-labelledby="titlu-recomandari">
+        <div class="card-antet">
+          <div>
+            <h2 id="titlu-recomandari">Recomandari pentru ziua urmatoare</h2>
+            <p class="eticheta">Actiuni concrete generate din datele zilei de azi</p>
+          </div>
+        </div>
+        <ul id="lista-recomandari" class="lista-recomandari"></ul>
+      </article>
+    </section>
+
+    <footer class="subsol">
+      <span>Festival Guardian · Raport automat pentru organizator si coordonare SMURD</span>
+      <span id="meta-simulare" class="numar"></span>
+    </footer>
+  </main>
+
+  <script src="lume.js"></script>
+  <script src="risc.js"></script>
+  <script src="drona.js"></script>
+  <script src="raport.js"></script>
+</body>
+</html>
