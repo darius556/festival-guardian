@@ -83,3 +83,84 @@ Comparatie cu estimarea veche (7 drone + 7 docuri per 10 ha → 15 seturi pentru
 | 11 seturi (N+2) | ~220.000 EUR investitie | calcul |
 
 Surse: [DJI Dock 3 specs](https://enterprise.dji.com/dock-3/specs), [DJI Dock 3 lansare](https://enterprise.dji.com/news/detail/dock-3-release), [Adcom Dock 3](https://www.adcom.it/en/cameras-drones/aerial-imaging/drones-accessories/dji-dji-dock-3/p_n_34_366_2986_72325/caratteristiche), [Arvutitark Dock 3](https://arvutitark.ee/en/smart-devices/drones/drone-acc-dock-3-overseas-edcpen0000059001-dji-1511576), [Objektivwelt Dock 3](https://objektivwelt.com/en/product/dji-dock-3).
+
+---
+
+# Beach, Please! 2027: cat ar costa pe bune
+
+Aceeasi metoda ca mai sus, aplicata pe festivalul real. **[verificat]** = sursa publica, **[ipoteza]** = presupunerea noastra. Preturile sunt fara TVA, proiectate la vara lui 2027.
+
+## A. Festivalul
+
+| Marime | Valoare | Sursa |
+|---|---|---|
+| Loc si data 2027 | Costinesti, 7-11 iulie 2027 (5 zile) | un singur ghid extern (festt.io), nu anunt oficial [ipoteza] |
+| Suprafata | ~21 ha | Wikipedia, din 2024 incoace [verificat] |
+| Varf simultan | 155.000 oameni (sambata, 2025) | organizatori, via rhn.ro [verificat] |
+| Total intrari | 500.000 in 5 zile (2025) | organizatori [verificat] |
+| Interventii medicale | 1.500+ in 2024 (1.031 medicale, 370 traume, 99 lesinuri) | ISU Dobrogea, via Radio Constanta [verificat] |
+| Ore de operare | 16 h/zi (ex. 16:00-08:00), 5 zile = 80 h | [ipoteza] |
+
+## B. Flota
+
+21 ha e practic cat harta noastra (21,6 ha), deci calculul de mai sus ramane valabil: **5 drone in aer** pentru revizitare la 3 min, **9 seturi** pentru zbor continuu, **11 cu rezerva N+2**. Docurile zboara si se incarca singure, deci 16 h/zi nu cer drone in plus, doar oameni pe ture.
+
+## C. Cumparare sau inchiriere
+
+| Varianta | Cost | Sursa |
+|---|---|---|
+| Dock 3, pret UE fara TVA | 10.713 EUR | Adcom [verificat, 2026] |
+| Matrice 4TD, pret UE fara TVA | 6.109 EUR | aio.lv [verificat, 2026] |
+| Set proiectat la 2027 (+3%) | **17.300 EUR** (20.950 cu TVA 21%) | [ipoteza: inflatie 3%/an] |
+| Baterii, RTK, licente, pe set | 1.500 EUR | [ipoteza] |
+| **11 seturi, cumparate** | **~207.000 EUR** | calcul |
+| Leasing | 420-590 EUR / luna / dock | Arvutitark, aio.lv [verificat ca listare, e finantare, nu inchiriere] |
+| Inchiriere scurta (o saptamana) | la cerere, fara pret public | Heliguy [verificat ca "on request"] |
+
+Recomandare: **cumparare**, folosita pe tot portofoliul Global Records (Beach, Please!, Nibiru si celelalte), nu inchiriere pentru 5 zile. Amortizat pe 3 ani x 3 festivaluri = 9 evenimente, hardware-ul costa ~23.000 EUR pe eveniment.
+
+## D. Oameni si autorizari
+
+| Element | Calcul | Cost | Sursa |
+|---|---|---|---|
+| Categorie UE | zbor peste adunari de persoane = categoria specifica, analiza SORA, autorizare AACR | | Reg. UE 2019/947 [verificat] |
+| Echipa pe tura | 2 piloti la distanta (cate 2-3 drone automate fiecare), 1 analist termic, 1 sef de tura | | [ipoteza, de stabilit in SORA] |
+| Ore-om | 4 oameni x 16 h x 5 zile = 320 h, la 35 EUR/h | **11.200 EUR** | [ipoteza] |
+| Autorizare AACR + consultanta SORA | prima data | **15.000 EUR** | [ipoteza] |
+| Asigurare raspundere civila, 11 drone, eveniment | | **5.000 EUR** | [ipoteza] |
+
+Operatorul SMURD care apasa Confirma exista deja la festival; nu il platim noi.
+
+## E. Turnuri de ceata
+
+| Element | Valoare | Sursa |
+|---|---|---|
+| Acoperire per tun | ~2.900 m2 | Electric Zoo [verificat ca cifra din presa] |
+| Zona cu multime expusa la soare | ~30% din 21 ha = 63.000 m2 | [ipoteza] |
+| Tunuri necesare | 63.000 / 2.900 = **22** | calcul |
+| Inchiriere, apa si curent inclus | 400 EUR / tun / zi x 22 x 5 = **44.000 EUR** | [ipoteza] |
+
+## F. Conexiune, montaj, demontaj
+
+| Element | Cost | Sursa |
+|---|---|---|
+| Retea privata (LTE/5G sau fibra + radio punct-la-punct): 155.000 de telefoane blocheaza reteaua publica | **12.000 EUR** | [ipoteza] |
+| Montaj 2 zile + demontaj 1 zi, 4 tehnicieni, transport, zbor de cartografiere | **8.000 EUR** | [ipoteza] |
+
+## G. Total
+
+| | Primul an (cumparare) | Pe eveniment, amortizat (9 evenimente) |
+|---|---|---|
+| Hardware 11 seturi | 207.000 | 23.000 |
+| Oameni, AACR, asigurare | 31.200 | 31.200 |
+| Turnuri de ceata | 44.000 | 44.000 |
+| Conexiune + montaj | 20.000 | 20.000 |
+| **Total** | **~302.000 EUR** | **~118.000 EUR** |
+| **Pe intrare (500.000)** | **0,60 EUR** | **0,24 EUR** |
+| Pe interventie medicala (1.500) | ~200 EUR | ~79 EUR |
+
+Doar dronele, fara turnurile de ceata: ~258.000 EUR primul an.
+
+Buget medical / SMURD al festivalului: **nu am gasit o cifra publica**. Comparatia cinstita e pe intrare: sub 1 EUR din pretul biletului, pentru 155.000 de oameni la varf si 1.500+ interventii pe editie.
+
+Surse: [festt.io Beach, Please!](https://festt.io/en/festivals/beach-please), [Wikipedia Beach, Please!](https://en.wikipedia.org/wiki/Beach,_Please!_Festival), [rhn.ro cifre 2025](https://rhn.ro/en/beach-please-2025-audience-and-economic-impact-figures-declared-by-the-organizers/), [Radio Constanta, ISU 2024](https://radioconstanta.ro/2024/07/15/costinesti-peste-1-500-de-tineri-participanti-la-beach-please-au-fost-asistati-medical-de-catre-echipajele-isu-si-saj), [aio.lv Matrice 4TD](https://aio.lv/en/product--dji-cpen0000059801--11535680), [Adcom Dock 3](https://www.adcom.it/en/cameras-drones/aerial-imaging/drones-accessories/dji-dji-dock-3/p_n_34_366_2986_72325/caratteristiche), [Arvutitark Dock 3](https://arvutitark.ee/en/smart-devices/drones/drone-acc-dock-3-overseas-edcpen0000059001-dji-1511576), [Heliguy rental](https://www.heliguy.com/products/rental-dji-dock/).
