@@ -17,7 +17,7 @@ const UMBRA = { x: 30, y: 95, w: 30, h: 15 };          // copertina cu umbra
 const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };
 const DOCURI = [{ id: 'K1', x: 92, y: 100 }, { id: 'K2', x: 100, y: 100 }, { id: 'K3', x: 108, y: 100 }]; // deasupra bannerului de jos
 // Turnuri de ceata unde le-a desenat Darius (T2 acopera barul din stanga)
-const TURNURI = [{ id: 'T1', x: 50, y: 31 }, { id: 'T2', x: 48, y: 77 }, { id: 'T3', x: 96, y: 56 }, { id: 'T4', x: 147, y: 48 }, { id: 'T5', x: 119, y: 85 }];
+const NR_TURNURI = 10;           // tunuri de ceata; risc.js le alege locul (acoperire maxima)
 const NR_PUNCTE = 1500;          // fiecare punct ~67 de oameni: 100.000 in total (festival real); SCARA: 1 m pe harta = 3 m reali
 const NR_PUNCTE_GROAPA = 75;     // impachetati in fata scenei, nu pleaca
 const VITEZA_OM = 0.6;           // m/s mers lejer (real)
@@ -49,7 +49,7 @@ window.Festival = {
   harta: { scena: SCENA, groapa: GROAPA, barStanga: BAR_STANGA, barDreapta: BAR_DREAPTA, umbra: UMBRA, cort: CORT_MEDICAL },
   oameni: [], zone: [], drone: [], alerte: [],
   medici: [],
-  turnuri: TURNURI.map(function (t) { return { id: t.id, x: t.x, y: t.y, pornit: false }; }),
+  turnuri: Array.from({ length: NR_TURNURI }, function (_, i) { return { id: 'T' + (i + 1), x: 0, y: 0, pornit: false }; }),
   docuri: DOCURI.map(function (d) { return { id: d.id, x: d.x, y: d.y, dronaId: null }; }),
   jurnal: [],
   log: function (mesaj) { Festival.jurnal.push(ceasText() + ' ' + mesaj); }

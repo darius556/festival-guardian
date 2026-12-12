@@ -238,3 +238,7 @@ Format (English, Romanian if the human prefers):
 ## A, ~13:15: turnuri amplasate matematic
 - Ce: la pornire risc.js alege locul fiecarui turn cu un algoritm greedy de acoperire maxima: pe rand, locul care acopera cei mai multi oameni inca neacoperiti (la umbra conteaza pe jumatate, in strivire deloc), la minim 35 m intre turnuri, nu pe scena/baruri/cort. Discul albastru slab arata raza; in antet "Ceata" = % din multime in raza unui turn.
 - Test: Start; antetul arata Ceata ~60%; discurile albastre acopera zonele cu multa lume.
+
+## A, ~13:25: raza reala a tunului de ceata
+- Ce: raza turnului = 30 m reali (10 m pe harta la scara 1:3), ca tunul real de la Electric Zoo; 10 turnuri amplasate de acelasi algoritm greedy, fara sa se suprapuna. Antetul "Ceata" arata cat din multime e in raza (~15-20%): turnurile tintesc punctele fierbinti, nu tot festivalul.
+- Test: Start; vezi T1..T10 cu discuri mici; la 13:00 porneste turnul de langa bar.

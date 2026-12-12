@@ -16,7 +16,6 @@ const LUMINA_CORT = 'rgba(255,70,70,0.25)';
 const ROATA = { x: 189, y: 28, r: 8 };           // roata panoramica, m
 const LUMINA_ROATA = 'rgba(180,120,255,0.55)';
 const SPITE_ROATA = 12;
-const RAZA_CEATA = 30;                          // m, ca in risc.js
 const SCOR_INVIZIBIL = 25;                        // sub acest scor celula ramane curata
 const SCOR_MAXIM_CULOARE = 75;                    // de aici in sus: rosu plin
 const OPACITATE_MIN = 0.35;                       // orice celula colorata se vede clar
@@ -386,7 +385,7 @@ function deseneazaPicaturi(ctx, t) {
   ctx.fillStyle = CULOARE_PICATURA;
   for (let k = 0; k < INELE_CEATA; k++) {
     const faza = ((Festival.timp.min - t.tPornit) * VITEZA_CEATA + k / INELE_CEATA) % 1;
-    const raza = faza * RAZA_CEATA * px;
+    const raza = faza * RAZA_TURN * px;
     ctx.globalAlpha = 1 - faza;
     for (let i = 0; i < PICATURI_PE_INEL; i++) {
       const u = (i + k * 0.5) / PICATURI_PE_INEL * 2 * Math.PI;
@@ -420,7 +419,7 @@ function deseneazaTurnDetaliat(ctx, t) {
 function deseneazaTurn(ctx, t) {
   const px = Festival.cfg.PX;
   ctx.fillStyle = CULOARE_RAZA_TURN;
-  ctx.beginPath(); ctx.arc(t.x * px, t.y * px, RAZA_CEATA * px, 0, 2 * Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.arc(t.x * px, t.y * px, RAZA_TURN * px, 0, 2 * Math.PI); ctx.fill();
   if (t.pornit) deseneazaPicaturi(ctx, t);
   if (zoomCamera() >= ZOOM_DETALIU) { deseneazaTurnDetaliat(ctx, t); return; }
   ctx.save();                                     // pin alb, cerc albastru cand pulverizeaza, gri cand e oprit
