@@ -1,42 +1,53 @@
-// risc.js: scorul de risc pe fiecare zona 10 x 10 m (grila 20 x 12).
-// Citeste: oameni, meteo, harta, turnuri, timp. Scrie: Festival.zone[rand][coloana] = { wbgt, densitate, sedere, scor, culoare }.
-// Turnuri: zona rosie in raza si densitate <= 3/m2 -> ceata; mai dens -> alerta de densitate.
-// Scor = 50% caldura + 30% densitate + 20% timp petrecut (AGENTS.md sectiunea 7).
-// La pornire amplaseaza turnurile matematic (acoperire maxima, greedy) si scrie Festival.acoperireCeata (% din multime in raza unui turn).
+// risc.js: calculeaza scorul de risc (0-100) pe grila 20x12 (celule 30x30 m reali) din WBGT, densitate si stationare,
+// amplaseaza matematic cele 10 turnuri de ceata (greedy acoperire maxima), gestioneaza ciclurile de ceata,
+// regula anti-strivire (> 3 oameni/m2 -> fara ceata, alerta Deschideti culoar) si detectia persoanelor cazute.
+// Citeste: cfg, oameni, meteo, harta, turnuri, timp. Scrie: zone, acoperireCeata, turnuri[].pornit, alerte[], pasi.
 
-const PONDERE_CALDURA = 0.5;
-const PONDERE_DENSITATE = 0.3;
-const PONDERE_SEDERE = 0.2;
-const WBGT_MIN = 20;             // sub asta caldura = 0
-const WBGT_MAX = 32;             // peste asta caldura = 100
-const DENSITATE_MAX = 4;         // oameni/m2 pentru densitate = 100
-const SEDERE_MAX = 120;          // minute sim pentru sedere = 100
-const DENSITATE_SEDERE = 1;      // oameni/m2 de la care zona "sta pe loc"
-const BONUS_SOARE = 2;           // grade WBGT in plin soare
-const BONUS_UMBRA = -3;          // grade WBGT la umbra
-const BONUS_CEATA = -3;          // grade WBGT cand turnul e pornit
-const RAZA_TURN = 30 / 3;        // m pe harta: tunul real bate ~30 m (Electric Zoo), harta e la scara 1:3 (cfg.SCARA)
-const DENSITATE_FARA_CEATA = 3;  // oameni/m2: peste asta nu pulverizam (strivire)
-const STAT_SUSPECT = 180;        // secunde sim nemiscat (3 min) pana la suspect
-const SCOR_SUSPECT = 40;         // doar in zone cel putin galbene
-const INCREDERE_CAZUT = 0.8;     // cat de sigur e AI-ul (doar semnaleaza, omul decide)
-const PRAG_CEATA = 60;           // scor de la care turnurile din raza pornesc (mai multe turnuri cand se incinge)
-const DURATA_CULOAR = 15;        // minute sim pana cand culoarul e deschis si multimea se raspandeste
-const CICLU_CEATA = 20;          // minute sim cat pulverizeaza un turn odata pornit (~10 s real)
-const PAUZA_CEATA = 20;          // minute sim de pauza inainte sa poata reporni
-const DISTANTA_MIN_TURNURI = 2 * RAZA_TURN; // razele nu se suprapun
-const MARGINE_TURN = 5;          // m de la marginea hartii pana la un turn
-const PONDERE_UMBRA_TURN = 0.5;  // oamenii de la umbra au nevoie de ceata pe jumatate
-const PRAG_GALBEN = 40;
-const PRAG_ROSU = 70;
+const PONDERE_CALDURA = 0.5;          // 50% din scor: stres termic WBGT (AGENTS.md sect. 7)
+const PONDERE_DENSITATE = 0.3;        // 30% din scor: aglomeratie oameni/m2 (AGENTS.md sect. 7)
+const PONDERE_SEDERE = 0.2;           // 20% din scor: timp de stationare (AGENTS.md sect. 7)
+const PROCENT_MAX = 100;              // %: capat superior pentru normalizarea 0..100
+const SECUNDE_IN_MINUT = 60;          // s/min: conversie dt -> minute sim
+const WBGT_PRESIUNE_BAZA = 6.105;     // hPa: baza presiune vapori (Australian BoM shade WBGT)
+const WBGT_EXP_NUMARATOR = 17.27;     // adimensional: coeficient Magnus-Tetens (Australian BoM)
+const WBGT_EXP_NUMITOR = 237.7;       // grade C: constanta Magnus-Tetens (Australian BoM)
+const WBGT_COEF_TEMP = 0.567;         // adimensional: pondere temperatura aer (Australian BoM)
+const WBGT_COEF_VAPORI = 0.393;       // grade C/hPa: pondere presiune vapori (Australian BoM)
+const WBGT_TERMEN_FIX = 3.94;         // grade C: termen aditiv formula BoM (Australian BoM)
+const WBGT_MIN = 20;                  // grade C WBGT: sub prag, componenta caldura = 0
+const WBGT_MAX = 32;                  // grade C WBGT: peste prag, componenta caldura = 100
+const DENSITATE_MAX = 4;              // oameni/m2: peste prag, componenta densitate = 100
+const SEDERE_MAX = 120;               // min sim: peste prag, componenta stationare = 100
+const DENSITATE_SEDERE = 1;           // oameni/m2: prag minim de la care zona acumuleaza stationare
+const BONUS_SOARE = 2;                // grade C WBGT in plin soare (AGENTS.md sect. 7)
+const BONUS_UMBRA = -3;               // grade C WBGT sub copertina de umbra (AGENTS.md sect. 7)
+const BONUS_CEATA = -3;               // grade C WBGT cand un turn acopera celula (AGENTS.md sect. 7)
+const RAZA_TURN_REAL = 30;            // m reali: raza tun de ceata (Electric Zoo, ~4.600 m2/unitate)
+const RAZA_TURN = RAZA_TURN_REAL / Festival.cfg.SCARA; // m harta (30 m / scara 1:3 = 10 m)
+const DENSITATE_FARA_CEATA = 3;       // oameni/m2: prag strivire (regula: niciodata ceata peste 3/m2)
+const STAT_SUSPECT = 180;             // s sim (3 min): durata nemiscat pana la alerta persoana cazuta
+const SCOR_SUSPECT = 40;              // puncte risc: doar in zone cel putin galbene
+const INCREDERE_CAZUT = 0.8;          // 0..1: incredere initiala (drona.js o recalculeaza din distanta)
+const INCREDERE_DENSITATE = 1;        // 0..1: densitate masurata direct din celula
+const PRAG_CEATA = 60;                // puncte risc: prag de pornire a turnurilor din raza
+const DURATA_CULOAR = 15;             // min sim: timp pana la deschiderea culoarului si dispersare
+const CICLU_CEATA = 20;               // min sim: durata unui ciclu de pulverizare (~10 s real)
+const PAUZA_CEATA = 20;               // min sim: pauza minima intre doua cicluri ale aceluiasi turn
+const DISTANTA_MIN_TURNURI = 2 * RAZA_TURN; // m harta (60 m reali): fara suprapunere intre raze
+const MARGINE_TURN = 5;               // m harta (15 m reali): distanta minima fata de margine
+const PONDERE_UMBRA_TURN = 0.5;       // adimensional: la umbra nevoia de ceata este pe jumatate
+const PONDERE_SOARE_TURN = 1;         // adimensional: greutate intreaga in soare
+const PRAG_GALBEN = 40;               // puncte risc: limita verde -> galben (AGENTS.md sect. 7)
+const PRAG_ROSU = 70;                 // puncte risc: limita galben -> rosu (AGENTS.md sect. 7)
 
+// Aproximarea WBGT la umbra a Biroului de Meteorologie din Australia (BoM)
 function wbgtDinAer(temp, umiditate) {
-  const e = umiditate / 100 * 6.105 * Math.exp(17.27 * temp / (237.7 + temp));
-  return 0.567 * temp + 0.393 * e + 3.94;
+  const e = umiditate / PROCENT_MAX * WBGT_PRESIUNE_BAZA * Math.exp(WBGT_EXP_NUMARATOR * temp / (WBGT_EXP_NUMITOR + temp));
+  return WBGT_COEF_TEMP * temp + WBGT_COEF_VAPORI * e + WBGT_TERMEN_FIX;
 }
 
 function procent(valoare, min, max) {
-  return Math.max(0, Math.min(100, (valoare - min) / (max - min) * 100));
+  return Math.max(0, Math.min(PROCENT_MAX, (valoare - min) / (max - min) * PROCENT_MAX));
 }
 
 function inDreptunghi(x, y, d) {
@@ -61,7 +72,7 @@ function numaraOameniPeZone() {
 
 function calculeazaScorZona(zona, x, y, puncte, minuteSim, wbgtAer) {
   const Z = Festival.cfg.ZONA;
-  zona.densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / Math.pow(Z * Festival.cfg.SCARA, 2); // oameni/m2 reali
+  zona.densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / Math.pow(Z * Festival.cfg.SCARA, 2);
   zona.wbgt = wbgtAer + (inDreptunghi(x, y, Festival.harta.umbra) ? BONUS_UMBRA : BONUS_SOARE) + (subCeata(x, y) ? BONUS_CEATA : 0);
   zona.sedere = zona.densitate >= DENSITATE_SEDERE ? zona.sedere + minuteSim : 0;
   zona.scor = PONDERE_CALDURA * procent(zona.wbgt, WBGT_MIN, WBGT_MAX) +
@@ -75,11 +86,10 @@ function adaugaAlertaDensitate(x, y) {
     return a.tip === 'densitate' && (a.stare !== 'rezolvat' || Festival.timp.min - a.tAjuns < DURATA_CULOAR);
   });
   if (exista) return;
-  Festival.alerte.push({ id: 'A' + (Festival.alerte.length + 1), tip: 'densitate', x: x, y: y, incredere: 1, dronaId: null, stare: 'nou', tNou: Festival.timp.min });
+  Festival.alerte.push({ id: 'A' + (Festival.alerte.length + 1), tip: 'densitate', x: x, y: y, incredere: INCREDERE_DENSITATE, dronaId: null, stare: 'nou', tNou: Festival.timp.min });
   Festival.log('Zona prea aglomerata: Deschideti culoar');
 }
 
-// Turnul merge un ciclu, apoi se opreste si asteapta; reporneste doar daca zona e tot rosie
 function actualizeazaCicluTurn(t) {
   const acum = Festival.timp.min;
   if (t.pornit && acum - t.tPornit >= CICLU_CEATA) {
@@ -95,26 +105,7 @@ function actualizeazaCicluTurn(t) {
   }
 }
 
-function actualizeazaTurnuri() {
-  const Z = Festival.cfg.ZONA;
-  Festival.turnuri.forEach(function (t) { t.deRacit = false; });
-  Festival.zone.forEach(function (rand, r) {
-    rand.forEach(function (z, c) {
-      if (z.scor < PRAG_CEATA) return;
-      const x = c * Z + Z / 2;
-      const y = r * Z + Z / 2;
-      if (z.densitate > DENSITATE_FARA_CEATA) { if (z.culoare === 'rosu') adaugaAlertaDensitate(x, y); return; }
-      Festival.turnuri.forEach(function (t) { if (Math.hypot(t.x - x, t.y - y) <= RAZA_TURN) t.deRacit = true; });
-    });
-  });
-  Festival.turnuri.forEach(function (t) {
-    actualizeazaCicluTurn(t);
-  });
-  deschideCulare();
-}
-
-// Dupa DURATA_CULOAR culoarul e deschis: alerta se rezolva, oamenii din patratul acela pleaca liber
-function deschideCulare() {
+function deschideCuloare() {
   const Z = Festival.cfg.ZONA;
   Festival.alerte.forEach(function (a) {
     if (a.tip !== 'densitate' || a.stare !== 'nou' || Festival.timp.min - a.tNou < DURATA_CULOAR) return;
@@ -127,13 +118,28 @@ function deschideCulare() {
   });
 }
 
+function actualizeazaTurnuri() {
+  const Z = Festival.cfg.ZONA;
+  Festival.turnuri.forEach(function (t) { t.deRacit = false; });
+  Festival.zone.forEach(function (rand, r) {
+    rand.forEach(function (z, c) {
+      if (z.scor < PRAG_CEATA) return;
+      const x = c * Z + Z / 2;
+      const y = r * Z + Z / 2;
+      if (z.densitate > DENSITATE_FARA_CEATA) { if (z.culoare === 'rosu') adaugaAlertaDensitate(x, y); return; }
+      Festival.turnuri.forEach(function (t) { if (Math.hypot(t.x - x, t.y - y) <= RAZA_TURN) t.deRacit = true; });
+    });
+  });
+  Festival.turnuri.forEach(actualizeazaCicluTurn);
+  deschideCuloare();
+}
+
 function zonaOmului(om) {
   const Z = Festival.cfg.ZONA;
   const rand = Festival.zone[Math.min(Festival.zone.length - 1, Math.floor(om.y / Z))];
   return rand[Math.min(rand.length - 1, Math.floor(om.x / Z))];
 }
 
-// Persoana culcata, nemiscata >= 3 min, in zona cu scor >= 40 -> alerta 'cazut' (drona.js o preia)
 function cautaPersoaneCazute() {
   Festival.oameni.forEach(function (om) {
     if (!om.culcat || om.alertat || om.stat < STAT_SUSPECT || zonaOmului(om).scor < SCOR_SUSPECT) return;
@@ -146,7 +152,7 @@ function cautaPersoaneCazute() {
 function pasRisc(dt) {
   const Z = Festival.cfg.ZONA;
   const numar = numaraOameniPeZone();
-  const minuteSim = dt * Festival.timp.viteza / 60;
+  const minuteSim = dt * Festival.timp.viteza / SECUNDE_IN_MINUT;
   const wbgtAer = wbgtDinAer(Festival.meteo.temp, Festival.meteo.umiditate);
   numar.forEach(function (rand, r) {
     if (!Festival.zone[r]) Festival.zone[r] = [];
@@ -159,33 +165,34 @@ function pasRisc(dt) {
   cautaPersoaneCazute();
 }
 
-// Cat "valoreaza" fiecare celula pentru un turn: oamenii din ea, la umbra pe jumatate, intr-o strivire zero (acolo nu pulverizam niciodata)
+// Greutatea celulelor pentru plasarea turnurilor: 0 in strivire (>3/m2), 0.5 la umbra, 1 in soare
 function ponderiCelule() {
   const Z = Festival.cfg.ZONA;
   const arie = Math.pow(Z * Festival.cfg.SCARA, 2);
   const celule = [];
   numaraOameniPeZone().forEach(function (rand, r) {
     rand.forEach(function (puncte, c) {
-      const x = c * Z + Z / 2, y = r * Z + Z / 2;
+      const x = c * Z + Z / 2;
+      const y = r * Z + Z / 2;
       const strivire = puncte * Festival.cfg.OAMENI_PE_PUNCT / arie > DENSITATE_FARA_CEATA;
-      celule.push({ x: x, y: y, g: strivire ? 0 : puncte * (inDreptunghi(x, y, Festival.harta.umbra) ? PONDERE_UMBRA_TURN : 1) });
+      const factor = inDreptunghi(x, y, Festival.harta.umbra) ? PONDERE_UMBRA_TURN : PONDERE_SOARE_TURN;
+      celule.push({ x: x, y: y, g: strivire ? 0 : puncte * factor });
     });
   });
   return celule;
 }
 
-// Turnul sta pe alee sau iarba: nu pe scena, baruri, cort, nici langa margine
 function locLiber(p) {
   const h = Festival.harta;
   const ocupat = [h.scena, h.barStanga, h.barDreapta, h.cort].some(function (z) { return inDreptunghi(p.x, p.y, z); });
   return !ocupat && p.x >= MARGINE_TURN && p.y >= MARGINE_TURN && p.x <= Festival.cfg.W - MARGINE_TURN && p.y <= Festival.cfg.H - MARGINE_TURN;
 }
 
-function castig(loc, celule) {
+function castigAcoperire(loc, celule) {
   return celule.reduce(function (s, c) { return s + (!c.acoperit && Math.hypot(c.x - loc.x, c.y - loc.y) <= RAZA_TURN ? c.g : 0); }, 0);
 }
 
-// Greedy pentru acoperire maxima: pe rand, turnul care acopera cei mai multi oameni inca neacoperiti
+// Greedy max-coverage: pe rand, locul liber care acopera cei mai multi oameni inca neacoperiti
 function amplaseazaTurnuri() {
   const celule = ponderiCelule();
   const alese = [];
@@ -193,8 +200,8 @@ function amplaseazaTurnuri() {
     const locuri = celule.filter(function (c) {
       return locLiber(c) && alese.every(function (a) { return Math.hypot(a.x - c.x, a.y - c.y) >= DISTANTA_MIN_TURNURI; });
     });
-    const cel = locuri.reduce(function (best, c) { return castig(c, celule) > castig(best, celule) ? c : best; }, locuri[0]);
-    if (!cel) return; // nu mai e loc liber: turnul ramane nefolosit
+    const cel = locuri.reduce(function (best, c) { return castigAcoperire(c, celule) > castigAcoperire(best, celule) ? c : best; }, locuri[0]);
+    if (!cel) return;
     t.x = cel.x;
     t.y = cel.y;
     alese.push(cel);
@@ -202,12 +209,11 @@ function amplaseazaTurnuri() {
   });
 }
 
-// % din multime aflata in raza unui turn, recalculat la fiecare pas
 function calculeazaAcoperireCeata() {
   const acoperiti = Festival.oameni.filter(function (om) {
     return Festival.turnuri.some(function (t) { return Math.hypot(t.x - om.x, t.y - om.y) <= RAZA_TURN; });
   }).length;
-  Festival.acoperireCeata = Math.round(acoperiti / Festival.oameni.length * 100);
+  Festival.acoperireCeata = Math.round(acoperiti / Festival.oameni.length * PROCENT_MAX);
 }
 
 amplaseazaTurnuri();

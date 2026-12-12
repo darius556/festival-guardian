@@ -1,72 +1,94 @@
-// lume.js: creeaza obiectul global Festival, generatorul aleator cu seed,
-// ceasul zilei si bucla unica (10 pasi/s). Scrie: cfg, pasi, rand, timp, meteo, log.
-// Asteapta butonul Start (care deblocheaza si sunetul in Safari).
+// lume.js: creeaza obiectul global window.Festival, harta festivalului, cei 100.000 de participanti,
+// generatorul aleator cu seed (mulberry32), ceasul zilei, scenariul demo, echipajele SMURD si bucla unica (10 pasi/s).
+// Scrie pe Festival: cfg, pasi, rand, timp, meteo, harta, oameni, zone, drone, alerte, medici, turnuri, docuri, jurnal, log, deseneaza, audio.
 
-const PASI_PE_SECUNDA = 10;     // pasi de simulare pe secunda reala
-const VITEZA_MISCARE = 3;       // oameni, drone, medici: de 3x mai repede ca real
-const VITEZA_ZI_START = 120;    // ceasul zilei: 120x (2 min sim pe secunda reala)
-const MINUT_START = 720;        // 12:00
-const MINUT_FINAL = 900;        // 15:00
-
-// Harta in metri (200 x 120): dreptunghiuri {x, y, w, h}
-const SCENA = { x: 70, y: 0, w: 60, h: 12 };
-const GROAPA = { x: 80, y: 12, w: 40, h: 10 };        // fata scenei, se aglomereaza
-const BAR_STANGA = { x: 10, y: 50, w: 10, h: 20 };
-const BAR_DREAPTA = { x: 180, y: 50, w: 10, h: 20 };
-const UMBRA = { x: 30, y: 95, w: 30, h: 15 };          // copertina cu umbra
-const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };
-const DOCURI = [{ id: 'K1', x: 92, y: 100 }, { id: 'K2', x: 100, y: 100 }, { id: 'K3', x: 108, y: 100 }]; // deasupra bannerului de jos
-// Turnuri de ceata unde le-a desenat Darius (T2 acopera barul din stanga)
-const NR_TURNURI = 10;           // tunuri de ceata; risc.js le alege locul (acoperire maxima)
-const NR_PUNCTE = 1500;          // fiecare punct ~67 de oameni: 100.000 in total (festival real); SCARA: 1 m pe harta = 3 m reali
-const NR_PUNCTE_GROAPA = 75;     // impachetati in fata scenei, nu pleaca
-const VITEZA_OM = 0.6;           // m/s mers lejer (real)
-const SANSA_SCHIMBA_DIRECTIA = 0.02; // pe pas
-const TEMP_START = 28;           // grade C la 12:00
-const TEMP_FINAL = 36;           // grade C la 15:00
-// Scenariul demo (AGENTS.md 8b): momente fortate la ore fixe, ca povestea sa iasa mereu la fel
-const LOC_FALS = { x: 40, y: 40 };                         // doarme pe patura, in soare, pe culoarul lui D1
-const LOC_UMBRA = { x: 45, y: 102 };                       // odihna la umbra: nu trebuie alerta
-const LOC_CAZUT = { x: 172, y: 62 };                       // langa barul din dreapta, pe culoarul lui D3
-const ZONA_BAR_STANGA = { x: 21, y: 61, w: 8, h: 8 };      // patratul de langa bar, in raza T2
-const ZONA_GROAPA_STRANSA = { x: 91, y: 11, w: 8, h: 8 };  // un singur patrat in fata scenei
-const NR_LA_BAR = 28;            // puncte: ~2 oameni/m2 pe 30 x 30 m (plus trecatorii: sub 3, se poate pulveriza)
-const NR_GROAPA_STRANSA = 88;    // puncte: ~6,5 oameni/m2, strivire, prea dens pentru ceata
-const NR_ECHIPAJE = 2;           // echipaje SMURD in cortul medical
-const VITEZA_MEDIC = 4;          // m/s pe harta (harta e la scara 1:3), ~7 min sim de la cort la pacient
-const DISTANTA_AJUNS = 2;        // m: de aici medicul e "la pacient"
-const CULORI_RISC = { verde: 'rgba(60,160,90,0.18)', galben: 'rgba(220,170,40,0.30)', rosu: 'rgba(210,60,50,0.40)' };
-const CULOARE_OM = '#c8d0d8';
-const CULOARE_HARTA = '#1a2027';
-const CULOARE_ZONA_FIXA = '#2a333d';
-const CULOARE_ETICHETA = '#8a96a3';
+const PASI_PE_SECUNDA = 10;          // pasi/s reali (bucla unica, AGENTS.md sect. 3)
+const MS_PE_SECUNDA = 1000;          // ms/s (interval setInterval)
+const MINUTE_IN_ORA = 60;            // min/ora (formatare ceas HH:MM)
+const SECUNDE_PAS_MIN = 60;          // s/min (conversie pas dt -> minute sim)
+const VITEZA_MISCARE = 3;            // x timp real: viteza oameni, drone si medici (AGENTS.md sect. 3)
+const VITEZA_ZI_START = 120;         // x timp real: 2 min sim/s reala, 12:00-15:00 in 90 s (AGENTS.md sect. 3)
+const MINUT_START = 720;             // min de la 00:00 (12:00, AGENTS.md sect. 6)
+const MINUT_FINAL = 900;             // min de la 00:00 (15:00, AGENTS.md sect. 3)
+const LATIME_HARTA = 200;            // m harta (600 m reali la scara 1:3; 1000 px la 5 px/m)
+const INALTIME_HARTA = 120;          // m harta (360 m reali la scara 1:3; 600 px la 5 px/m)
+const PX_PE_METRU = 5;               // px/m pe canvas 1000x600 (AGENTS.md sect. 3)
+const LATURA_ZONA = 10;              // m harta (celula 30x30 m reali; grila 20x12)
+const SCARA_HARTA = 3;               // m reali / m harta (perimetru 21,6 ha)
+const SEED_SIMULARE = 42;            // seed fix mulberry32 pentru demo identic (AGENTS.md sect. 3)
+const OAMENI_TOTAL = 100000;         // participanti (scara festival mare de vara)
+const NR_PUNCTE = 1500;              // puncte pe harta (~66,7 oameni/punct = 100.000 oameni)
+const NR_PUNCTE_GROAPA = 75;         // puncte blocate initial in fata scenei
+const NR_TURNURI = 10;               // turnuri de ceata la sol (pozitionate de risc.js)
+const VITEZA_OM = 0.6;               // m/s: mers lejer in multime
+const SANSA_SCHIMBA_DIRECTIA = 0.02; // probabilitate/pas ca un punct sa isi schimbe directia
+const TEMP_START = 28;               // grade C la 12:00 (AGENTS.md sect. 6)
+const TEMP_FINAL = 36;               // grade C la 15:00 (AGENTS.md sect. 6)
+const UMIDITATE_START = 45;          // % RH constanta pe durata dupa-amiezii (AGENTS.md sect. 6)
+const NR_ECHIPAJE = 2;               // echipaje SMURD stationate in cortul medical
+const VITEZA_MEDIC = 4;              // m/s harta (calibrat la x120: ~7 min sim cort -> Bar 2)
+const DISTANTA_AJUNS = 2;            // m harta (6 m reali): raza de sosire la pacient
+const SCENA = { x: 70, y: 0, w: 60, h: 12 };            // m harta
+const GROAPA = { x: 80, y: 12, w: 40, h: 10 };          // m harta: fata scenei
+const BAR_STANGA = { x: 10, y: 50, w: 10, h: 20 };      // m harta: Bar 1
+const BAR_DREAPTA = { x: 180, y: 50, w: 10, h: 20 };    // m harta: Bar 2
+const UMBRA = { x: 30, y: 95, w: 30, h: 15 };           // m harta: copertina cu umbra
+const CORT_MEDICAL = { x: 170, y: 100, w: 20, h: 12 };  // m harta: baza SMURD
+const DOCURI = [                                         // m harta: primele 3 docuri (drona.js adauga K4..K8)
+  { id: 'K1', x: 92, y: 100 },
+  { id: 'K2', x: 100, y: 100 },
+  { id: 'K3', x: 108, y: 100 }
+];
+const LOC_FALS = { x: 40, y: 40 };                       // m harta: doarme pe patura in soare (12:30, Sector 2)
+const LOC_UMBRA = { x: 45, y: 102 };                     // m harta: odihna la umbra (nu trebuie sa alerteze)
+const LOC_CAZUT = { x: 172, y: 62 };                     // m harta: persoana cazuta langa Bar 2 (14:00, Sector 6)
+const ZONA_BAR_STANGA = { x: 21, y: 61, w: 8, h: 8 };    // m harta: aglomerare <= 3 oameni/m2 (13:00)
+const ZONA_GROAPA_STRANSA = { x: 91, y: 11, w: 8, h: 8 }; // m harta: strivire > 3 oameni/m2 (13:30)
+const NR_LA_BAR = 28;                // puncte (~2 oameni/m2, sub pragul de strivire)
+const NR_GROAPA_STRANSA = 88;        // puncte (~6,5 oameni/m2, strivire: fara ceata)
+const MINUT_FALS = 750;              // min (12:30, scenariu AGENTS.md 8b)
+const MINUT_BAR = 780;               // min (13:00, aglomerare Bar 1)
+const MINUT_GROAPA = 810;            // min (13:30, strivire fata scenei)
+const MINUT_RIDICA_UMBRA = 825;      // min (13:45, persoana de la umbra se ridica)
+const MINUT_CAZUT = 840;             // min (14:00, persoana cazuta Bar 2)
+const ID_OM_FALS = 100;              // id punct pentru alarma falsa
+const ID_OM_UMBRA = 101;             // id punct pentru odihna la umbra
+const ID_OM_CAZUT = 102;             // id punct pentru persoana cazuta reala
+const ID_START_BAR = 110;            // primul id mutat la Bar 1 la 13:00
+const ID_START_GROAPA = 0;           // primul id strans in fata scenei la 13:30
+const MULBERRY_PAS = 0x6D2B79F5;     // constanta PRNG mulberry32 (Tommy Ettinger)
+const MULBERRY_DIVIZOR = 4294967296; // 2^32 pentru normalizare [0, 1)
 
 window.Festival = {
-  cfg: { W: 200, H: 120, PX: 5, ZONA: 10, SEED: 42, OAMENI_PE_PUNCT: 100000 / 1500, SCARA: 3, VITEZA_MISCARE: VITEZA_MISCARE },
+  cfg: {
+    W: LATIME_HARTA, H: INALTIME_HARTA, PX: PX_PE_METRU, ZONA: LATURA_ZONA,
+    SEED: SEED_SIMULARE, OAMENI_PE_PUNCT: OAMENI_TOTAL / NR_PUNCTE,
+    SCARA: SCARA_HARTA, VITEZA_MISCARE: VITEZA_MISCARE
+  },
   pasi: [],
   timp: { min: MINUT_START, viteza: VITEZA_ZI_START, pauza: true },
-  meteo: { temp: 28, umiditate: 45 },
+  meteo: { temp: TEMP_START, umiditate: UMIDITATE_START },
   harta: { scena: SCENA, groapa: GROAPA, barStanga: BAR_STANGA, barDreapta: BAR_DREAPTA, umbra: UMBRA, cort: CORT_MEDICAL },
-  oameni: [], zone: [], drone: [], alerte: [],
-  medici: [],
+  oameni: [], zone: [], drone: [], alerte: [], medici: [],
   turnuri: Array.from({ length: NR_TURNURI }, function (_, i) { return { id: 'T' + (i + 1), x: 0, y: 0, pornit: false }; }),
   docuri: DOCURI.map(function (d) { return { id: d.id, x: d.x, y: d.y, dronaId: null }; }),
   jurnal: [],
-  log: function (mesaj) { Festival.jurnal.push(ceasText() + ' ' + mesaj); }
+  log: function (mesaj) { Festival.jurnal.push(ceasText() + ' ' + mesaj); },
+  deseneaza: function () {}
 };
 
-// Generator aleator cu seed (mulberry32): aceeasi demonstratie de fiecare data
+// Generator determinist mulberry32: aceeasi demonstratie la fiecare rulare cu acelasi seed
 let stareRand = Festival.cfg.SEED;
 Festival.rand = function () {
-  stareRand = (stareRand + 0x6D2B79F5) | 0;
+  stareRand = (stareRand + MULBERRY_PAS) | 0;
   let t = Math.imul(stareRand ^ (stareRand >>> 15), 1 | stareRand);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  return ((t ^ (t >>> 14)) >>> 0) / MULBERRY_DIVIZOR;
 };
 
 function ceasText() {
   const m = Math.floor(Festival.timp.min);
-  return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  return String(Math.floor(m / MINUTE_IN_ORA)).padStart(2, '0') + ':' + String(m % MINUTE_IN_ORA).padStart(2, '0');
 }
 
 function punctInZona(z) {
@@ -82,9 +104,8 @@ function creeazaOameni() {
   }
 }
 
-// Mers la intamplare; cine are zonaFixa ramane in ea
 function mutaOm(om, dt) {
-  if (om.culcat) { om.stat += dt * Festival.timp.viteza; return; } // secunde sim
+  if (om.culcat) { om.stat += dt * Festival.timp.viteza; return; }
   if (Festival.rand() < SANSA_SCHIMBA_DIRECTIA) {
     const unghi = Festival.rand() * 2 * Math.PI;
     om.vx = Math.cos(unghi) * VITEZA_OM;
@@ -95,39 +116,40 @@ function mutaOm(om, dt) {
   om.y = Math.min(lim.y + lim.h, Math.max(lim.y, om.y + om.vy * dt * VITEZA_MISCARE));
 }
 
-function pasLume(dt) {
-  const progres = (Festival.timp.min - MINUT_START) / (MINUT_FINAL - MINUT_START);
-  Festival.meteo.temp = TEMP_START + (TEMP_FINAL - TEMP_START) * progres;
-  ruleazaScenariu();
-  Festival.oameni.forEach(function (om) { mutaOm(om, dt); });
-  trimiteMedici();
-  Festival.medici.forEach(function (m) { mutaMedic(m, dt); });
-}
-
 function culcaOm(id, tip, loc) {
   const om = Festival.oameni[id];
-  om.x = loc.x; om.y = loc.y; om.vx = 0; om.vy = 0;
-  om.culcat = true; om.stat = 0; om.tip = tip;
+  om.x = loc.x;
+  om.y = loc.y;
+  om.vx = 0;
+  om.vy = 0;
+  om.culcat = true;
+  om.stat = 0;
+  om.tip = tip;
 }
 
 function stransInZona(deLa, cati, zona) {
   Festival.oameni.slice(deLa, deLa + cati).forEach(function (om) {
     const p = punctInZona(zona);
-    om.x = p.x; om.y = p.y; om.zonaFixa = zona;
+    om.x = p.x;
+    om.y = p.y;
+    om.zonaFixa = zona;
   });
 }
 
 const SCENARIU = [
-  { min: 750, fa: function () { culcaOm(100, 'fals', LOC_FALS); culcaOm(101, 'umbra', LOC_UMBRA); } },
-  { min: 780, fa: function () { stransInZona(110, NR_LA_BAR, ZONA_BAR_STANGA); } },
-  { min: 810, fa: function () { stransInZona(0, NR_GROAPA_STRANSA, ZONA_GROAPA_STRANSA); } },
-  { min: 825, fa: function () { Festival.oameni[101].culcat = false; } }, // cel de la umbra se ridica, nu da alerta
-  { min: 840, fa: function () { culcaOm(102, 'cazut', LOC_CAZUT); } }
+  { min: MINUT_FALS, fa: function () { culcaOm(ID_OM_FALS, 'fals', LOC_FALS); culcaOm(ID_OM_UMBRA, 'umbra', LOC_UMBRA); } },
+  { min: MINUT_BAR, fa: function () { stransInZona(ID_START_BAR, NR_LA_BAR, ZONA_BAR_STANGA); } },
+  { min: MINUT_GROAPA, fa: function () { stransInZona(ID_START_GROAPA, NR_GROAPA_STRANSA, ZONA_GROAPA_STRANSA); } },
+  { min: MINUT_RIDICA_UMBRA, fa: function () { Festival.oameni[ID_OM_UMBRA].culcat = false; } },
+  { min: MINUT_CAZUT, fa: function () { culcaOm(ID_OM_CAZUT, 'cazut', LOC_CAZUT); } }
 ];
 
 function ruleazaScenariu() {
   SCENARIU.forEach(function (moment) {
-    if (!moment.facut && Festival.timp.min >= moment.min) { moment.fa(); moment.facut = true; }
+    if (!moment.facut && Festival.timp.min >= moment.min) {
+      moment.fa();
+      moment.facut = true;
+    }
   });
 }
 
@@ -142,7 +164,6 @@ function minuteDeLa(t) {
   return Math.round(Festival.timp.min - t);
 }
 
-// Alerta confirmata de operator -> cel mai apropiat echipaj liber pleaca spre ea
 function trimiteMedici() {
   Festival.alerte.forEach(function (a) {
     if (a.stare !== 'confirmat' || Festival.medici.some(function (m) { return m.tinta === a; })) return;
@@ -159,7 +180,8 @@ function mutaMedic(m, dt) {
   const dx = m.tinta.x - m.x;
   const dy = m.tinta.y - m.y;
   const d = Math.hypot(dx, dy);
-  const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE * Festival.timp.viteza / VITEZA_ZI_START); // review P0 #8: ~7 min sim la orice viteza (calibrat la x120)
+  // Scalat cu viteza ceasului zilei ca durata sa ramana ~7 min sim la orice viteza (x1..x120)
+  const pas = Math.min(d, VITEZA_MEDIC * dt * VITEZA_MISCARE * Festival.timp.viteza / VITEZA_ZI_START);
   if (d > 0) { m.x += dx / d * pas; m.y += dy / d * pas; }
   if (d - pas > DISTANTA_AJUNS) return;
   const a = m.tinta;
@@ -170,56 +192,37 @@ function mutaMedic(m, dt) {
   m.tinta = null;
 }
 
-creeazaOameni();
-creeazaMedici();
-Festival.pasi.push(pasLume);
-
-// Desen provizoriu al hartii, pana cand dispecerat.js inlocuieste Festival.deseneaza
-function deseneazaHartaProvizoriu() {
-  const ctx = document.getElementById('harta').getContext('2d');
-  const px = Festival.cfg.PX;
-  const h = Festival.harta;
-  ctx.fillStyle = CULOARE_HARTA;
-  ctx.fillRect(0, 0, Festival.cfg.W * px, Festival.cfg.H * px);
-  ctx.fillStyle = CULOARE_ZONA_FIXA;
-  [h.scena, h.groapa, h.barStanga, h.barDreapta, h.umbra, h.cort].forEach(function (z) {
-    ctx.fillRect(z.x * px, z.y * px, z.w * px, z.h * px);
-  });
-  Festival.zone.forEach(function (rand, r) {
-    rand.forEach(function (z, c) {
-      ctx.fillStyle = CULORI_RISC[z.culoare];
-      ctx.fillRect(c * Festival.cfg.ZONA * px, r * Festival.cfg.ZONA * px, Festival.cfg.ZONA * px, Festival.cfg.ZONA * px);
-    });
-  });
-  ctx.fillStyle = CULOARE_OM;
-  Festival.oameni.forEach(function (om) { ctx.fillRect(om.x * px - 1, om.y * px - 1, 2, 2); });
-  ctx.fillStyle = CULOARE_ETICHETA;
-  Festival.turnuri.forEach(function (t) { if (t.pornit) ctx.fillText(t.id + ' ceata', t.x * px - 8, t.y * px + 20); });
-  ctx.font = '14px system-ui';
-  Festival.turnuri.concat(Festival.docuri).forEach(function (o) { ctx.fillText(o.id, o.x * px - 8, o.y * px + 5); });
-  ctx.fillText(ceasText() + '  ' + Festival.meteo.temp.toFixed(1) + ' C', 10, 20);
+function pasLume(dt) {
+  const progres = (Festival.timp.min - MINUT_START) / (MINUT_FINAL - MINUT_START);
+  Festival.meteo.temp = TEMP_START + (TEMP_FINAL - TEMP_START) * progres;
+  ruleazaScenariu();
+  Festival.oameni.forEach(function (om) { mutaOm(om, dt); });
+  trimiteMedici();
+  Festival.medici.forEach(function (m) { mutaMedic(m, dt); });
 }
-Festival.deseneaza = deseneazaHartaProvizoriu;
 
-// Un pas: dt = secunde reale; ceasul zilei avanseaza cu viteza (VITEZA_ZI)
 function pas() {
   const t = Festival.timp;
   if (!t.pauza && t.min < MINUT_FINAL) {
     const dt = 1 / PASI_PE_SECUNDA;
-    t.min = Math.min(MINUT_FINAL, t.min + dt * t.viteza / 60);
+    t.min = Math.min(MINUT_FINAL, t.min + dt * t.viteza / SECUNDE_PAS_MIN);
     Festival.pasi.forEach(function (f) { f(dt); });
   }
   Festival.deseneaza();
 }
 
+// Deblocheaza AudioContext (necesar in Safari) si porneste bucla unica
 function porneste() {
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
   if (AudioCtx) Festival.audio = new AudioCtx();
   document.getElementById('start').remove();
   Festival.timp.pauza = false;
   Festival.log('Simulare pornita');
-  setInterval(pas, 1000 / PASI_PE_SECUNDA);
+  setInterval(pas, MS_PE_SECUNDA / PASI_PE_SECUNDA);
 }
 
+creeazaOameni();
+creeazaMedici();
+Festival.pasi.push(pasLume);
 document.getElementById('start').addEventListener('click', porneste);
 Festival.deseneaza();
