@@ -294,3 +294,4 @@ button.rotund.confirma { background: #30a46c; }
 #antet { gap: 12px; }
 #antet a, #antet button { white-space: nowrap; }
 @media (max-width: 1440px) { #antet .marca .eticheta { display: none; } }
+.logo { width: 28px; height: 28px; align-self: center; border-radius: 7px; }

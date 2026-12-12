@@ -130,7 +130,7 @@ function indicator(nume, id) {
 function construiesteAntet() {
   const antet = document.createElement('header');
   antet.id = 'antet';
-  antet.innerHTML = '<div class="marca"><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
+  antet.innerHTML = '<div class="marca"><img class="logo" src="assets/logo.webp" alt=""><span class="titlu">Festival Guardian</span><span class="eticheta">Centru de comanda SMURD</span></div>' +
     indicator('Ora', 'ceas') + indicator('Temperatura', 'temperatura') + indicator('WBGT', 'tel-wbgt') +
     indicator('Oameni', 'tel-oameni') + indicator('Acoperire', 'acoperire') + indicator('Ceata', 'acoperire-ceata') + indicator('Zbor', 'vreme') +
     '<div id="viteze" class="segmente">' +

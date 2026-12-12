@@ -364,3 +364,7 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 - **Ce face:** Introduce 4 reguli reale de siguranta aeriana peste flota de 6+2 drone: la vant peste **12 m/s** sau ploaie (`?vant=13`, `?ploaie=1`), toate dronele aterizeaza si raman la sol (`La sol - vant/ploaie`); functia de **geofence** impinge plutirea de verificare (15 m) si farul (8 m) la cel putin **5 m reali** in afara scenei si a turnurilor de ceata (patrularea ramane la 40 m). Fiecare drona pastreaza o **rezerva de baterie** egala cu drumul pana la doc plus **15%**, schimbandu-se din zbor (inclusiv la far) astfel incat acoperirea ramane **>= 95%** toata ziua (medie ~99,6%, min 97%). Detectiile primesc o **incredere** 0-1 calculata din distanta pe oblic (sub `0.6` intra in starea `de verificat`, fara alarma falsa la operator pana nu ajunge drona de aproape).
 - **Functii principale:** `zborPermis`, `aterizeazaToate`, `punctPermis` (`iesiDinScena`, `iesiDinTurn`), `altitudineDrona`, `bateriePentruDoc`, `cheamaInlocuitorFar`, `preiaFarul`, `incredereDetectie`, `actualizeazaFlota`.
 - **Legaturi:** Scrie `Festival.vreme`, `Festival.flota`, `drone[].altitudine`, `drone[].status` si este verificat automat prin 13 teste PASS/FAIL in `tests/run.html` (inclusiv vant 13 m/s, geofence, rezerva baterie, acoperire >= 95% si mesaj misiune trimis o singura data).
+
+## A, ~15:05: logo in antet
+- Ce: logo-ul echipei (assets/logo.webp) apare langa "Festival Guardian" si ca iconita tab-ului (index.html: doar un link rel=icon adaugat).
+- Test: reincarca pagina: logo sus stanga si in tab.
