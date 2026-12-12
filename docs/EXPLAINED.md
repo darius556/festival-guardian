@@ -214,3 +214,7 @@ Format (English, Romanian if the human prefers):
 - **Why:** Codex and Gemini both found a drone could hover at 0%; Gemini found D1 could steal the 14:00 alert from D3 and break the demo script.
 - **Test it:** demo as usual: D1 takes the 12:36 false alarm, D3 the 14:06 person near the right bar.
 - **Key words:** `inSector`, `lasaAlerta`.
+## A, ~12:20: aspect luminos stil aplicatie de localizare
+- Ce: harta luminoasa (iarba verde deschis, alei albe), pini rotunzi pentru locuri si drone (inel de baterie in jurul pinului), panou in stanga cu file Drone | Echipaje | Incidente si randuri cu avatar rotund, stare, baterie.
+- De ce: arata ca o aplicatie reala, curata, usor de citit pentru juriu.
+- Test: Start; in stanga vezi dronele cu baterie si sector; la Confirma panoul sare pe Incidente.

@@ -7,13 +7,14 @@
 // Festival.decor (decor.js); de aceea dispecerat.js se incarca ultimul.
 // Toate scripturile impart aceleasi nume globale: verifica celelalte fisiere inainte de un const nou.
 
-const CULOARE_TEREN = '#0b0f14';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
-const CULOARE_TEXT_HARTA = '#8b96a3';
+const CULOARE_TEREN = '#e9efe4';   // in afara hartii (vederea drona o roteste) si in livestream: noaptea din decor.js
+const CULOARE_TEXT_HARTA = '#3a3a3c';
 const CULOARE_TRASEU_MEDIC = 'rgba(212,72,63,0.9)'; // linia punctata de la echipaj la pacient
 const LINIE_TRASEU = [8, 6];      // px
-const FOND_MEDIC = '#f3e3e3';      // insigna echipajului SMURD (stil iconite decor.js)
+const FOND_MEDIC = '#ff3b30';      // insigna echipajului SMURD (stil iconite decor.js)
 const DISTANTA_IN_CORT = 5;       // m: mai aproape de cort = echipaj in asteptare
-const CULOARE_FUNDAL_ETICHETA = 'rgba(11,15,20,0.8)'; // fundal inchis sub numele dronelor
+const CULOARE_FUNDAL_ETICHETA = 'rgba(255,255,255,0.95)'; // pastila alba sub etichete
+const CULOARE_TEXT_ETICHETA = '#1c1c1e';
 const CULORI_FAR = ['#d4483f', '#3b82c4']; // rosu / albastru, ca la girofar
 const RAZA_FAR = 24;               // px, lumina farului in jurul dronei
 const PERIOADA_FAR_MS = 250;       // schimba culoarea de 4 ori pe secunda
@@ -22,9 +23,9 @@ const FRECVENTA_BEEP = 880;        // Hz
 const DURATA_BEEP = 0.15;          // s
 const VOLUM_BEEP = 0.1;            // 0..1
 const LATURA_DOC = 14;             // px
-const CULOARE_CAPAC_DOC = '#263039'; // cele doua jumatati ale capacului
+const CULOARE_CAPAC_DOC = '#8e8e93'; // cele doua jumatati ale capacului
 const VITEZA_CAPAC = 0.15;         // cat din drum face capacul la fiecare desen (~1 s pana se deschide)
-const CULOARE_DIRECTIE = 'rgba(232,236,240,0.45)';
+const CULOARE_DIRECTIE = 'rgba(0,122,255,0.6)';
 const LINIE_PUNCTATA = [4, 6];     // px linie, px pauza
 const LUNGIME_DIRECTIE = 20;       // m: cat de departe in fata dronei arata linia punctata
 const MODURI_IN_MERS = ['decolare', 'patrula', 'spre-tinta', 'intoarcere'];
@@ -69,16 +70,36 @@ function randValoare(nume, id) {
   return '<div class="rand"><span class="eticheta">' + nume + '</span><span id="' + id + '" class="numar"></span></div>';
 }
 
-// Panoul: ce protocol ruleaza, alerta de decis, flota, echipajele, jurnal. Nimic altceva.
+// Rand de lista ca in aplicatiile de localizare: avatar rotund, nume, stare, valoare in dreapta
+function randObiect(avatar, culoare, nume, idStare, dreapta) {
+  return '<div class="obiect"><span class="avatar ' + culoare + '">' + avatar + '</span>' +
+    '<div class="info"><div class="nume">' + nume + '</div><div id="' + idStare + '" class="eticheta"></div></div>' +
+    '<div class="dreapta">' + dreapta + '</div></div>';
+}
+
+function lista(fila, continut) {
+  return '<div class="lista" data-fila="' + fila + '"' + (fila === 'drone' ? '' : ' hidden') + '>' + continut + '</div>';
+}
+
+function selecteazaFila(fila) {
+  document.querySelectorAll('#file button').forEach(function (b) { b.classList.toggle('activ', b.dataset.fila === fila); });
+  document.querySelectorAll('.lista').forEach(function (l) { l.hidden = l.dataset.fila !== fila; });
+}
+
+// Panoul: protocolul activ, apoi trei file (Drone | Echipaje | Incidente)
 function construiestePanou() {
-  document.getElementById('panou').innerHTML =
+  const panou = document.getElementById('panou');
+  panou.innerHTML =
     sectiune('Protocol activ', '<ol id="pasi" class="pasi">' +
       Festival.decor.protocoale.map(function (p) { return '<li data-cheie="' + p.cheie + '">' + p.nume + '</li>'; }).join('') +
       '</ol><div id="descriere-pas" class="descriere-pas"></div>') +
-    sectiune('Monitorizare', '<div id="monitorizare"></div><div id="fara-alerte" class="eticheta">Niciun pacient. Dronele patruleaza.</div>') +
-    sectiune('Flota drone', Festival.drone.map(randDrona).join('')) +
-    sectiune('Echipaje SMURD', Festival.medici.map(function (m, i) { return randValoare(m.id, 'medic-' + i); }).join('')) +
-    sectiune('Jurnal', '<div id="jurnal"></div>');
+    '<div id="file" class="segmente file"><button data-fila="drone" class="activ">Drone</button>' +
+    '<button data-fila="echipaje">Echipaje</button><button data-fila="incidente">Incidente</button></div>' +
+    lista('drone', Festival.drone.map(randDrona).join('')) +
+    lista('echipaje', Festival.medici.map(function (m, i) { return randObiect('S' + (i + 1), 'rosu', m.id, 'medic-' + i, '<span class="eticheta">Acum</span>'); }).join('')) +
+    lista('incidente', '<div id="monitorizare"></div><div id="fara-alerte" class="eticheta gol">Niciun pacient. Dronele patruleaza.</div>' +
+      '<h2>Jurnal</h2><div id="jurnal"></div>');
+  document.getElementById('file').addEventListener('click', function (e) { if (e.target.dataset.fila) selecteazaFila(e.target.dataset.fila); });
 }
 
 function indicator(nume, id) {
@@ -141,9 +162,8 @@ function construiesteButoaneHarta() {
 }
 
 function randDrona(d) {
-  return '<div class="rand"><span>' + d.id + ' <span id="mod-' + d.id + '" class="eticheta"></span></span>' +
-    '<span id="baterie-' + d.id + '" class="numar"></span></div>' +
-    '<div class="bara"><div id="umplere-' + d.id + '" class="umplere"></div></div>';
+  return randObiect(d.id, 'albastru', 'Drona ' + d.id, 'mod-' + d.id,
+    '<span id="baterie-' + d.id + '" class="numar"></span><span class="baterie"><span id="umplere-' + d.id + '" class="umplere"></span></span>');
 }
 
 function nivelBaterie(baterie) {
@@ -153,7 +173,7 @@ function nivelBaterie(baterie) {
 
 function actualizeazaDronePanou() {
   Festival.drone.forEach(function (d) {
-    document.getElementById('mod-' + d.id).textContent = NUME_MODURI[d.mod];
+    document.getElementById('mod-' + d.id).textContent = NUME_MODURI[d.mod] + (d.sector === null || d.sector === undefined ? '' : ' · Sector ' + (d.sector + 1));
     document.getElementById('baterie-' + d.id).textContent = Math.round(d.baterie) + '%';
     const umplere = document.getElementById('umplere-' + d.id);
     umplere.style.width = d.baterie + '%';
@@ -354,7 +374,7 @@ function deseneazaEtichete(vedere) {
   Festival.medici.forEach(function (m, i) {
     if (!m.tinta && Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT) return;
     const p = vedere.transformPoint({ x: m.x * px, y: m.y * px });
-    Festival.decor.insigna(ctxHarta, p, FOND_MEDIC, 'cruce', true);
+    Festival.decor.insigna(ctxHarta, p, FOND_MEDIC, 'cruce');
     eticheta('SMURD ' + (i + 1), p, -28, 22);
   });
 }
@@ -364,7 +384,7 @@ function eticheta(text, p, dx, dy) {
   const latime = ctxHarta.measureText(text).width;
   ctxHarta.fillStyle = CULOARE_FUNDAL_ETICHETA;
   ctxHarta.fillRect(p.x + dx - 4, p.y + dy - 2, latime + 8, 20);
-  ctxHarta.fillStyle = '#e6e9ec';
+  ctxHarta.fillStyle = CULOARE_TEXT_ETICHETA;
   ctxHarta.fillText(text, p.x + dx, p.y + dy);
 }
 
@@ -378,7 +398,7 @@ function actualizeazaMediciPanou() {
     const el = document.getElementById('medic-' + i);
     const inCort = Math.hypot(m.x - centruCort().x, m.y - centruCort().y) < DISTANTA_IN_CORT;
     el.textContent = m.tinta ? 'Spre pacient, ' + Math.round(Math.hypot(m.tinta.x - m.x, m.tinta.y - m.y) * Festival.cfg.SCARA) + ' m' : inCort ? 'In cort, gata' : 'La pacient';
-    el.className = 'numar stare-medic ' + (m.tinta ? 'pe-drum' : inCort ? '' : 'ajuns');
+    el.className = 'eticheta stare-medic ' + (m.tinta ? 'pe-drum' : inCort ? '' : 'ajuns');
   });
 }
 
@@ -407,7 +427,7 @@ function creeazaCard(a) {
     '<div><button class="fals rotund" aria-label="Alarma falsa">&#10005;</button><span>Alarma falsa</span></div>' +
     '<div><button class="confirma rotund" aria-label="Confirma">&#10003;</button><span>Confirma</span></div>' +
     '</div></div>';
-  card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); });
+  card.querySelector('.confirma').addEventListener('click', function () { decideAlerta(a, 'confirmat'); selecteazaFila('incidente'); });
   card.querySelector('.fals').addEventListener('click', function () { decideAlerta(a, 'fals'); });
   arataVideoDacaExista(card);
   document.body.appendChild(card);

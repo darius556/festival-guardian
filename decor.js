@@ -58,32 +58,32 @@ const RAZA_ROTOR = 0.7;                           // m
 const RAZA_VEDERE_DRONA = 10;                     // m, jumatate din latimea benzii vazute de camera
 const CULOARE_DRONA_CORP = '#e8ecf0';
 const CULOARE_DRONA_ACCENT = '#3b82c4';
-const LATURA_ICON = 34;                           // px pe ecran, la orice zoom
-const RAZA_COLT_ICON = 8;
-const CONTUR_ICON = '#3a3d42';
-const CONTUR_ICON_IMPORTANT = '#e05a5a';
-const CULOARE_GLIF = '#16181b';
-const FOND_ICON_DRONA = '#dbe7f7';
-const ICONITE = [                                 // stil insigna: patrat rotunjit, contur gros, fond pastel, glif negru
-  { loc: 'scena', fond: '#efe6e6', glif: 'casti' },
-  { loc: 'barStanga', fond: '#dfe6f5', glif: 'cocktail' },
-  { loc: 'barDreapta', fond: '#dfe6f5', glif: 'cocktail' },
-  { loc: 'umbra', fond: '#dfeadf', glif: 'umbrela' },
-  { loc: 'cort', fond: '#f3e3e3', glif: 'cruce', important: true }
+const CULOARE_GLIF = '#ffffff';
+const ICONITE = [                                 // pin rotund alb, cerc colorat, glif alb
+  { loc: 'scena', fond: '#af52de', glif: 'casti' },
+  { loc: 'barStanga', fond: '#ff9500', glif: 'cocktail' },
+  { loc: 'barDreapta', fond: '#ff9500', glif: 'cocktail' },
+  { loc: 'umbra', fond: '#34c759', glif: 'umbrela' },
+  { loc: 'cort', fond: '#ff3b30', glif: 'cruce' }
 ];
 // Harta ilustrata de zi (stil harta oficiala de festival, desenata de noi, amplasare fictiva)
-const ZI = {
-  iarba: '#2f3d33', dunga: 'rgba(255,255,255,0.03)', alee: '#8c8574', margineAlee: '#6f6a5c',
-  copac: '#1f3324', luminaCopac: '#2f4a33', umbraCopac: 'rgba(0,0,0,0.22)',
-  scena: '#a21caf', acoperisScena: '#6b21a8', ecran: '#f0abfc',
-  bar: '#7e22ce', dungaBar: '#e9d5ff', pergola: '#b08968', cort: '#f5f5f4',
-  rama: '#f08a3c'
+const ZI = {                                      // harta luminoasa, ca o aplicatie de harti pe telefon
+  iarba: '#d5e8c8', dunga: 'rgba(255,255,255,0.22)', alee: '#ffffff', margineAlee: '#e6dfcf',
+  copac: '#b4d69f', luminaCopac: '#c8e4b6', umbraCopac: 'rgba(70,95,60,0.12)',
+  scena: '#d9cdee', acoperisScena: '#c2b2e2', ecran: '#ffffff',
+  bar: '#f3e3c8', dungaBar: '#ffffff', pergola: '#eadfc8', cort: '#ffffff'
 };
+const PIN = { raza: 17, interior: 13, coada: 7, umbra: 'rgba(0,0,0,0.25)', blur: 6 }; // px, pinii de pe harta
+const CULOARE_PIN_DRONA = '#007aff';
+const GROSIME_INEL_BATERIE = 3;                   // px, inelul de baterie din jurul pinului de drona
+const CULORI_BATERIE = { verde: '#34c759', galben: '#ff9500', rosu: '#ff3b30' };
+const PRAG_BATERIE_PIN = [25, 50];                // % sub care inelul devine rosu / portocaliu
+const CARD_HARTA = '#ffffff';                     // fundalul alb al legendei si al cifrelor de densitate
+const TEXT_HARTA = '#1c1c1e';
 const LATIME_ALEE = 4;                            // m
 const LATIME_DUNGA = 8;                           // m, dungi de iarba tunsa
 const NR_COPACI = 140;
 const RAZA_COPAC = 2.2;                           // m
-const GROSIME_RAMA = 6;                           // px
 const DENSITATE_ETICHETA = 1;                     // oameni/m2 de la care celula isi scrie densitatea pe harta
 const FONT_CELULA = '600 11px system-ui';
 const LEGENDA = { x: 18, y: 30, w: 180, h: 8 };  // px, colt stanga sus
@@ -472,16 +472,6 @@ function peEcran(x, y) {
   return { x: Festival.cfg.W * px / 2 + dx * c - dy * s, y: Festival.cfg.H * px / 2 + dx * s + dy * c };
 }
 
-function patratRotunjit(ctx, x, y, l, r) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + l, y, x + l, y + l, r);
-  ctx.arcTo(x + l, y + l, x, y + l, r);
-  ctx.arcTo(x, y + l, x, y, r);
-  ctx.arcTo(x, y, x + l, y, r);
-  ctx.closePath();
-}
-
 // Glifele, desenate pe un patrat de 20 x 20 centrat in 0,0
 const GLIFE = {
   casti: function (ctx) {
@@ -508,51 +498,58 @@ const GLIFE = {
   }
 };
 
-function deseneazaInsigna(ctx, p, fond, glif, important) {
-  const l = LATURA_ICON;
+// Pin rotund: disc alb cu umbra fina, cerc colorat in mijloc, glif alb (ca pinii din aplicatiile de harti)
+function deseneazaInsigna(ctx, p, fond, glif) {
   ctx.save();
-  patratRotunjit(ctx, p.x - l / 2, p.y - l / 2, l, RAZA_COLT_ICON);
+  ctx.shadowColor = PIN.umbra;
+  ctx.shadowBlur = PIN.blur;
+  ctx.fillStyle = CARD_HARTA;
+  ctx.beginPath(); ctx.arc(p.x, p.y, PIN.raza, 0, 2 * Math.PI); ctx.fill();
+  ctx.shadowColor = 'transparent';
   ctx.fillStyle = fond;
-  ctx.fill();
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = important ? CONTUR_ICON_IMPORTANT : CONTUR_ICON;
-  ctx.stroke();
+  ctx.beginPath(); ctx.arc(p.x, p.y, PIN.interior, 0, 2 * Math.PI); ctx.fill();
   ctx.translate(p.x, p.y);
+  ctx.scale(0.6, 0.6);
   ctx.fillStyle = CULOARE_GLIF;
   ctx.strokeStyle = CULOARE_GLIF;
   GLIFE[glif](ctx);
   ctx.restore();
 }
 
-// Insigna de drona plutind deasupra fiecarei drone in zbor, cu id-ul ei
+function culoareBaterie(b) {
+  return b < PRAG_BATERIE_PIN[0] ? CULORI_BATERIE.rosu : b < PRAG_BATERIE_PIN[1] ? CULORI_BATERIE.galben : CULORI_BATERIE.verde;
+}
+
+// Pinul fiecarei drone in zbor: coada spre drona, inel de baterie, id dedesubt
 function deseneazaInsigneDrone(ctx) {
   Festival.drone.forEach(function (d) {
     if (d.mod === 'doc') return;
-    const p = peEcran(d.x, d.y);
-    p.y -= LATURA_ICON;
-    deseneazaInsigna(ctx, p, FOND_ICON_DRONA, 'drona', d.mod === 'far');
-    ctx.fillStyle = '#16181b';
-    ctx.font = '600 11px system-ui';
-    ctx.textAlign = 'center';
-    ctx.fillText(d.id, p.x, p.y + LATURA_ICON / 2 + 12);
-    ctx.textAlign = 'left';
+    const jos = peEcran(d.x, d.y);
+    const p = { x: jos.x, y: jos.y - PIN.raza - PIN.coada };
+    ctx.fillStyle = CARD_HARTA;
+    ctx.beginPath(); ctx.moveTo(jos.x, jos.y); ctx.lineTo(p.x - PIN.coada, p.y + PIN.raza - 3); ctx.lineTo(p.x + PIN.coada, p.y + PIN.raza - 3); ctx.fill();
+    deseneazaInsigna(ctx, p, d.mod === 'far' ? CULORI_BATERIE.rosu : CULOARE_PIN_DRONA, 'drona');
+    ctx.strokeStyle = culoareBaterie(d.baterie);
+    ctx.lineWidth = GROSIME_INEL_BATERIE;
+    ctx.beginPath(); ctx.arc(p.x, p.y, PIN.raza, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * d.baterie / 100); ctx.stroke();
+    eticheteHarta(ctx, d.id, p.x, p.y - PIN.raza - 10);
   });
 }
 
-function deseneazaRama(ctx) {
-  const W = Festival.cfg.W * Festival.cfg.PX, H = Festival.cfg.H * Festival.cfg.PX;
+// Eticheta mica, pastila alba cu text inchis
+function eticheteHarta(ctx, text, x, y) {
   ctx.save();
-  ctx.strokeStyle = ZI.rama;
-  ctx.lineWidth = GROSIME_RAMA;
-  ctx.strokeRect(GROSIME_RAMA / 2, GROSIME_RAMA / 2, W - GROSIME_RAMA, H - GROSIME_RAMA);
-  ctx.fillStyle = ZI.rama;
-  ctx.font = '700 13px system-ui';
-  const titlu = 'HARTA FESTIVALULUI';
-  const lat = ctx.measureText(titlu).width + 20;
-  ctx.fillRect(W - lat - GROSIME_RAMA, GROSIME_RAMA, lat, 26);
-  ctx.fillStyle = '#16181b';
+  ctx.font = FONT_CELULA;
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText(titlu, W - lat - GROSIME_RAMA + 10, GROSIME_RAMA + 13);
+  const l = ctx.measureText(text).width + 12;
+  ctx.shadowColor = PIN.umbra;
+  ctx.shadowBlur = 3;
+  ctx.fillStyle = CARD_HARTA;
+  ctx.beginPath(); ctx.roundRect(x - l / 2, y - 8, l, 16, 8); ctx.fill();
+  ctx.shadowColor = 'transparent';
+  ctx.fillStyle = TEXT_HARTA;
+  ctx.fillText(text, x, y);
   ctx.restore();
 }
 
@@ -561,7 +558,7 @@ function deseneazaIconite(ctx) {
   ICONITE.forEach(function (ic) {
     const z = h[ic.loc];
     const p = peEcran(z.x + z.w / 2, z.y + z.h / 2);
-    deseneazaInsigna(ctx, p, ic.fond, ic.glif, ic.important);
+    deseneazaInsigna(ctx, p, ic.fond, ic.glif);
   });
   deseneazaInsigneDrone(ctx);
 }
@@ -571,37 +568,30 @@ function deseneazaDensitati(ctx) {
   if (!Festival.decor.arataCaldura) return;
   const Z = Festival.cfg.ZONA;
   const toate = zoomCamera() >= ZOOM_DETALIU;
-  ctx.save();
-  ctx.font = FONT_CELULA;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
   Festival.zone.forEach(function (rand, r) {
     rand.forEach(function (z, c) {
       if (!toate && z.densitate < DENSITATE_ETICHETA) return;
       const p = peEcran(c * Z + Z / 2, r * Z + Z / 2);
-      const text = z.densitate.toFixed(1);
-      ctx.fillStyle = 'rgba(11,15,20,0.75)';
-      ctx.fillRect(p.x - 14, p.y - 8, 28, 16);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillText(text, p.x, p.y);
+      eticheteHarta(ctx, z.densitate.toFixed(1), p.x, p.y);
     });
   });
-  ctx.restore();
 }
 
 function deseneazaLegenda(ctx) {
   noteazaAlarmeFalse();
   deseneazaDensitati(ctx);
-  deseneazaRama(ctx);
   deseneazaIconite(ctx);
   const L = LEGENDA;
   ctx.save();
   ctx.translate(L.x, L.y);
-  ctx.fillStyle = 'rgba(11,15,20,0.8)';
-  ctx.fillRect(-8, -22, L.w + 16, L.h + 46);
+  ctx.shadowColor = PIN.umbra;
+  ctx.shadowBlur = PIN.blur;
+  ctx.fillStyle = CARD_HARTA;
+  ctx.beginPath(); ctx.roundRect(-10, -24, L.w + 20, L.h + 50, 12); ctx.fill();
+  ctx.shadowColor = 'transparent';
   ctx.fillStyle = gradientLiniar(ctx, 0, L.w);
-  ctx.fillRect(0, 0, L.w, L.h);
-  ctx.fillStyle = '#c8d0d8';
+  ctx.beginPath(); ctx.roundRect(0, 0, L.w, L.h, L.h / 2); ctx.fill();
+  ctx.fillStyle = TEXT_HARTA;
   ctx.font = '12px system-ui';
   ctx.textBaseline = 'bottom';
   ctx.fillText('Risc scazut', 0, -4);

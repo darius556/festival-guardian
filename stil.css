@@ -1,21 +1,24 @@
-/* stil.css: consola de dispecerat SMURD. O bara sus, harta cat mai mare in stanga, un singur panou in dreapta.
+/* stil.css: consola SMURD in stil aplicatie de localizare (luminos, carduri rotunjite, lista in stanga).
+   Vechiul antet: consola de dispecerat SMURD. O bara sus, harta cat mai mare in stanga, un singur panou in dreapta.
    Totul pe o grila de 8 px; fara umbre, fara gradiente; culorile de stare doar pentru stare. */
 
 :root {
-  --fundal: #0f1419;
-  --suprafata: #151b22;
-  --suprafata-2: #1b232c;
-  --linie: #263039;
-  --text: #e6e9ec;
-  --text-slab: #8b96a3;
-  --accent: #3b82c4;
-  --verde: #3fa36b;
-  --galben: #d9a33f;
-  --rosu: #d4483f;
+  --fundal: #f2f2f7;
+  --suprafata: #ffffff;
+  --suprafata-2: #f2f2f7;
+  --linie: #e5e5ea;
+  --text: #1c1c1e;
+  --text-slab: #8e8e93;
+  --accent: #007aff;
+  --verde: #34c759;
+  --galben: #ff9500;
+  --rosu: #ff3b30;
   --text-mic: 12px;
   --text-normal: 14px;
   --text-mare: 20px;
-  --raza: 6px;
+  --raza: 10px;
+  --raza-mare: 16px;
+  --umbra: 0 2px 12px rgba(0, 0, 0, 0.08);
   --antet: 56px;
   --panou: 360px;
 }
@@ -29,7 +32,7 @@ body {
   overflow: hidden;
   background: var(--fundal);
   color: var(--text);
-  font: var(--text-normal) / 1.4 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font: var(--text-normal) / 1.4 -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', sans-serif;
 }
 
 .eticheta { color: var(--text-slab); }
@@ -73,7 +76,7 @@ body {
 /* Harta + panou */
 #aplicatie {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--panou);
+  grid-template-columns: var(--panou) minmax(0, 1fr);
   gap: 16px;
   height: calc(100% - var(--antet));
   padding: 16px;
@@ -254,3 +257,34 @@ button.rotund.confirma { background: #30a46c; }
 
 #jurnal { font-size: var(--text-mic); color: var(--text-slab); font-variant-numeric: tabular-nums; }
 #jurnal div + div { margin-top: 4px; }
+
+/* Stil aplicatie de localizare: panou in stanga, harta in carduri rotunjite, umbre fine */
+#panou { order: -1; border: none; border-radius: var(--raza-mare); box-shadow: var(--umbra); }
+#panou section { border-bottom: none; }
+#panou section:last-child { flex: none; }
+#harta { border-radius: var(--raza-mare); box-shadow: var(--umbra); }
+#antet { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(12px); }
+.segmente { border: none; background: #e9e9eb; padding: 2px; border-radius: 9px; }
+.segmente button { border: none; border-radius: 7px; background: transparent; color: var(--text); }
+.segmente button.activ { background: #fff; color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15); }
+.file { margin: 0 16px 8px; }
+.file button { flex: 1; }
+.lista { padding: 0 16px 16px; }
+.lista h2 { margin-top: 16px !important; }
+.obiect { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--linie); }
+.avatar { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; border-radius: 50%; color: #fff; font-weight: 600; }
+.avatar.albastru { background: var(--accent); }
+.avatar.rosu { background: var(--rosu); }
+.info { flex: 1; min-width: 0; }
+.nume { font-weight: 600; }
+.dreapta { display: flex; align-items: center; gap: 6px; }
+.baterie { position: relative; width: 24px; height: 12px; border: 1.5px solid var(--text-slab); border-radius: 3px; padding: 1px; }
+.baterie .umplere { display: block; border-radius: 1px; }
+.gol { padding: 12px 0; }
+.butoane-harta button, .comutatoare-harta button { background: rgba(255, 255, 255, 0.95); border: none; color: var(--text); box-shadow: var(--umbra); }
+.comutatoare-harta button.activ { background: var(--accent); color: #fff; }
+.pasi li.activ { background: var(--accent); }
+.apel { background: rgba(0, 0, 0, 0.3); backdrop-filter: blur(8px); }
+.telefon { color: #fff; background: rgba(28, 28, 30, 0.92); border: none; }
+.telefon .eticheta, .butoane-apel div { color: #c7c7cc; }
+.pacient { background: var(--suprafata-2); }
