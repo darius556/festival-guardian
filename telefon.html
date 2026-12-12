@@ -11,6 +11,7 @@
   .ecran { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
     padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom)); }
   [hidden] { display: none !important; }
+  .logo { width: 96px; height: 96px; object-fit: contain; }
   h1 { margin: 0; font-size: 22px; font-weight: 600; }
   p { margin: 0; font-size: 16px; color: #9aa7b4; max-width: 320px; line-height: 1.4; }
   .buton { min-width: 220px; min-height: 56px; border: 0; border-radius: 28px; font-size: 18px; font-weight: 600; color: #fff; background: #2f80ed; }
@@ -38,12 +39,14 @@
 <body>
 
 <section id="start" class="ecran">
+  <img class="logo" src="assets/logo.svg" alt="" data-rezerva="assets/logo.png" onerror="if (this.dataset.rezerva) { this.src = this.dataset.rezerva; this.dataset.rezerva = ''; } else this.remove();">
   <h1>Festival Guardian</h1>
   <p>Telefonul suna cand o drona gaseste o persoana cazuta. Apasa Activeaza ca sa permiti sunetul.</p>
   <button id="activeaza" class="buton">Activeaza</button>
 </section>
 
 <section id="asteptare" class="ecran" hidden>
+  <img class="logo" src="assets/logo.svg" alt="" data-rezerva="assets/logo.png" onerror="if (this.dataset.rezerva) { this.src = this.dataset.rezerva; this.dataset.rezerva = ''; } else this.remove();">
   <h1>Activ</h1>
   <p><span id="punct" class="punct oprit"></span><span id="stare">Se conecteaza...</span></p>
   <p>Lasa pagina deschisa. Alerta apare aici ca un apel.</p>
