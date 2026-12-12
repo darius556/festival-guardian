@@ -1,0 +1,377 @@
+// harta.js: harta 3D (MapLibre GL 5, UMD local) peste aceeasi simulare ca index.html. Doar afisare: nu schimba Festival.
+// Citeste: cfg, harta, docuri, turnuri, zone, oameni, drone, medici, alerte, camera. Scrie: window.Harta (API pentru harta-ui.js).
+// Se agata de Festival.deseneaza (dispecerat.js): dupa fiecare pas actualizeaza sursele GeoJSON si markerii.
+// Spec: docs/ui-spec.md (paleta, inaltimi, cercuri de risc pe sub-sectoare, camera).
+
+const LAT0 = 44.0;                    // punct fictiv pe coasta, fara harta reala sub el (spec 10)
+const LNG0 = 28.6;
+const METRI_PE_GRAD_LAT = 110540;
+const METRI_PE_GRAD_LNG = 111320;     // la ecuator; se inmulteste cu cos(LAT0)
+const CULORI = {
+  sol: '#15181C', nisip: '#1C1F24', mare: '#0D1620', alei: '#22262C', cladire: '#2E333A', scena: '#3A4049',
+  accent: '#0A84FF', verde: '#30D158', galben: '#FFD60A', portocaliu: '#FF9F0A', rosu: '#FF453A', ceata: '#64D2FF', om: '#8E8E93'
+};
+const INALTIMI = { scena: 14, bar: 4, cort: 5, doc: 1.2, turn: 8 }; // m reali (spec 6)
+const RAZA_TURN_DESEN = 1.5;          // m reali, octogonul turnului
+const LATIME_MARE = 12;               // m harta: fasia de mare de sub festival
+const SUBCELULE = 3;                  // fiecare zona risc.js -> 3 x 3 cercuri (spec 6b)
+const SCOR_MIN_VIZIBIL = 20;          // celule goale sub acest scor nu se deseneaza
+const MINUTE_SCANARE = 10;            // min sim: cat ramane "plina" o celula dupa ce a vazut-o o drona
+const RAZA_SCANARE = 25 / 3;          // m harta (25 m reali): ce vede camera unei drone
+const PONDERI = { caldura: 0.5, densitate: 0.3, sedere: 0.2 };
+const VEDERE_GENERALA = { pitch: 55, bearing: -18, padding: 80 };
+const VEDERI = { urmarire: { zoomPlus: 2.5, pitch: 60 }, drona: { zoomPlus: 4, pitch: 72 } };
+const DURATA_ZBOR = 1000;             // ms intre vederi (flyTo)
+const DURATA_URMARIRE = 100;          // ms, un pas de simulare
+const ROTATIE_IDLE = 4;               // grade/s cand nu se intampla nimic (?prezentare=1)
+const ASTEPTARE_IDLE = 8000;          // ms fara alerta sau tasta pana incepe rotatia
+const PERIOADA_FAR = 250;             // ms, far rosu/albastru
+const LUNGIME_DIRECTIE = 20 / 3;      // m harta (20 m reali) in fata dronei
+const SEGMENTE_CERC = 32;
+const MISCARE_REDUSA = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PREZENTARE_3D = new URLSearchParams(location.search).get('prezentare') === '1';
+const ICON_DRONA = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10 7 7"/><path d="m10 14-3 3"/><path d="m14 10 3-3"/><path d="m14 14 3 3"/><path d="M14.205 4.139a4 4 0 1 1 5.439 5.863"/><path d="M19.637 14a4 4 0 1 1-5.432 5.868"/><path d="M4.367 10a4 4 0 1 1 5.438-5.862"/><path d="M9.795 19.862a4 4 0 1 1-5.429-5.873"/><rect x="10" y="8" width="4" height="8" rx="1"/></svg>';
+const ICON_SIRENA = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></svg>';
+const ICON_MULTIME = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+const ICON_AMBULANTA = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 10H6"/><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.28a1 1 0 0 0-.684-.948l-1.923-.641a1 1 0 0 1-.578-.502l-1.539-3.076A1 1 0 0 0 16.382 8H14"/><path d="M8 8v4"/><path d="M9 18h6"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
+
+const markeri = { drone: {}, alerte: {}, medici: {} }; // id -> maplibregl.Marker
+const ultimaScanare = [];             // index subcelula -> minut sim cand a fost vazuta de o drona
+const directieDrona = {};             // id -> grade, din ultima miscare
+const ultimaPozitie = {};
+let ultimaVedere = '';
+let ultimaActivitate = Date.now();
+let asculatoriSelectie = [];
+const asculatoriPas = [];            // modele3d.js etc.: functii apelate dupa fiecare pas, cu harta gata
+let hartaGata = false;
+
+// ---------- coordonate si forme
+
+function metriInLngLat(x, y) {
+  const s = Festival.cfg.SCARA;
+  return [LNG0 + x * s / (METRI_PE_GRAD_LNG * Math.cos(LAT0 * Math.PI / 180)), LAT0 - y * s / METRI_PE_GRAD_LAT];
+}
+
+function dreptunghiPoligon(d) {
+  return [[metriInLngLat(d.x, d.y), metriInLngLat(d.x + d.w, d.y), metriInLngLat(d.x + d.w, d.y + d.h), metriInLngLat(d.x, d.y + d.h), metriInLngLat(d.x, d.y)]];
+}
+
+// Cerc (sau octogon) in metri harta, ca poligon GeoJSON
+function cercPoligon(x, y, raza, segmente) {
+  const inel = [];
+  for (let i = 0; i <= segmente; i++) {
+    const u = i / segmente * 2 * Math.PI;
+    inel.push(metriInLngLat(x + raza * Math.cos(u), y + raza * Math.sin(u)));
+  }
+  return [inel];
+}
+
+function element(tip, proprietati, coordonate) {
+  return { type: 'Feature', properties: proprietati || {}, geometry: { type: tip, coordinates: coordonate } };
+}
+
+function colectie(elemente) {
+  return { type: 'FeatureCollection', features: elemente };
+}
+
+// ---------- strat static (o singura data)
+
+function cladiri() {
+  const h = Festival.harta, s = Festival.cfg.SCARA;
+  const lista = [
+    element('Polygon', { inaltime: INALTIMI.scena, culoare: CULORI.scena }, dreptunghiPoligon(h.scena)),
+    element('Polygon', { inaltime: INALTIMI.bar, culoare: CULORI.cladire }, dreptunghiPoligon(h.barStanga)),
+    element('Polygon', { inaltime: INALTIMI.bar, culoare: CULORI.cladire }, dreptunghiPoligon(h.barDreapta)),
+    element('Polygon', { inaltime: INALTIMI.cort, culoare: CULORI.cladire, medical: 1 }, dreptunghiPoligon(h.cort))
+  ];
+  Festival.docuri.forEach(function (d) { lista.push(element('Polygon', { inaltime: INALTIMI.doc, culoare: CULORI.cladire }, cercPoligon(d.x, d.y, 1, 4))); });
+  Festival.turnuri.forEach(function (t) { lista.push(element('Polygon', { inaltime: INALTIMI.turn, culoare: CULORI.cladire, turn: t.id }, cercPoligon(t.x, t.y, RAZA_TURN_DESEN / s, 8))); });
+  return colectie(lista);
+}
+
+function sol() {
+  const c = Festival.cfg, h = Festival.harta;
+  return colectie([
+    element('Polygon', { culoare: CULORI.nisip }, dreptunghiPoligon({ x: 0, y: 0, w: c.W, h: c.H })),
+    element('Polygon', { culoare: CULORI.mare }, dreptunghiPoligon({ x: -LATIME_MARE, y: c.H, w: c.W + 2 * LATIME_MARE, h: LATIME_MARE })),
+    element('Polygon', { culoare: CULORI.alei }, dreptunghiPoligon(h.groapa)),
+    element('Polygon', { culoare: CULORI.alei }, dreptunghiPoligon(h.umbra))
+  ]);
+}
+
+function adaugaSursa(id, date) {
+  Harta.harta.addSource(id, { type: 'geojson', data: date || colectie([]) });
+}
+
+function adaugaStraturiStatice() {
+  const m = Harta.harta;
+  adaugaSursa('sol', sol());
+  adaugaSursa('cladiri', cladiri());
+  m.addLayer({ id: 'sol', type: 'fill', source: 'sol', paint: { 'fill-color': ['get', 'culoare'] } });
+  m.addLayer({ id: 'cladiri', type: 'fill-extrusion', source: 'cladiri', paint: {
+    'fill-extrusion-color': ['get', 'culoare'], 'fill-extrusion-height': ['get', 'inaltime'], 'fill-extrusion-opacity': 0.95 } });
+  m.addLayer({ id: 'cort-contur', type: 'line', source: 'cladiri', filter: ['==', ['get', 'medical'], 1], paint: { 'line-color': CULORI.rosu, 'line-width': 1 } }, 'cladiri');
+}
+
+// ---------- strat dinamic: cercuri de risc pe sub-sectoare (spec 6b)
+
+function procent(valoare, min, max) {
+  return Math.max(0, Math.min(100, (valoare - min) / (max - min) * 100));
+}
+
+function numaraPeSubcelule() {
+  const latura = Festival.cfg.ZONA / SUBCELULE;
+  const coloane = Festival.cfg.W / latura;
+  const numar = new Array(coloane * Festival.cfg.H / latura).fill(0);
+  Festival.oameni.forEach(function (om) {
+    const c = Math.floor(om.x / latura), r = Math.floor(om.y / latura);
+    if (c >= 0 && c < coloane && r >= 0) numar[r * coloane + c] = (numar[r * coloane + c] || 0) + 1;
+  });
+  return numar;
+}
+
+function noteazaScanari() {
+  const latura = Festival.cfg.ZONA / SUBCELULE, coloane = Festival.cfg.W / latura;
+  Festival.drone.forEach(function (d) {
+    if (d.mod === 'doc') return;
+    const c0 = Math.floor((d.x - RAZA_SCANARE) / latura), c1 = Math.floor((d.x + RAZA_SCANARE) / latura);
+    const r0 = Math.floor((d.y - RAZA_SCANARE) / latura), r1 = Math.floor((d.y + RAZA_SCANARE) / latura);
+    for (let r = Math.max(0, r0); r <= r1; r++) for (let c = Math.max(0, c0); c <= Math.min(coloane - 1, c1); c++) ultimaScanare[r * coloane + c] = Festival.timp.min;
+  });
+}
+
+function celulaRisc(i, puncte, coloane, latura) {
+  const c = i % coloane, r = Math.floor(i / coloane);
+  const zona = Festival.zone[Math.floor(r / SUBCELULE)] && Festival.zone[Math.floor(r / SUBCELULE)][Math.floor(c / SUBCELULE)];
+  if (!zona) return null;
+  const densitate = puncte * Festival.cfg.OAMENI_PE_PUNCT / Math.pow(latura * Festival.cfg.SCARA, 2);
+  const scor = PONDERI.caldura * procent(zona.wbgt, WBGT_MIN, WBGT_MAX) + PONDERI.densitate * procent(densitate, 0, DENSITATE_MAX) +
+    PONDERI.sedere * procent(zona.sedere, 0, SEDERE_MAX);
+  if (puncte === 0 && scor < SCOR_MIN_VIZIBIL) return null;
+  const scanata = Festival.timp.min - (ultimaScanare[i] === undefined ? -Infinity : ultimaScanare[i]) < MINUTE_SCANARE;
+  return element('Point', { scor: Math.round(scor), densitate: Math.round(densitate * 10) / 10, wbgt: Math.round(zona.wbgt * 10) / 10, scanata: scanata ? 1 : 0 },
+    metriInLngLat((c + 0.5) * latura, (r + 0.5) * latura));
+}
+
+function celule() {
+  const latura = Festival.cfg.ZONA / SUBCELULE, coloane = Festival.cfg.W / latura;
+  noteazaScanari();
+  return colectie(numaraPeSubcelule().map(function (n, i) { return celulaRisc(i, n, coloane, latura); }).filter(Boolean));
+}
+
+function adaugaStraturiRisc() {
+  const m = Harta.harta;
+  adaugaSursa('celule');
+  m.addLayer({ id: 'celule', type: 'circle', source: 'celule', paint: {
+    'circle-color': ['interpolate', ['linear'], ['get', 'scor'], 0, CULORI.verde, 40, CULORI.galben, 70, CULORI.portocaliu, 100, CULORI.rosu],
+    'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, ['interpolate', ['linear'], ['get', 'densitate'], 0, 2, 4, 9], 19, ['interpolate', ['linear'], ['get', 'densitate'], 0, 8, 4, 36]],
+    'circle-opacity': ['*', ['interpolate', ['linear'], ['get', 'scor'], 0, 0.15, 100, 0.85], ['case', ['==', ['get', 'scanata'], 1], 1, 0.1]],
+    'circle-blur': 0.35,
+    'circle-color-transition': { duration: 600 }, 'circle-radius-transition': { duration: 600 } } });
+}
+
+// ---------- oameni, turnuri pornite, trasee, umbre
+
+function oameni() {
+  return colectie(Festival.oameni.map(function (om) { return element('Point', {}, metriInLngLat(om.x, om.y)); }));
+}
+
+function turnuriPornite() {
+  return colectie(Festival.turnuri.filter(function (t) { return t.pornit; }).map(function (t) {
+    return element('Polygon', {}, cercPoligon(t.x, t.y, RAZA_TURN, SEGMENTE_CERC));
+  }));
+}
+
+function trasee() {
+  const lista = [];
+  Festival.medici.forEach(function (m) {
+    if (m.tinta) lista.push(element('LineString', { tip: 'medic' }, [metriInLngLat(m.x, m.y), metriInLngLat(m.tinta.x, m.tinta.y)]));
+  });
+  Festival.drone.forEach(function (d) {
+    if (d.mod === 'doc' || directieDrona[d.id] === undefined) return;
+    const u = directieDrona[d.id] * Math.PI / 180;
+    lista.push(element('LineString', { tip: 'drona' }, [metriInLngLat(d.x, d.y), metriInLngLat(d.x + Math.sin(u) * LUNGIME_DIRECTIE, d.y - Math.cos(u) * LUNGIME_DIRECTIE)]));
+  });
+  return colectie(lista);
+}
+
+function umbreDrone() {
+  return colectie(Festival.drone.filter(function (d) { return d.mod !== 'doc'; }).map(function (d) { return element('Point', {}, metriInLngLat(d.x, d.y)); }));
+}
+
+function adaugaStraturiDinamice() {
+  const m = Harta.harta;
+  ['oameni', 'turnuri-pornite', 'trasee', 'umbre-drone'].forEach(function (id) { adaugaSursa(id); });
+  m.addLayer({ id: 'turnuri-pornite', type: 'fill', source: 'turnuri-pornite', paint: { 'fill-color': CULORI.ceata, 'fill-opacity': 0.12 } }, 'cladiri');
+  m.addLayer({ id: 'oameni', type: 'circle', source: 'oameni', paint: {
+    'circle-color': CULORI.om, 'circle-opacity': 0.55, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 15, 1.2, 19, 3] } });
+  m.addLayer({ id: 'termic', type: 'heatmap', source: 'oameni', layout: { visibility: 'none' }, paint: {
+    'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.3, '#3A1C71', 0.55, '#D76D77', 0.8, '#FFAF7B', 1, '#FFF4E0'],
+    'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 15, 6, 19, 30] } });
+  m.addLayer({ id: 'umbre-drone', type: 'circle', source: 'umbre-drone', paint: { 'circle-color': '#000', 'circle-opacity': 0.35, 'circle-radius': 6, 'circle-blur': 0.6 } });
+  m.addLayer({ id: 'trasee', type: 'line', source: 'trasee', paint: {
+    'line-color': ['case', ['==', ['get', 'tip'], 'medic'], CULORI.rosu, CULORI.accent], 'line-width': 2, 'line-dasharray': [2, 2],
+    'line-opacity': ['case', ['==', ['get', 'tip'], 'medic'], 0.95, 0.6] } });
+}
+
+// ---------- markeri HTML (drone, alerte, echipaje)
+
+function creeazaMarker(clasa, continut, lngLat) {
+  const el = document.createElement('div');
+  el.className = 'marker ' + clasa;
+  el.innerHTML = continut;
+  return new maplibregl.Marker({ element: el }).setLngLat(lngLat).addTo(Harta.harta);
+}
+
+// Pastreaza cate un marker per obiect: creeaza ce e nou, muta ce exista, sterge ce a disparut
+function sincronizeazaMarkeri(tabel, obiecte, creeaza, actualizeaza) {
+  const vazute = {};
+  obiecte.forEach(function (o) {
+    vazute[o.id] = true;
+    if (!tabel[o.id]) tabel[o.id] = creeaza(o);
+    tabel[o.id].setLngLat(metriInLngLat(o.x, o.y));
+    if (actualizeaza) actualizeaza(tabel[o.id], o);
+  });
+  Object.keys(tabel).forEach(function (id) { if (!vazute[id]) { tabel[id].remove(); delete tabel[id]; } });
+}
+
+function noteazaDirectie(d) {
+  const p = ultimaPozitie[d.id];
+  if (p && Math.hypot(d.x - p.x, d.y - p.y) > 0.05) directieDrona[d.id] = Math.atan2(d.x - p.x, p.y - d.y) * 180 / Math.PI;
+  ultimaPozitie[d.id] = { x: d.x, y: d.y };
+}
+
+function actualizeazaDrona(marker, d) {
+  noteazaDirectie(d);
+  const el = marker.getElement();
+  el.classList.toggle('in-doc', d.mod === 'doc');
+  el.classList.toggle('far', d.mod === 'far');
+  el.classList.toggle('far-albastru', d.mod === 'far' && Math.floor(Date.now() / PERIOADA_FAR) % 2 === 1);
+  el.classList.toggle('selectata', Festival.camera.dronaId === d.id && Festival.camera.vedere !== 'ansamblu');
+}
+
+function creeazaDrona(d) {
+  const marker = creeazaMarker('drona', ICON_DRONA + '<span class="id">' + d.id + '</span>', metriInLngLat(d.x, d.y));
+  marker.getElement().addEventListener('click', function () { anuntaSelectia({ tip: 'drona', id: d.id }); });
+  return marker;
+}
+
+function actualizeazaMarkeri() {
+  sincronizeazaMarkeri(markeri.drone, Festival.drone, creeazaDrona, actualizeazaDrona);
+  const alerte = Festival.alerte.filter(function (a) { return ['nou', 'verificare', 'confirmat'].indexOf(a.stare) >= 0; });
+  sincronizeazaMarkeri(markeri.alerte, alerte, function (a) {
+    const marker = creeazaMarker('alerta ' + (a.tip === 'cazut' ? 'rosie' : 'galbena'), a.tip === 'cazut' ? ICON_SIRENA : ICON_MULTIME, metriInLngLat(a.x, a.y));
+    marker.getElement().addEventListener('click', function () { anuntaSelectia({ tip: 'alerta', id: a.id }); });
+    return marker;
+  });
+  const medici = Festival.medici.map(function (m, i) { return { id: 'M' + i, x: m.x, y: m.y, tinta: m.tinta }; });
+  sincronizeazaMarkeri(markeri.medici, medici, function () { return creeazaMarker('echipaj', ICON_AMBULANTA, [LNG0, LAT0]); },
+    function (marker, m) { marker.getElement().classList.toggle('in-cort', !m.tinta); });
+}
+
+// ---------- camera (citeste Festival.camera, setat de camera.js / taste / ?auto=1)
+
+function limiteFestival() {
+  return [metriInLngLat(0, Festival.cfg.H), metriInLngLat(Festival.cfg.W, 0)];
+}
+
+function vedereGenerala(durata) {
+  const cam = Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding, bearing: VEDERE_GENERALA.bearing });
+  Harta.harta.flyTo({ center: cam.center, zoom: cam.zoom, pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, duration: MISCARE_REDUSA ? 0 : durata, curve: 1.2 });
+}
+
+function zoomGeneral() {
+  return Harta.harta.cameraForBounds(limiteFestival(), { padding: VEDERE_GENERALA.padding }).zoom;
+}
+
+function urmaresteDrona(vedere, prima) {
+  const d = Festival.drone.find(function (x) { return x.id === Festival.camera.dronaId; });
+  if (!d) return;
+  const v = VEDERI[vedere];
+  const tinta = { center: metriInLngLat(d.x, d.y), zoom: zoomGeneral() + v.zoomPlus, pitch: v.pitch,
+    bearing: vedere === 'drona' && directieDrona[d.id] !== undefined ? directieDrona[d.id] : Harta.harta.getBearing() };
+  if (prima) Harta.harta.flyTo(Object.assign(tinta, { duration: MISCARE_REDUSA ? 0 : DURATA_ZBOR, curve: 1.2 }));
+  else if (!Harta.harta.isMoving()) Harta.harta.easeTo(Object.assign(tinta, { duration: DURATA_URMARIRE, easing: function (t) { return t; } }));
+}
+
+function aplicaTermic() {
+  const termic = Boolean(Festival.camera.termic);
+  Harta.harta.setLayoutProperty('termic', 'visibility', termic ? 'visible' : 'none');
+  Harta.harta.setLayoutProperty('celule', 'visibility', termic ? 'none' : 'visible');
+  Harta.harta.setPaintProperty('cladiri', 'fill-extrusion-opacity', termic ? 0.4 : 0.95);
+}
+
+function actualizeazaCamera() {
+  const vedere = Festival.camera.vedere;
+  const schimbata = vedere !== ultimaVedere;
+  ultimaVedere = vedere;
+  if (vedere === 'urmarire' || vedere === 'drona') urmaresteDrona(vedere, schimbata);
+  else if (vedere === 'ansamblu' && schimbata) vedereGenerala(DURATA_ZBOR);
+  aplicaTermic();
+}
+
+// ?prezentare=1: dupa ASTEPTARE_IDLE fara alerta sau tasta, camera se roteste lent; se opreste la prima alerta
+function rotatieIdle() {
+  const alerta = Festival.alerte.some(function (a) { return a.stare === 'verificare' || a.stare === 'nou'; });
+  if (alerta) ultimaActivitate = Date.now();
+  if (!PREZENTARE_3D || MISCARE_REDUSA || Festival.camera.vedere !== 'ansamblu' || Date.now() - ultimaActivitate < ASTEPTARE_IDLE) return;
+  if (!Harta.harta.isMoving()) Harta.harta.easeTo({ bearing: Harta.harta.getBearing() + ROTATIE_IDLE / PASI_PE_SECUNDA, duration: DURATA_URMARIRE * 2, easing: function (t) { return t; } });
+}
+
+// ---------- bucla si API
+
+function actualizeazaHarta() {
+  if (!hartaGata) return;
+  const m = Harta.harta;
+  m.getSource('celule').setData(celule());
+  m.getSource('oameni').setData(oameni());
+  m.getSource('turnuri-pornite').setData(turnuriPornite());
+  m.getSource('trasee').setData(trasee());
+  m.getSource('umbre-drone').setData(umbreDrone());
+  actualizeazaMarkeri();
+  actualizeazaCamera();
+  rotatieIdle();
+  asculatoriPas.forEach(function (f) { f(m); });
+}
+
+function anuntaSelectia(obiect) {
+  ultimaActivitate = Date.now();
+  if (obiect.tip === 'drona') { Festival.camera.dronaId = obiect.id; Festival.camera.vedere = 'urmarire'; }
+  asculatoriSelectie.forEach(function (f) { f(obiect); });
+}
+
+function creeazaHarta() {
+  const container = document.getElementById('harta-3d');
+  Harta.harta = new maplibregl.Map({
+    container: container, center: metriInLngLat(Festival.cfg.W / 2, Festival.cfg.H / 2), zoom: 15.5,
+    pitch: VEDERE_GENERALA.pitch, bearing: VEDERE_GENERALA.bearing, attributionControl: false, canvasContextAttributes: { antialias: true },
+    style: { version: 8, sources: {}, layers: [{ id: 'fundal', type: 'background', paint: { 'background-color': CULORI.sol } }] }
+  });
+  Harta.harta.on('load', function () {
+    adaugaStraturiStatice();
+    adaugaStraturiRisc();
+    adaugaStraturiDinamice();
+    Harta.map = Harta.harta;
+    hartaGata = true;
+    vedereGenerala(0);
+    actualizeazaHarta();
+  });
+}
+
+// API mic pentru harta-ui.js (carduri, sidebar): nu atinge Festival direct pentru camera
+window.Harta = {
+  harta: null,
+  metriInLngLat: metriInLngLat,
+  zboaraLa: function (x, y, zoomPlus) { Harta.harta.flyTo({ center: metriInLngLat(x, y), zoom: zoomGeneral() + (zoomPlus || 2), duration: DURATA_ZBOR }); },
+  vedereGenerala: function () { Festival.camera.vedere = 'ansamblu'; ultimaVedere = ''; },
+  urmareste: function (dronaId) { anuntaSelectia({ tip: 'drona', id: dronaId }); },
+  laSelectie: function (f) { asculatoriSelectie.push(f); },
+  onStep: function (f) { asculatoriPas.push(f); },   // f(map) dupa fiecare pas de simulare
+  map: null,                                          // instanta maplibregl.Map, dupa load
+  comutaStrat: function (id, vizibil) { Harta.harta.setLayoutProperty(id, 'visibility', vizibil ? 'visible' : 'none'); }
+};
+
+document.addEventListener('keydown', function () { ultimaActivitate = Date.now(); });
+const deseneazaOriginal = Festival.deseneaza;
+Festival.deseneaza = function () { deseneazaOriginal(); actualizeazaHarta(); };
+creeazaHarta();

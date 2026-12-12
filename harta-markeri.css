@@ -1,0 +1,25 @@
+/* harta-markeri.css: doar harta 3D full-bleed si markerii din harta.js (drone, alerte, echipaje).
+   Cardurile, sidebar-ul si antetul le stilizeaza harta.css (Martin), incarcat dupa acest fisier. */
+
+#harta-3d { position: fixed; inset: 0; z-index: 0; background: #15181C; }
+body.harta-3d #harta { display: none; }               /* canvasul vechi ramane in DOM, ascuns */
+body.harta-3d #aplicatie { position: relative; z-index: 1; pointer-events: none; }
+body.harta-3d #aplicatie > * { pointer-events: auto; }
+
+.marker { display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; }
+.marker.drona { width: 28px; height: 28px; color: #fff; background: #0A84FF; border: 2px solid #fff; }
+.marker.drona .id { position: absolute; top: 30px; padding: 1px 6px; font: 600 12px/1.4 Inter, system-ui, sans-serif;
+  color: #F5F5F7; background: rgba(22, 24, 28, 0.72); border-radius: 999px; font-variant-numeric: tabular-nums; }
+.marker.drona.in-doc { opacity: 0.45; }
+.marker.drona.selectata { box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.35); }
+.marker.drona.far { background: #FF453A; animation: puls-far 1.2s ease-out infinite; }
+.marker.drona.far.far-albastru { background: #0A84FF; }
+.marker.alerta { width: 32px; height: 32px; color: #fff; animation: puls-alerta 1.2s ease-out infinite; }
+.marker.alerta.rosie { background: #FF453A; }
+.marker.alerta.galbena { background: #FF9F0A; }
+.marker.echipaj { width: 24px; height: 24px; color: #FF453A; background: #fff; }
+.marker.echipaj.in-cort { opacity: 0; pointer-events: none; }
+
+@keyframes puls-alerta { from { box-shadow: 0 0 0 0 rgba(255, 69, 58, 0.6); } to { box-shadow: 0 0 0 18px rgba(255, 69, 58, 0); } }
+@keyframes puls-far { from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.5); } to { box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); } }
+@media (prefers-reduced-motion: reduce) { .marker { animation: none !important; } }

@@ -372,3 +372,6 @@ Completare la harta codului pentru cele 3 module noi adaugate:
 ## A, ~15:20: mod prezentare
 - Ce: index.html?prezentare=1 ascunde linkurile de dezvoltare. Shift+1..6 reporneste pagina chiar inainte de un moment (caldura 12:00, alarma falsa 12:25, turnuri 12:55, culoar 13:25, schimb baterie 13:32, om cazut 13:55); simularea se deruleaza fara desen, deci starea e aceeasi ca intr-o rulare completa. Tasta ? arata/ascunde lista. Cifrele simple 1/2/3 raman pentru camera.
 - Test: deschide index.html?prezentare=1, apasa Shift+6, apoi Start: in cateva secunde cade omul de la bar.
+
+## A, ~16:00: schelet harta 3D (harta.html + harta.js)
+- Ce: pagina noua harta.html cu aceeasi simulare, dar harta e MapLibre 3D (scena, baruri, cort, docuri, turnuri la inaltimi reale), cercuri de risc pe 3x3 sub-sectoare, oameni, umbre de drone, trasee, markeri pentru drone/alerte/echipaje si camera care zboara lin. window.Harta = API pentru harta-ui.js si modele3d.js (map, onStep, laSelectie, zboaraLa, urmareste, comutaStrat). Asteapta MapLibre local in assets/vendor/maplibre/.
