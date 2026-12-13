@@ -1,6 +1,6 @@
 # BRIEF VIDEO PITCH - Festival Guardian (by DMT)
 
-Esti regizor video (MAC). Montajul il face CLOUD cu `video/build.sh` -> vezi `video/COORD.md` pentru cine face ce. Tu: pasii 4 (raw) si 5 (clipuri AI), urci in repo, scrii in Log.
+Esti regizor video (MAC). Citeste intai `video/COORD.md`: tu faci pasii 4 (raw) si 5 (clipuri AI, doar conturi deja logate), apoi MONTAJUL FINAL cu `bash video/build.sh` (nu mai monta manual cu pasul 6; shot list-ul e in build.sh). Muzica vine dimineata de pe Suno (vezi COORD). Pasii 3 si 8: fisierele merg in `video/mac/`.
 Nu pune intrebari. Daca un pas se blocheaza: scrie motivul in `video/COORD.md` (sectiunea Log) si treci la urmatorul. La final livrezi ceva folosibil, chiar daca nu e perfect.
 
 ---
@@ -42,10 +42,10 @@ mkdir -p video/ai video/tmp
 4. Inregistreaza:
 ```bash
 ffmpeg -y -f avfoundation -capture_cursor 0 -framerate 30 -i "<ECRAN>:none" -t 140 \
-  -vf "scale=1920:1080:flags=lanczos" -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p video/raw/raw-film.mp4
+  -vf "scale=1920:1080:flags=lanczos" -c:v libx264 -crf 21 -preset slow -pix_fmt yuv420p video/mac/raw/raw-film.mp4
 ```
 5. Daca ffmpeg nu are permisiune Screen Recording: scrie in `docs/video-status.md` "Martin: da permisiune Screen Recording la Terminal" si sari la pasul 5 (montezi doar cu clipuri AI + capturi existente din repo), apoi reia la 4 cand se poate.
-6. Verificare: extrage un cadru la fiecare 10s (`ffmpeg -i video/raw/raw-film.mp4 -vf fps=1/10 video/tmp/f%02d.png`) si UITA-TE la ele. Respinge daca: ecran negru, harta neincarcata, sacadat, bara Chrome vizibila. Max 3 incercari.
+6. Verificare: extrage un cadru la fiecare 10s (`ffmpeg -i video/mac/raw/raw-film.mp4 -vf fps=1/10 video/tmp/f%02d.png`) si UITA-TE la ele. Respinge daca: ecran negru, harta neincarcata, sacadat, bara Chrome vizibila. Max 3 incercari.
 7. Noteaza timecode-urile momentelor cheie din raw (patrulare, harta risc, ceata, alerta persoana cazuta, Investigheaza, Confirma, far, echipaj, raport).
 
 ## 5. Clipuri AI (b-roll)

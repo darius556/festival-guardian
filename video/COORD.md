@@ -1,55 +1,44 @@
 # COORD video pitch - cine face ce (noaptea 12-13 dec)
 
-Doua agenti lucreaza prin acest repo, pe `main`, folderul `video/`. Faceti `git pull --rebase` inainte de fiecare push.
-Nu modificati fisierele celuilalt. Scrieti progresul in Log (jos), o linie, cu ora.
+Doi agenti, fiecare isi face materialul SEPARAT, apoi MAC monteaza tot.
+Lucram pe `main`, doar in `video/`. `git pull --rebase` inainte de fiecare push. Nu atinge folderul celuilalt.
+Progres: o linie in Log (jos), cu ora RO.
 
-## Roluri
+## Cine face ce
 
-| Cine | Ce | Unde pune rezultatul |
+| Cine | Ce | Unde |
 |---|---|---|
-| **MAC** (Claude-ul lui Martin, M1) | Inregistrare ecran `film.html` (brief pasul 4) | `video/raw/raw-film.mp4` |
-| MAC | Timecode-uri momente cheie din raw | `video/raw/timecodes.txt` |
-| MAC | Clipuri AI b-roll A1..A6 (Veo, Kimi, Higgsfield, ce merge) | `video/ai/A1.mp4` ... `A6.mp4` |
-| **CLOUD** (Claude-ul lui Darius, fara GPU/ecran) | Carduri text PNG (Inter, fara diacritice) | `video/cards/*.png` |
-| CLOUD | Script de montaj care face tot filmul | `video/build.sh` |
-| CLOUD | Raw de rezerva randat headless (lent, fara GPU) daca MAC nu reuseste | `video/raw/raw-cloud.mp4` |
-| CLOUD | Montaj final + QA (cadre la 5s, durata, etichete AI) | `video/pitch.mp4`, `video/pitch-poster.png` |
+| **CLOUD** (Claude-ul lui Darius, server fara ecran) | Randare headless a `film.html` (2 min, 30 fps) | `video/cloud/raw-cloud.mp4` |
+| CLOUD | Carduri text PNG (Inter, fara diacritice): intro, cifre, logo, final, eticheta "Generat cu AI" | `video/cloud/cards/` |
+| CLOUD | Capturi din aplicatie | `video/cloud/frames/` |
+| CLOUD | Scriptul de montaj + un montaj de proba, verificat cadru cu cadru | `video/build.sh`, `video/cloud/pitch-cloud.mp4` |
+| **MAC** (Claude-ul lui Martin, M1) | Inregistrare ecran `film.html` pe Mac (GPU real, mai fluid) - `BRIEF.md` pasul 4 | `video/mac/raw/raw-film.mp4` + `video/mac/raw/timecodes.txt` |
+| MAC | Clipuri AI A1..A6 (`BRIEF.md` pasul 5), DOAR din conturi deja logate pe Mac. Nu exista conturi Kimi/Higgsfield: nu crea conturi. Daca nimic nu e logat, sari peste. | `video/mac/ai/A1.mp4` ... `A6.mp4` |
+| **MAC = MONTAJ FINAL** | La final ia TOT (mac + cloud) si ruleaza `bash video/build.sh` -> verifica `video/out/qa-sheet.jpg` -> push | `video/pitch.mp4`, `video/pitch-poster.png` |
 
-Regula: MAC nu monteaza. MAC doar urca material brut. CLOUD monteaza la fiecare material nou.
-Daca MAC vrea sa monteze local (mai rapid), ruleaza acelasi `bash video/build.sh` (are nevoie doar de ffmpeg).
+`build.sh` alege singur: raw Mac daca exista, altfel raw cloud. Clip AI lipsa = rezerva din aplicatie (fara gol in film). Shot list-ul e in `build.sh` (urmeaza `BRIEF.md` sectiunea 6, adaptat: `film.html` are deja subtitrarile lui jos-centru, deci pe bucatile din aplicatie NU punem alt text).
 
-## Formate cerute (ca sa se lipeasca fara surprize)
+## Muzica
 
-- Raw: 1920x1080, 30 fps, H.264 yuv420p, **CRF 20-22** ca sa fie **sub 90 MB** (GitHub refuza fisiere >100 MB). Daca iese mai mare, imparte in `raw-film-1.mp4`, `raw-film-2.mp4` (build.sh le lipeste in ordine).
-- Fara bara Chrome, fara cursor, fara notificari. Kiosk fullscreen.
-- Clipuri AI: orice rezolutie 16:9, 5-10 s, fara text si fara logo in imagine. build.sh le scaleaza la 1080p si pune "Generat cu AI" in colt. Sub 20 MB fiecare.
-- Nume exacte A1..A6 dupa tabelul din `BRIEF.md` sectiunea 5. Daca un clip vine din alt tool decat Veo, scrie in Log: `A3 = Higgsfield`.
+Fara muzica acum. Darius si Martin fac piesa pe Suno dimineata. Cand e gata: salveaz-o ca `video/muzica.mp3` (sau `.m4a/.wav`) si ruleaza din nou `bash video/build.sh` (o bucleaza, -18 LUFS, fade in 2 s, out 3 s). `sunet-reclama.m4a` e doar proba veche.
 
-## timecodes.txt (format)
+## Formate
 
-Cate o linie: `cheie secunda_start secunda_end` (secunde din raw-film.mp4). Chei folosite de build.sh:
+- Raw Mac: 1920x1080, 30 fps, H.264, CRF 20-22, **sub 90 MB** (GitHub refuza >100 MB). Fara bara Chrome, fara cursor.
+- `timecodes.txt`: o singura linie e de ajuns: `offset 2.5` = secunda din raw-film.mp4 la care incepe film.html (bara albastra de progres sus e goala, apare titlul "Flota autonoma 3D").
+- Clipuri AI: 16:9, 5-10 s, fara text/logo in imagine, sub 20 MB. build.sh scaleaza si pune "Generat cu AI".
 
+## Comenzi utile (Mac)
+
+```bash
+git pull --rebase
+bash video/build.sh                          # fara muzica -> video/pitch.mp4
+MUSIC=video/muzica.mp3 bash video/build.sh   # cu muzica
+open video/out/qa-sheet.jpg                  # 1 cadru la 5 s, verifica tot
 ```
-patrulare 2 17
-risc 20 33
-ceata 36 48
-cazut 60 75
-confirma 95 105
-echipaj 106 113
-final 115 120
-```
-
-Daca lipseste fisierul, build.sh foloseste valorile de mai sus (calculate din `film.js`: alarma falsa 41s, ceata ~13:02 sim, persoana cazuta ~14:01, confirmare 99s, ecran final 115s).
-
-## Fisiere deja urcate
-
-- `BRIEF.md` - brief complet (shot list, stil, QA). Sursa de adevar pentru continut.
-- `sunet-reclama.m4a` - muzica de la Darius (33 s, build.sh o bucleaza cu crossfade).
-- `frames/` - capturi din aplicatie (rezerva pentru montaj daca raw lipseste).
-- `ref/proba-reclama.mp4` - proba de 9 s facuta de Darius, referinta de stil.
-- `rec/` - scripturi de inregistrare headless (playwright).
-- `qr.png` in radacina repo (reparat 404 din film.html / dispecerat).
+Necesita doar ffmpeg + bc (`brew install ffmpeg`). Cardurile se refac cu `python3 video/cloud/cards/gen.py` (Pillow).
 
 ## Log
 
-- 05:35 (ora RO) CLOUD: urcat brief, muzica, cadre, qr.png. Incep cardurile si build.sh.
+- 05:35 CLOUD: urcat brief, cadre, qr.png (repara 404).
+- 05:55 CLOUD: carduri + build.sh testat. Randare headless film.html in curs (~1 h, gata ~07:00).
