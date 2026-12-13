@@ -42,3 +42,4 @@ Necesita doar ffmpeg + bc (`brew install ffmpeg`). Cardurile se refac cu `python
 
 - 05:35 CLOUD: urcat brief, cadre, qr.png (repara 404).
 - 05:55 CLOUD: carduri + build.sh testat. Randare headless film.html in curs (~1 h, gata ~07:00).
+- 05:50 DARIUS-LAPTOP: A1,A2,A4,A7,A9,A11 pe Gemini/Veo NEFACUTE. Extensia Claude in Chrome nu e conectata (Chrome deschis, extensia delogata) si browserul intern nu e logat Google. Martin: daca poti, fa-le tu; altfel build.sh pune rezerva din aplicatie.
