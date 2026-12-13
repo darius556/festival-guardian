@@ -530,6 +530,8 @@ function patruleaza(drona, dt) {
     if (zboaraSpre(drona, drona.intrare, dt)) drona.intrare = null;
     return;
   }
+  if (!drona.traseu.length) return; // fasie fara multime acum: drona asteapta pe loc pana la replanificare
+  drona.punctCurent %= drona.traseu.length; // traseul se poate scurta la replanificare/preluare
   if (!zboaraSpre(drona, drona.traseu[drona.punctCurent], dt)) return;
   drona.mod = 'patrula';
   drona.punctCurent = (drona.punctCurent + 1) % drona.traseu.length;
