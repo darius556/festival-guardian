@@ -51,9 +51,9 @@ Calcul flota cu parghiile 1+2: urma 75 m x 5 m/s = 22.500 m2/min. 8,6 ha / 22.50
 | Turnuri de ceata | 44.000 (22 tunuri) | 16.000 (8 tunuri) | 0 (sponsor / tunurile existente) |
 | Retea + montaj | 20.000 | 9.000 | 4.000 |
 | **Total an 1** | **~330.000** (cu parasute) | **~157.000** | **~58.000** |
-| **Pe eveniment, amortizat pe 9** | ~123.000 | ~62.000 | ~25.000 |
+| **Pe eveniment, amortizat pe 9** | ~121.000 | ~62.000 | ~25.000 |
 | **Pe intrare (500.000), an 1** | 0,66 EUR | 0,31 EUR | **0,12 EUR** |
-| **Pe intrare, amortizat** | 0,25 EUR | 0,12 EUR | **0,05 EUR** |
+| **Pe intrare, amortizat** | 0,24 EUR | 0,12 EUR | **0,05 EUR** |
 | Automatizare | totala, docurile schimba singure | totala | schimb manual de baterie la ~40 min |
 | Risc principal | cost | zona de langa garduri doar prin CCTV | oboseala echipei, fara rezerva in ploaie |
 
