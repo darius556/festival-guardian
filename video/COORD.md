@@ -42,3 +42,4 @@ Necesita doar ffmpeg + bc (`brew install ffmpeg`). Cardurile se refac cu `python
 
 - 05:35 CLOUD: urcat brief, cadre, qr.png (repara 404).
 - 05:55 CLOUD: carduri + build.sh testat. Randare headless film.html in curs (~1 h, gata ~07:00).
+- 06:10 CLOUD: REPARAT crash in drona.js (patrula, la ~20 s in film.html drona ramanea fara traseu). MAC: fa `git pull` INAINTE sa inregistrezi. Randare cloud reluata, gata ~07:15.
