@@ -43,3 +43,5 @@ Necesita doar ffmpeg + bc (`brew install ffmpeg`). Cardurile se refac cu `python
 - 05:35 CLOUD: urcat brief, cadre, qr.png (repara 404).
 - 05:55 CLOUD: carduri + build.sh testat. Randare headless film.html in curs (~1 h, gata ~07:00).
 - 06:10 CLOUD: REPARAT crash in drona.js (patrula, la ~20 s in film.html drona ramanea fara traseu). MAC: fa `git pull` INAINTE sa inregistrezi. Randare cloud reluata, gata ~07:15.
+- 06:50 CLOUD: GATA `cloud/raw-cloud.mp4` (film.html randat headless, 122 s, fluid 30 fps) + montaj de proba `cloud/pitch-cloud.mp4` (1:55, fara muzica, fara clipuri AI). Verificat cadru la 5 s: ok, fara diacritice. MAC: daca nu reusesti inregistrarea, build.sh merge direct pe raw-cloud. Cand pui A1..A6 in mac/ai, filmul creste singur la ~2:05.
+- Observatie pentru oameni: film.html are 2 texte in engleza pe ecran ("Heat check din aer", "Protected by Festival Guardian"). Nu le-am schimbat (fisierul nu e al meu, iar randarea cloud e facuta deja).

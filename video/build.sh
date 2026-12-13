@@ -40,12 +40,16 @@ raw() {
   fi
 }
 
-# ai <A?> <durata> <overlay> <rezerva: "raw s e" sau "negru">: clip AI cu text + eticheta "Generat cu AI".
+# ai <A?> <durata> <overlay> <rezerva: "raw s e" | "fundal s" | "sari">: clip AI cu text + eticheta "Generat cu AI".
 ai() {
   local clip; clip=$(ls mac/ai/$1.* cloud/ai/$1.* 2>/dev/null | head -1 || true)
   if [ -z "$clip" ]; then
     echo "  $1 lipseste -> rezerva: $4"
-    if [ "$4" = negru ]; then card_pe_negru "$3" "$2"; else raw ${4#raw } "$3"; fi
+    case "$4" in
+      sari) ;;                                   # fara rezerva: filmul se scurteaza
+      fundal*) card_pe_fundal "$3" "$2" ${4#fundal } ;;
+      raw*) raw ${4#raw } ;;                     # bucata din aplicatie, are deja subtitrarea ei
+    esac
     return
   fi
   next
@@ -54,11 +58,12 @@ ai() {
     "${ENC[@]}" "$SEG"
 }
 
-# Text pe fundal inchis cand nu avem clip AI de deschidere.
-card_pe_negru() {
-  next
-  ffmpeg -loglevel error -y -f lavfi -i "color=c=0x080A0E:s=${W}x$H:r=$FPS" -loop 1 -i "$CARDS/$1.png" -t "$2" -filter_complex \
-    "[1:v]format=rgba,fade=in:st=0.3:d=$FADE:alpha=1[t];[0:v][t]overlay=0:0,fade=out:st=$(echo "$2-$FADE" | bc):d=$FADE" "${ENC[@]}" "$SEG"
+# Text peste aplicatia estompata (blur + intunecat) cand nu avem clip AI de deschidere.
+card_pe_fundal() {
+  next; local s; s=$(echo "$3 + $OFFSET" | bc)
+  ffmpeg -loglevel error -y -ss "$s" -i "$RAW" -loop 1 -i "$CARDS/$1.png" -t "$2" -filter_complex \
+    "[0:v]$fit,gblur=sigma=18,eq=brightness=-0.12:saturation=0.8,fade=in:d=$FADE,fade=out:st=$(echo "$2-$FADE" | bc):d=$FADE[v];[1:v]format=rgba,fade=in:st=0.4:d=$FADE:alpha=1[t];[v][t]overlay=0:0" \
+    "${ENC[@]}" "$SEG"
 }
 
 # full <card> <durata>: cadru complet (logo, cifre), fade 0,3 s.
@@ -68,22 +73,23 @@ full() {
     -vf "fps=$FPS,format=yuv420p,fade=in:d=$FADE,fade=out:st=$(echo "$2-$FADE" | bc):d=$FADE" "${ENC[@]}" "$SEG"
 }
 
-# ---- Shot list (timpi raw = secunde din film.html, vezi film.js MOMENTE) ----
-ai A1 7 ov_intro    negru               # festival noaptea + "99 lesinuri. 20 spitalizati."
-ai A4 4 ov_multime  negru               # termic de sus
+# ---- Shot list (timpi raw = secunde din film.html, vezi film.js SCENARIU) ----
+# Fara clipuri AI: ~1:57. Cu toate A1..A6: ~2:05.
+ai A1 7 ov_intro    "fundal 13"         # festival noaptea + "99 lesinuri. 20 spitalizati."
+ai A4 4 ov_multime  "fundal 47"         # termic de sus
 full full_logo 4
 raw 1 11                                # flota decoleaza, vedere de ansamblu
 raw 13 23                               # D1 urmarita, strat termic
 raw 29 42                               # alarma falsa: Investigheaza, operatorul respinge
-ai A3 4 ov_ceata    "raw 46 50"         # turn de ceata (AI)
+ai A3 4 ov_ceata    "raw 43 47"         # turn de ceata (AI) / revenire la patrula
 raw 47 57                               # turn de ceata porneste in aplicatie
 raw 61 69                               # culoar langa scena, fara apa
 raw 75 81                               # schimb baterie in doc
 raw 86 99                               # persoana cazuta, verificare live
-ai A2 5 ov_far      "raw 99 104"        # drona cu far (AI)
-raw 100 110                             # confirmat, far + echipaj S1
-ai A5 4 ov_echipaj  "raw 106 110"       # paramedici spre far (AI)
-ai A6 4 ov_doc      "raw 74 78"         # drona aterizeaza in doc (AI)
+ai A2 5 ov_far      "raw 99 104"        # drona cu far (AI) / confirmare
+raw 104 112                             # far + echipaj S1 la pacient
+ai A5 4 ov_echipaj  sari                # paramedici spre far (AI)
+ai A6 4 ov_doc      sari                # drona aterizeaza in doc (AI)
 full full_cifre 4
 full full_copil 4
 full full_final 5
